@@ -27,7 +27,7 @@ def open_page(br, when):
 def st(pg):
     return pg.evaluate("""(()=>{ const g=window.__df.game; const r=document.getElementById('dfBoard'); return {mode:g.mode, coins:g.sv.coins, scene:!!r, belt:!!(r&&r.querySelector('.belt')), doors:!!(r&&r.querySelector('.dl')), bd:JSON.stringify(g.sv.bd||{}), ride:g.ride?g.ride.a.id:null, cap:r&&r.querySelector('.bc')?r.querySelector('.bc').textContent:'' }; })()""")
 def reset_walk(pg):
-    pg.evaluate("(()=>{ const g=window.__df.game; if(g.mode==='ride') g.endRide(false,true); if(g.mode==='board') g.cancelBoard(); g.mode='walk'; })()")
+    pg.evaluate("(()=>{ const g=window.__df.game; if(g.mode==='ride') g.endRide(false,true); if(g.mode==='dismount') g.finishDismount(); if(g.mode==='board') g.cancelBoard(); g.mode='walk'; })()")
 try:
     with sync_playwright() as p:
         br = p.chromium.launch()
