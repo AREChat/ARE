@@ -17,7 +17,7 @@ async def main():
             await pg.keyboard.press("f" if i%2==0 else "d"); await pg.wait_for_timeout(180)
         await pg.screenshot(path="/tmp/pk_manual.png")
         print(await pg.evaluate("({s:PK.G.score,c:PK.G.combo,g:PK.G.g,o:PK.G.o,m:PK.G.m})"))
-        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300); await pg.screenshot(path="/tmp/pk_pause.png")
+        await pg.keyboard.press("Insert"); await pg.wait_for_timeout(300); await pg.screenshot(path="/tmp/pk_pause.png")
         await pg.click("#bResume"); 
         # 結果画面：すぐ終わらせる
         await pg.evaluate("PK.finish()"); await pg.wait_for_timeout(500); await pg.screenshot(path="/tmp/pk_result.png")

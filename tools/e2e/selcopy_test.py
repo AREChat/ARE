@@ -39,7 +39,7 @@ with sync_playwright() as p:
     page.locator("#messages [data-tool=selcopy]").first.click(); page.wait_for_timeout(200)
     page.evaluate("renderMessages(false)"); page.wait_for_timeout(300)
     check("画面の更新があっても 選びが残る", page.evaluate("document.querySelectorAll('.message-row.sel-on').length") == 1)
-    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    page.keyboard.press("Insert"); page.wait_for_timeout(200)
     check("Esc でも やめられる", not page.evaluate("document.body.classList.contains('sel-mode')"))
     errs = [l for l in logs if l[0] in ("error", "pageerror") and "supabase" not in l[1].lower() and "Failed to load resource" not in l[1]]
     check("コンソールにエラーなし", not errs, errs[:3])

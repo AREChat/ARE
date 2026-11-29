@@ -1,6 +1,6 @@
 /* ARE ゲームパッド（Switch Proコン ほか）で メニューを そうさする ぶひん（クラシックscript）
    十字キー／左スティック：ボタンを えらぶ（画面の外に つづくときは じどうで スクロール）　右スティック：スクロール
-   A(Switch は 右)：おす　B：もどる（Esc）　+：メニュー（Esc）　ZL／ZR：1画面ぶん 上／下へ スクロール　−：いちばん上へ
+   A(Switch は 右)：おす　B：もどる（Fn）　+：メニュー（Fn）　ZL／ZR：1画面ぶん 上／下へ スクロール　−：いちばん上へ
    ※ゲームが じぶんで パッドに たいおうしている ばあいは window.ARE_PAD_OFF = true で オフにできます。 */
 (function(){
     if(window.__arePad || !navigator.getGamepads) return; window.__arePad = 1;

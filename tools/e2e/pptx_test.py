@@ -79,7 +79,7 @@ with sync_playwright() as p:
     check("自動で進める：ボタンの文字が変わる", "とめる" in page.inner_text(".pp-auto"))
     page.click(".pp-auto")
     # Esc で閉じる
-    page.keyboard.press("Escape"); page.wait_for_timeout(500)
+    page.keyboard.press("Insert"); page.wait_for_timeout(500)
     check("Esc でスライドショーが閉じる", page.locator(".pp-show").count() == 0 and page.evaluate("!document.body.classList.contains('pp-open')"))
     # 「いまのスライドから」
     page.evaluate("document.querySelectorAll('.pp-item')[3].scrollIntoView({block:'center'})"); page.wait_for_timeout(700)
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     # 「ここから」
     page.click(".pp-item:nth-child(2) .pp-go"); page.wait_for_timeout(900)
     check("「▶ ここから」：2枚目から始まる", "2 / 6" in page.inner_text(".pp-count"))
-    page.keyboard.press("Escape"); page.wait_for_timeout(300)
+    page.keyboard.press("Insert"); page.wait_for_timeout(300)
     # 守り
     ev = page.evaluate("""() => { const out = {}; const c = document.querySelector('.pp-item:nth-child(3) img');
         const ce = new MouseEvent('contextmenu', {bubbles: true, cancelable: true}); c.dispatchEvent(ce); out.ctx = ce.defaultPrevented;

@@ -20,5 +20,5 @@ with sync_playwright() as p:
     # Enter on "にげる" index 7 executes run? just check Enter on 0 opens target menu
     pg.evaluate("()=>{document.querySelectorAll('#bc .opt').forEach(e=>e.classList.remove('on'));document.querySelector('#bc .opt').classList.add('on')}")
     pg.keyboard.press("Enter"); pg.wait_for_timeout(300); print(pg.evaluate("()=>G.b.menu"))
-    pg.keyboard.press("Escape"); pg.wait_for_timeout(300); print(pg.evaluate("()=>G.b.menu"))
+    pg.keyboard.press("Insert"); pg.wait_for_timeout(300); print(pg.evaluate("()=>G.b.menu"))
     b.close()

@@ -107,7 +107,7 @@ with sync_playwright() as p:
         keys(pg, "R"); pg.keyboard.press("Enter"); pg.wait_for_timeout(100)
         pg.keyboard.press("y"); pg.wait_for_timeout(2900); pg.keyboard.press("y"); pg.wait_for_timeout(100); s = st(pg)
         check(tag + " 25 確認は 2.6秒で きれる（また 1回目から）", s["recs"] == ["R"], s)
-        pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+        pg.keyboard.press("Insert"); pg.wait_for_timeout(150)
         check(tag + " 26 Esc で ステージ一覧へ", st(pg)["scr"] == "sel")
         # こたえで クリア（2つの こだま）
         pg.evaluate("()=>__ec.openLevel(6)"); pg.wait_for_timeout(200); solve_ui(pg, 6); pg.wait_for_timeout(900)

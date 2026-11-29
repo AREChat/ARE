@@ -58,7 +58,7 @@ with sync_playwright() as p:
     check("X3 一覧から もどる → タイトル", st(pg)["scr"] == "title", st(pg))
     pg.click("#bHow"); pg.wait_for_timeout(200); pg.click("#bHowBack"); pg.wait_for_timeout(200)
     check("X4 あそびかた → もどる → タイトル", st(pg)["scr"] == "title")
-    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    pg.keyboard.press("Insert"); pg.wait_for_timeout(200)
     b.close()
     # ---------- ハブ ----------
     b, c, pg, logs, bad = mk(p, True)

@@ -53,7 +53,7 @@ with sync_playwright() as p:
     sheet = page.evaluate("(() => { const m = document.getElementById('profileModal'); const s = document.getElementById('hdrInstallSheet'); return {open: !!m && !m.hidden, text: s ? s.innerText.slice(0, 80) : ''}; })()")
     check("📲：合図が無いときは 手順の案内が開く", sheet["open"] and "追加" in sheet["text"], sheet["text"].replace("\n", " "))
     page.screenshot(path=f"/tmp/shots/hdr_{W}_install.png")
-    page.keyboard.press("Escape"); page.wait_for_timeout(200)
+    page.keyboard.press("Insert"); page.wait_for_timeout(200)
     # 合図があるとき：prompt が呼ばれる
     page.evaluate("() => { document.getElementById('profileModal').hidden = true; window.__called = 0; window.__areInstallEvent = {prompt(){ window.__called++; }, userChoice: Promise.resolve({outcome:'accepted'})}; }")
     page.click(".rail-btn[data-tab=more]"); page.wait_for_timeout(300); page.click("#installAppItem"); page.wait_for_timeout(500)
