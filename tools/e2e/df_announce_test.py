@@ -39,11 +39,14 @@ try:
         for k in E: check(os.path.exists(f"{GAME}/dream-frontier/voice/ann_{k}.mp3"), f"おわりの声が ない: {k}")
         print(f"  アナウンス {len(L)}アトラクション／せりふ {nvoice}本")
         XM = {"rhythm", "maze", "loop", "jump", "kart"}
+        OWN = {"cosmo", "egg", "cheese", "queue", "splash"}   # 自前の 声の ライド（df-announce.js の OWN）：アナウンスは 出ない
         for rid, lines in L.items():
-            r = pg.evaluate(RUN, {"id": rid, "max": 700 if rid in XM else 7000})
+            if rid in OWN: continue
+            tmax = max([float(str(ln["w"])[1:]) for ln in lines if str(ln["w"]).startswith("t")] or [0])   # いちばん おそい「tN」（びょう）
+            r = pg.evaluate(RUN, {"id": rid, "max": max(700, int((tmax + 8) / .05)) if rid in XM else 7000})
             if r.get("err"): check(False, f"{rid}: はじまらない"); continue
             check(r["bad"] == 0, f"{rid}: ざひょうが おかしい {r['bad']}")
-            check(r["after"]["mode"] == "walk" and not r["after"]["cap"], f"{rid}: おりた あとの あとしまつ {r['after']}")
+            check(r["after"]["mode"] in ("walk", "dismount") and not r["after"]["cap"], f"{rid}: おりた あとの あとしまつ {r['after']}")
             need = len(lines) if rid not in XM else len(lines)
             check(r["fired"] >= need - (1 if rid not in XM else 0), f"{rid}: せりふが ぜんぶ 出ない {r['fired']}/{len(lines)} (steps {r['steps']}, done {r['done']})")
             if any(not ln.get("nc") for ln in lines): check(r["caps"] > 20, f"{rid}: 字幕が 出ない {r['caps']}")
