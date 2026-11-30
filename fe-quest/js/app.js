@@ -16,7 +16,7 @@ TOPICS.push({id:'math',ic:'🎲',name:'確率・統計',area:'tech',sub:'確率�
  pts:[['少なくとも1回','1−(1回も起きない確率)。','メダパニが1回でも決まる確率'],['期待値','(確率×値)を全部足す。','宝箱を何度も開けたときの平均ゴールド'],['平均・中央値','平均＝合計÷個数／中央値＝並べた真ん中。','パーティのレベルをならす'],['組合せと順列','選ぶだけ＝nCr、並び順も区別＝nPr。','馬車から3人を選ぶ']]});
 var TOPIC={};TOPICS.forEach(function(t){TOPIC[t.id]=t});
 var POOL=[],BYID={};
-(function(){var a=(window.FE_A||[]).slice(),g=window.FEG.bank(30);a.concat(g).forEach(function(q){if(BYID[q.id])return;BYID[q.id]=q;POOL.push(q);if(!TOPIC[q.topic]&&q.topic){}})})();
+(function(){var a=(window.FE_A||[]).slice(),g=window.FEG.bank(60);a.concat(g).forEach(function(q){if(BYID[q.id])return;BYID[q.id]=q;POOL.push(q);if(!TOPIC[q.topic]&&q.topic){}})})();
 function inTopic(q,id){if(id==='math')return q.topic==='math';return q.topic===id}
 // ---------- 音 ----------
 var AC=null;function ac(){if(!S.sound)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
@@ -53,7 +53,7 @@ function home(){var st=stat(),D=S.day[today()]||{n:0,ok:0},goal=Math.max(10,Math
  app.innerHTML='<div class="win gold"><div class="hero">'+mascot()+'<div style="flex:1"><div class="mut">試験日 2026/12/24 まで</div><div class="count">あと '+daysLeft()+'<small> 日</small></div><div class="mut">Lv.'+st.l+'「'+titleOf(st.l)+'」　🔥'+S.streak+'日連続</div></div></div>'
  +'<div class="bar gold" style="margin-top:8px"><i style="width:'+st.p+'%"></i></div><div class="mut">つぎのレベルまで '+st.need+' XP</div></div>'
  +'<button class="btn pri tile" data-go="daily"><span class="ic">🌅</span>今日のクエスト（10問）<small>きょう '+D.n+'問 / 目標 '+goal+'問・復習待ち '+due+'問</small></button>'
- +'<div class="grid2" style="margin-top:10px"><button class="btn tile" data-go="#quest"><span class="ic">⚔️</span>分野クエスト<small>1ステージ10問</small></button><button class="btn tile" data-go="#b"><span class="ic">📜</span>科目B道場<small>擬似言語を実行して学ぶ</small></button><button class="btn tile" data-go="calc"><span class="ic">🧮</span>計算道場<small>数が毎回かわる</small></button><button class="btn tile" data-go="#mock"><span class="ic">🐉</span>模擬試験<small>科目A 60問・90分</small></button><button class="btn tile" data-go="#book"><span class="ic">📖</span>ぼうけんの書<small>ドラクエで教科書</small></button><button class="btn tile" data-go="#guide"><span class="ic">🗺️</span>攻略マップ<small>24日の作戦</small></button></div>'
+ +'<div class="grid2" style="margin-top:10px"><button class="btn tile" data-go="#quest"><span class="ic">⚔️</span>分野クエスト<small>1ステージ10問</small></button><button class="btn tile" data-go="#b"><span class="ic">📜</span>科目B道場<small>擬似言語を実行して学ぶ</small></button><button class="btn tile" data-go="calc"><span class="ic">🧮</span>計算道場<small>数が毎回かわる</small></button><button class="btn tile" data-go="#mock"><span class="ic">🐉</span>模擬試験<small>第1〜10回・60問</small></button><button class="btn tile" data-go="#book"><span class="ic">📖</span>ぼうけんの書<small>ドラクエで教科書</small></button><button class="btn tile" data-go="#guide"><span class="ic">🗺️</span>攻略マップ<small>24日の作戦</small></button></div>'
  +'<div class="win"><div class="row sp"><span>これまでに解いた問題</span><b>'+seenN+' / '+POOL.length+'</b></div><div class="bar" style="margin-top:6px"><i style="width:'+Math.round(seenN/POOL.length*100)+'%"></i></div></div>'
  +'<div class="row" style="justify-content:center"><a class="mut" href="#set" style="color:var(--mut)">⚙ せってい・きろく</a></div>';
  app.onclick=function(e){var b=e.target.closest('[data-go]');if(!b)return;SFX.tap();var g=b.dataset.go;if(g==='daily')startSession({title:'今日のクエスト',qs:pickQs(function(){return true},10)});else if(g==='calc')startSession({title:'計算道場',qs:pickQs(function(q){return q.isMath},10)});else location.hash=g}}
@@ -64,7 +64,7 @@ function quest(){var rows=TOPICS.map(function(t){var qs=POOL.filter(function(q){
 // ---------- 出題 ----------
 function play(){if(cur&&cur.qs&&cur.i<=cur.qs.length&&!cur.done)question();else location.replace('#home')}
 function startSession(s){if(!s.qs.length){app.innerHTML='<div class="win"><p>この分野の問題はぜんぶ見たよ！ふくろで復習しよう。</p><a class="btn" href="#bag">🎒 ふくろへ</a></div>';return}
- cur={title:s.title,qs:s.qs,i:0,ok:0,ng:[],mock:!!s.mock,deadline:s.deadline,ans:[],topic:s.topic,done:false};if(location.hash==='#play'){stopTimer();question()}else location.hash='#play'}
+ cur={title:s.title,qs:s.qs,i:0,ok:0,ng:[],mock:!!s.mock,deadline:s.deadline,ans:[],topic:s.topic,done:false,setNo:s.setNo||0,mockMin:s.mock?(S.mockMin||90):0};if(location.hash==='#play'){stopTimer();question()}else location.hash='#play'}
 function question(){var q=cur.qs[cur.i];if(!q)return finish();var ch=shuffle([q.c].concat(q.w)),hintUsed=false,locked=false;var n=cur.qs.length;
  var T=TOPIC[q.topic]||{name:''};
  app.innerHTML='<div class="hdr"><button class="back" id="bk">←</button><div class="bar"><i style="width:'+(cur.i/n*100)+'%"></i></div><span class="mut">'+(cur.i+1)+'/'+n+'</span>'+(cur.mock?'<span class="timer" id="tm"></span>':'')+'</div>'
@@ -89,16 +89,23 @@ function next(){cur.i++;question()}
 function tick(){var el=$('#tm');if(!el)return;var left=Math.max(0,Math.round((cur.deadline-Date.now())/1000));el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0){finish();return}stopTimer();TIMER=setInterval(function(){var l=Math.max(0,Math.round((cur.deadline-Date.now())/1000)),e=$('#tm');if(e)e.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(l<=0){stopTimer();finish()}},1000)}
 function finish(){stopTimer();cur.done=true;var n=cur.qs.length,done=cur.ans.length,ok=cur.ok,pct=Math.round(ok/n*100),score=Math.round(ok/n*1000);SFX.end();setTimeout(function(){vplay(ok===n&&n>0?'perfect':'end')},600);
  var star=pct>=90?'★★★':pct>=70?'★★☆':pct>=40?'★☆☆':'☆☆☆';var msg=pct>=90?'すばらしい！このちょうしで！':pct>=70?'いいね！あとすこしで合格圏。':pct>=40?'まだ伸びる！まちがいを復習しよう。':'だいじょうぶ。解説を読んで、もう一度！';
- if(cur.mock){S.bestMock=Math.max(S.bestMock||0,score);S.mockHist=(S.mockHist||[]).concat([{t:today(),s:score}]).slice(-20);save()}
+ if(cur.mock){S.bestMock=Math.max(S.bestMock||0,score);if(cur.setNo){S.mockBest=S.mockBest||{};S.mockBest[cur.setNo]=Math.max(S.mockBest[cur.setNo]||0,score)}S.mockHist=(S.mockHist||[]).concat([{t:today(),s:score}]).slice(-20);save()}
  var wrong=cur.ng.map(function(id){return BYID[id]}).filter(Boolean);
  app.innerHTML='<div class="win gold"><div class="stars">'+star+'</div><div class="big">'+ok+' / '+n+'</div><p style="text-align:center">'+msg+(cur.mock?'<br><span class="mut">目安スコア '+score+' / 1000（本番の採点方式とは異なります。合格ラインは試験公式で確認）</span>':'')+(done<n?'<br><span class="mut">未回答 '+(n-done)+'問</span>':'')+'</p></div>'
  +(wrong.length?'<h2>まちがえた問題</h2>'+wrong.map(function(q,i){return '<details><summary>'+esc(String(q.q).slice(0,40))+'…</summary><p>正解：<b>'+esc(q.c)+'</b></p><p class="mut">'+esc(q.dq||'')+'</p><p>'+esc(q.exp||'')+'</p></details>'}).join(''):'<p style="text-align:center">ぜんぶ正解！🎉</p>')
  +'<button class="btn pri" id="again" style="margin-top:10px;text-align:center">もう一度（べつの10問）</button><a class="btn" href="#home" style="margin-top:8px;text-align:center">ホームへ</a>';
- var c0=cur;$('#again').onclick=function(){if(c0.mock){location.hash='#mock';return}startSession({title:c0.title,topic:c0.topic,qs:c0.topic?pickQs(function(q){return inTopic(q,c0.topic)},10):(c0.title==='計算道場'?pickQs(function(q){return q.isMath},10):pickQs(function(){return true},10))})}}
-function mockStart(){var pool=POOL.slice();var tech=shuffle(pool.filter(function(q){return q.area==='tech'})),mg=shuffle(pool.filter(function(q){return q.area==='mgmt'})),st=shuffle(pool.filter(function(q){return q.area==='strat'}));
- var qs=shuffle(tech.slice(0,36).concat(mg.slice(0,9),st.slice(0,15)));if(qs.length<60)qs=shuffle(pool).slice(0,60);
- app.innerHTML='<div class="win gold"><h2>🐉 模擬試験（科目A）</h2><p>60問・90分。ヒントなし、答えはその場で出ません（最後にまとめて解説）。時間配分の練習にどうぞ。</p><p class="mut">※いまの問題数だと分野のかたよりがあります。問題は追加していきます。</p><button class="btn pri" id="go" style="text-align:center">戦いにいく！</button></div>';
- $('#go').onclick=function(){startSession({title:'模擬試験',qs:qs,mock:true,deadline:Date.now()+90*60e3})}}
+ var c0=cur;$('#again').onclick=function(){if(c0.mock){location.hash=c0.setNo?'#mock/'+c0.setNo:'#mock/go';if(location.hash==='#play')return;return}startSession({title:c0.title,topic:c0.topic,qs:c0.topic?pickQs(function(q){return inTopic(q,c0.topic)},10):(c0.title==='計算道場'?pickQs(function(q){return q.isMath},10):pickQs(function(){return true},10))})}}
+var MOCKQ={tech:[30,8],mgmt:[7,0],strat:[15,0]}; // [手書き, 計算] 本番の配分（テクノロジ:マネジメント:ストラテジ＝約5:1:2）に近づけた目安
+function sh(arr,seed){var r=FEG.rng(seed),a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function slice(arr,n,need){var out=[];if(!arr.length)return out;for(var i=0;i<need;i++)out.push(arr[((n-1)*need+i)%arr.length]);return out}
+function mockSet(n){var qs=[];['tech','mgmt','strat'].forEach(function(a,k){var hand=sh(POOL.filter(function(q){return q.area===a&&!q.isMath}),101+k),gen=sh(POOL.filter(function(q){return q.area===a&&q.isMath}),202+k);qs=qs.concat(slice(hand,n,MOCKQ[a][0]),slice(gen,n,MOCKQ[a][1]))});
+ var seen={},u=[];qs.forEach(function(q){if(!seen[q.id]){seen[q.id]=1;u.push(q)}});var all=POOL.filter(function(q){return !seen[q.id]&&!q.isMath});var f=sh(all,303+n),i=0;while(u.length<60&&i<f.length)u.push(f[i++]);return sh(u,404+n).slice(0,60)}
+function mockStart(arg){var min=S.mockMin||90;var best=S.mockBest||{};
+ if(arg==='go'||/^\d+$/.test(arg||'')){var n=/^\d+$/.test(arg)?+arg:0;var qs=n?mockSet(n):shuffle(POOL.filter(function(q){return !q.isMath})).slice(0,52).concat(shuffle(POOL.filter(function(q){return q.isMath})).slice(0,8));qs=shuffle(qs);
+  startSession({title:n?'模擬試験 第'+n+'回':'模擬試験（ランダム）',qs:qs,mock:true,setNo:n,deadline:Date.now()+min*60e3});return}
+ var rows='';for(var i=1;i<=10;i++){var b=best[i];rows+='<a class="btn" href="#mock/'+i+'" style="text-decoration:none;margin:8px 0">第'+i+'回　<span class="mini" style="display:inline">'+(b!=null?'最高 '+b+' / 1000':'まだ未挑戦')+'</span></a>'}
+ app.innerHTML='<h2>🐉 模擬試験（科目A）</h2><div class="win gold"><p>1回60問。ヒントなし・答えは最後にまとめて表示されます。</p><div class="row sp"><span>制限時間</span><span class="row"><button class="btn sm '+(min===90?'pri':'ghost')+'" id="m90">本番 90分</button><button class="btn sm '+(min===60?'pri':'ghost')+'" id="m60">特訓 60分</button></span></div><p class="mut">※出題の配分はテクノロジ38・マネジメント7・ストラテジ15の目安です。スコアは「正解数÷60×1000」の目安で、本番の採点方式（IRT）とは異なります。</p></div>'+rows+'<a class="btn pri" href="#mock/go" style="text-decoration:none;text-align:center;margin-top:10px">ランダムで1回</a>';
+ $('#m90').onclick=function(){S.mockMin=90;save();mockStart()};$('#m60').onclick=function(){S.mockMin=60;save();mockStart()};app.onclick=null}
 // ---------- ふくろ ----------
 function bag(){var due=dueList(),wr=S.wrong.map(function(id){return BYID[id]}).filter(Boolean);
  app.innerHTML='<h2>🎒 ふくろ（復習）</h2><div class="win"><div class="row sp"><span>復習待ち</span><b>'+due.length+'問</b></div><div class="row sp"><span>まちがいノート</span><b>'+wr.length+'問</b></div></div>'
@@ -161,6 +168,6 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase(),
 document.addEventListener('dragstart',function(e){e.preventDefault()});
 // 起動
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js')}catch(e){}
-window.FEQ={POOL:POOL,BYID:BYID,S:function(){return S},route:route};
+window.FEQ={mockSet:mockSet,POOL:POOL,BYID:BYID,S:function(){return S},route:route};
 if(!location.hash)location.hash='#home';else route();
 })();

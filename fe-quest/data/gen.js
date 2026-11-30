@@ -191,6 +191,27 @@ def('selsort','選択ソート','algo','math',function(r){var a=shuffle9(r,5);va
  var o={q:'配列 '+a.join(' ')+' に選択ソート（昇順）を行う。各パスで、未整列部分の最小値を探して、その部分の先頭要素と交換する。'+k+'パス終了時点の配列はどれか。',hint:'1パス目：全体で最小を探して先頭と交換。2パス目：残りで最小を探して2番目と交換。',dq:'強い順に並べたい。まず一番弱い仲間を先頭の席の仲間と入れ替える。次は残りの中でまた一番弱い仲間を2番目の席へ。',exp:'パスごとに最小値を先頭へ交換していくと '+c+'。',p:{a:a,k:k}};
  return fin(o,c,[a.slice().sort(function(x,y){return x-y}).join(' '),a.join(' '),b.slice().reverse().join(' '),(function(){var z=b.slice();var t=z[0];z[0]=z[4];z[4]=t;return z.join(' ')})()]);});
 
+// ---- 図形（ドラクエのマップや画面で考える） ----
+def('rect','長方形の面積・まわり','math','math',function(r){var w=ri(r,3,20),h=ri(r,2,15),kind=pick(r,['area','peri']),c=kind==='area'?w*h:2*(w+h);
+ var o={q:'横 '+w+'マス、縦 '+h+'マスの長方形の部屋がある。この部屋の'+(kind==='area'?'マスの総数（面積）':'まわりの長さ（マス）')+'はどれか。',hint:kind==='area'?'面積＝横×縦。':'まわり＝(横＋縦)×2。',dq:'ダンジョンの部屋を上から見たマップ。'+(kind==='area'?'床のマスをぜんぶ数える。':'壁にそって1周するときの歩数。'),exp:kind==='area'?w+'×'+h+'＝'+c+'。':'('+w+'＋'+h+')×2＝'+c+'。',p:{w:w,h:h,kind:kind}};
+ return fin(o,String(c),[kind==='area'?2*(w+h):w*h,w+h,w*h+w,2*w*h]);});
+def('tri','三角形の面積','math','math',function(r){var b=pick(r,[4,6,8,10,12,14]),h=pick(r,[3,5,6,7,9,10]),c=b*h/2;
+ var o={q:'底辺 '+b+'、高さ '+h+' の三角形の面積はどれか。',hint:'三角形の面積＝底辺×高さ÷2。',dq:'同じ底辺と高さの長方形の、ちょうど半分。',exp:b+'×'+h+'÷2＝'+fmt(c)+'。',p:{b:b,h:h}};
+ return fin(o,fmt(c),[b*h,b+h,fmt(b*h/3),fmt((b+h)/2)]);});
+def('cube','直方体の体積','math','math',function(r){var a=ri(r,2,9),b=ri(r,2,9),c0=ri(r,2,9),c=a*b*c0;
+ var o={q:'縦 '+a+'、横 '+b+'、高さ '+c0+' の直方体の宝箱の体積はどれか。',hint:'体積＝縦×横×高さ。',dq:'ふくろの中に1マスずつ道具を積み上げたときの数。',exp:a+'×'+b+'×'+c0+'＝'+c+'。',p:{a:a,b:b,c:c0}};
+ return fin(o,String(c),[a*b+c0,a+b+c0,2*(a*b+b*c0+a*c0),a*b*c0+a]);});
+var TRI=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]];
+def('dist','2点間の直線距離','math','math',function(r){var t=pick(r,TRI),k=pick(r,[1,2]),dx=t[0]*k,dy=t[1]*k,c=t[2]*k;
+ var o={q:'マップ上で、勇者が(0, 0)、宝箱が('+dx+', '+dy+')にある。2点を結ぶ直線距離はどれか。（1マス＝1）',hint:'直角三角形の斜辺。三平方の定理 a²＋b²＝c²。',dq:'たて・よこに進む代わりに、ルーラのようにまっすぐ飛んだときの距離。',exp:'√('+dx+'²＋'+dy+'²)＝√'+(dx*dx+dy*dy)+'＝'+c+'。',p:{dx:dx,dy:dy}};
+ return fin(o,String(c),[dx+dy,Math.abs(dx-dy),c+1,c-1]);});
+def('mdist','マンハッタン距離','algo','math',function(r){var x1=ri(r,0,9),y1=ri(r,0,9),x2=ri(r,0,9),y2=ri(r,0,9);while(x1===x2&&y1===y2)x2=ri(r,0,9);var c=Math.abs(x1-x2)+Math.abs(y1-y2);
+ var o={q:'格子状のマップで、('+x1+', '+y1+')から('+x2+', '+y2+')まで、たて・よこにだけ進むときの最短の歩数はどれか。',hint:'横の差と縦の差を足す。',dq:'ななめには進めないフィールドで、目的地までのマス数。',exp:'|'+x1+'－'+x2+'|＋|'+y1+'－'+y2+'|＝'+c+'。',p:{x1:x1,y1:y1,x2:x2,y2:y2}};
+ return fin(o,String(c),[Math.max(Math.abs(x1-x2),Math.abs(y1-y2)),Math.abs(x1-x2)*Math.abs(y1-y2),c+1,Math.max(0,c-1)]);});
+def('screen','画面の画素数','base','math',function(r){var R=[[640,480],[800,600],[1024,768],[1280,720],[1920,1080]],d=pick(r,R),c=d[0]*d[1];
+ var o={q:'横 '+d[0]+'、縦 '+d[1]+' ドットの画面の画素（ドット）の総数はどれか。',hint:'横×縦。',dq:'マス目の数を数える。',exp:d[0]+'×'+d[1]+'＝'+c+'。',p:{w:d[0],h:d[1]}};
+ return fin(o,String(c),[d[0]+d[1],c/2,c*2,d[0]*d[1]+d[0]]);});
+
 // ---- 公開API ----
 var KINDS=Object.keys(K);
 function make(kind,seed){var r=rng(seed*131+kind.length*17+kind.charCodeAt(0)*7+kind.charCodeAt(kind.length-1));var o=K[kind](r);var m=LAB[kind];o.id='g-'+kind+'-'+seed;o.topic=m.topic;o.area=m.area==='math'?'tech':m.area;o.gen=kind;o.seed=seed;o.label=m.label;o.isMath=true;
