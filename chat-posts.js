@@ -96,7 +96,7 @@ function renderPosts(){
             '<button type="button" class="post-comment-toggle" data-comment-toggle="' + escapeHtml(post.id) + '">💬 ' + comments.length + '</button></div>' +
             (pickerOpen ? '<div class="post-emoji-picker">' + POST_REACTIONS_ALL.map((emoji) => '<button type="button" class="post-emoji-pick' + (social.mine === emoji ? ' on' : '') + '" data-reaction="' + emoji + '" data-post="' + escapeHtml(post.id) + '">' + emoji + '</button>').join("") + '</div>' : "") +
             (feat.commentOpen.has(post.id) ? '<div class="post-comments">' + visibleComments.map((comment) => '<div class="post-comment">' + miniAvatar(feat.commentProfiles.get(comment.author_id)) + '<div><button class="post-name" type="button" data-comment-author="' + escapeHtml(comment.author_id) + '">' + escapeHtml(profileDisplayName(feat.commentProfiles.get(comment.author_id))) + '</button> <span class="post-time">' + escapeHtml(formatDateTime(comment.created_at)) + '</span><div>' + escapeHtml(comment.body) + '</div></div>' + (comment.author_id === state.user.id ? '<button type="button" class="post-comment-delete" data-comment-delete="' + escapeHtml(comment.id) + '" aria-label="コメントを削除">×</button>' : '') + '</div>').join("") + (comments.length > 3 ? '<div class="meta">新しいコメント3件を表示しています</div>' : '') + '<div class="post-comment-compose"><textarea rows="2" maxlength="500" data-comment-input="' + escapeHtml(post.id) + '" placeholder="コメントを入力（500文字まで）"></textarea><button type="button" class="button-secondary" data-comment-post="' + escapeHtml(post.id) + '">送信</button></div></div>' : '') +
-            '<div class="post-actions">' + (post.visibility !== "private" ? '<button type="button" data-postshare="' + escapeHtml(post.id) + '">🔗 共有</button>' : '') + (own ? '<button type="button" data-postedit="' + escapeHtml(post.id) + '">✏ 編集</button><button type="button" data-postdel="' + escapeHtml(post.id) + '">削除</button>' : (feat.isAdmin ? '<label class="post-select"><input type="checkbox" data-post-select="' + escapeHtml(post.id) + '"' + (feat.postSelect.has(post.id) ? " checked" : "") + '> 選択</label><button type="button" data-postadmin="' + escapeHtml(post.id) + '">管理者として削除</button>' : '')) + '</div></article>';
+            '<div class="post-actions">' + (post.visibility !== "private" ? '<button type="button" data-postshare="' + escapeHtml(post.id) + '">🔗 共有</button>' : '') + (own ? '<button type="button" data-postedit="' + escapeHtml(post.id) + '">✏ 編集</button><button type="button" data-postdel="' + escapeHtml(post.id) + '">削除</button>' : '<button type="button" data-postreport="' + escapeHtml(post.id) + '">🚩 通報</button>' + (feat.isAdmin ? '<label class="post-select"><input type="checkbox" data-post-select="' + escapeHtml(post.id) + '"' + (feat.postSelect.has(post.id) ? " checked" : "") + '> 選択</label><button type="button" data-postadmin="' + escapeHtml(post.id) + '">管理者として削除</button>' : '')) + '</div></article>';
     }).join("");
 }
 
@@ -301,6 +301,12 @@ async function onFeedClick(event){
         feat.postSelect.clear();
         await loadPosts(true);
         showToast(fail ? (ok + "件削除しました（" + fail + "件は失敗）") : (ok + "件削除しました"));
+        return;
+    }
+    const rep = event.target.closest("[data-postreport]");
+    if(rep){
+        const rp0 = feat.posts.find((x) => x.id === rep.dataset.postreport);
+        if(rp0 && typeof openReport === "function") openReport({target:rp0.author_id, ctx:{label:"投稿", quote:rp0.body || "（写真・動画の投稿）", id:rp0.id}});
         return;
     }
     const edit = event.target.closest("[data-postedit]");

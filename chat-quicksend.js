@@ -34,10 +34,60 @@ function qsName(file, i){
     return file;
 }
 
+
+// ----- 投稿・ストーリーへの貼り付け -----
+function qsStoryOpen(){ return Boolean(document.getElementById("stBody")) && Boolean(el.profileModal) && !el.profileModal.hidden; }
+function qsPostTarget(target){
+    if(!target || !target.closest) return false;
+    if(!document.getElementById("postBody") || (el.profileModal && !el.profileModal.hidden)) return false;
+    if(target.closest(".post-composer")) return true;
+    // 投稿タブを開いていて、チャットを開いていないとき（入力欄以外でも貼り付けられる）
+    const side = document.querySelector(".sidebar");
+    return Boolean(side && side.dataset.tab === "posts" && !state.currentRoom && !target.closest("input,textarea,select,[contenteditable='true']"));
+}
+function qsFilesOnly(files, allowPdf){
+    const ok = [], bad = [];
+    files.forEach((f, i) => { const k = qsKind(f); if(k === "image" || k === "video" || (allowPdf && (fileExt(f) === "pdf" || f.type === "application/pdf"))) ok.push(qsName(f, i)); else bad.push(f.name || "ファイル"); });
+    if(bad.length) showToast("入れられない形式です：" + bad.join("、") + "（写真・動画" + (allowPdf ? "・PDF" : "") + "が入れられます）");
+    return ok;
+}
+function qsToPost(files){
+    const ok = qsFilesOnly(files, true); if(!ok.length) return;
+    postAddFiles(ok);
+    showToast("投稿に " + ok.length + "個 入れました。");
+}
+function qsToStory(files){
+    const ok = qsFilesOnly(files, false); if(!ok.length) return;
+    storyAddFiles(ok);
+    if(typeof storyTrayRefresh === "function") storyTrayRefresh();
+    if(typeof storyPreviewRefresh === "function") storyPreviewRefresh();
+    showToast("ストーリーに " + ok.length + "個 入れました。");
+}
+async function qsReadClipboardFiles(){
+    if(!navigator.clipboard || !navigator.clipboard.read){ showToast("このブラウザでは、ボタンからの貼り付けに対応していません。Ctrl+V（または長押し→貼り付け）をお使いください。"); return null; }
+    let items;
+    try{ items = await navigator.clipboard.read(); }
+    catch(_e){ showToast("クリップボードを読めませんでした。許可を確認してください。"); return null; }
+    const files = [];
+    for(const item of items){
+        const type = item.types.find((t) => t.startsWith("image/") || t.startsWith("video/") || t === "application/pdf");
+        if(!type) continue;
+        const blob = await item.getType(type);
+        files.push(new File([blob], type === "application/pdf" ? "clipboard-" + qsStamp() + ".pdf" : (type.startsWith("video/") ? "video." : "image.") + type.split("/")[1], {type}));
+    }
+    if(!files.length){ showToast("クリップボードに画像・動画・PDFがありません。"); return null; }
+    return files;
+}
+async function qsClipboardTo(where){
+    const files = await qsReadClipboardFiles(); if(!files) return;
+    if(where === "story") qsToStory(files); else qsToPost(files);
+}
+
 function qsRoomOpen(){ return Boolean(state.currentRoom) && el.profileModal.hidden && !document.body.classList.contains("modal-open"); }
 
 function initQuickSend(){
     window.__areAllowFilePaste = (target) => {
+        if(qsStoryOpen() || qsPostTarget(target)) return true;
         if(!qsRoomOpen()) return false;
         if(!target || target === document.body || target === document.documentElement) return true;
         if(target.id === "messageInput") return true;
@@ -45,13 +95,36 @@ function initQuickSend(){
     };
     document.addEventListener("paste", (event) => {
         const cd = event.clipboardData;
-        if(!cd || !qsRoomOpen()) return;
+        if(!cd) return;
         const files = Array.from(cd.files || []);
         if(!files.length) return;
+        // ストーリーの作成画面・投稿タブの入力欄では、ここに貼り付ける（チャットには送らない）
+        if(qsStoryOpen()){ event.preventDefault(); qsToStory(files); return; }
+        if(qsPostTarget(event.target)){ event.preventDefault(); qsToPost(files); return; }
+        if(!qsRoomOpen()) return;
         if(!window.__areAllowFilePaste(event.target)) return;
         event.preventDefault();
         qsAdd(files);
     });
+    // ファイルを ドラッグして 投稿・ストーリーに 入れる
+    document.addEventListener("dragover", (event) => {
+        if(!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes("Files")) return;
+        if((qsStoryOpen() && event.target.closest && event.target.closest("#profileModal,.sheet,[role='dialog']")) || (event.target.closest && event.target.closest(".post-composer"))) event.preventDefault();
+    });
+    document.addEventListener("drop", (event) => {
+        if(!event.dataTransfer || !event.dataTransfer.files.length) return;
+        const t = event.target;
+        if(qsStoryOpen() && t.closest && t.closest("#profileModal,.sheet,[role='dialog']")){ event.preventDefault(); event.stopPropagation(); qsToStory(Array.from(event.dataTransfer.files)); return; }
+        if(t.closest && t.closest(".post-composer")){ event.preventDefault(); event.stopPropagation(); qsToPost(Array.from(event.dataTransfer.files)); }
+    }, true);
+    // 投稿タブの「📋 貼り付け」ボタン（スマホ用）
+    const pt = document.querySelector(".post-composer .post-tools");
+    if(pt && !$("postPasteButton")){
+        const pb = document.createElement("button");
+        pb.type = "button"; pb.className = "tool-button"; pb.id = "postPasteButton"; pb.textContent = "📋 貼り付け";
+        pb.addEventListener("click", () => runTool(() => qsClipboardTo("post")));
+        pt.insertBefore(pb, pt.children[1] || null);
+    }
     const drop = document.querySelector("main.main") || document.body;
     drop.addEventListener("dragover", (event) => { if(qsRoomOpen() && event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")){ event.preventDefault(); drop.classList.add("qs-drag"); } });
     drop.addEventListener("dragleave", (event) => { if(event.target === drop) drop.classList.remove("qs-drag"); });

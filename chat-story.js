@@ -424,7 +424,7 @@ function storyCard(story, archived, opt){
         const left = Math.max(0, new Date(story.expires_at).getTime() - Date.now());
         const hours = Math.floor(left / 3600000), mins = Math.floor((left % 3600000) / 60000);
         foot = '<span>' + escapeHtml(name) + ' ・ あと' + hours + '時間' + mins + '分</span>' +
-            (own ? '<button type="button" class="button-secondary" data-t="story:del" data-id="' + escapeHtml(story.id) + '">削除</button>' : "");
+            (own ? '<button type="button" class="button-secondary" data-t="story:del" data-id="' + escapeHtml(story.id) + '">削除</button>' : '<button type="button" class="button-secondary" data-t="story:report" data-id="' + escapeHtml(story.id) + '">🚩 通報</button>');
     }
     const overlayText = !!(meta && meta.tx);
     return '<div class="st-card" style="background:' + color + '" data-sid="' + escapeHtml(story.id) + '" data-own="' + (own ? 1 : 0) + '" data-archived="' + (archived ? 1 : 0) + '">' +
@@ -539,6 +539,12 @@ function onStoryAction(action, node, event){
     if(action === "bg"){ feat.story.bg = node.dataset.bg; document.querySelectorAll("[data-t='story:bg']").forEach((b) => b.classList.toggle("on", b === node)); storyPreviewRefresh(); return; }
     if(action === "photo"){
         return openPhotoChooser({multiple:true, allowEdit:false, onFiles:(files) => { storyAddFiles(files); storyCompose(true); }});
+    }
+    if(action === "paste") return qsClipboardTo("story");
+    if(action === "report"){
+        const sr = feat.storyRows.get(node.dataset.id);
+        if(sr && typeof openReport === "function") openReport({target:sr.user_id, ctx:{label:"ストーリー", quote:sr.body || "（写真・動画のストーリー）", id:sr.id}});
+        return;
     }
     if(action === "video"){
         const input = document.createElement("input"); input.type = "file"; input.accept = "video/*"; input.multiple = true; input.style.display = "none";
@@ -737,7 +743,7 @@ function storyCompose(keep){
     if(!keep) feat.story = storyFresh();
     const s = feat.story;
     openSheet(toolHead("📖 ストーリーを投稿", "24時間公開され、その後7日間アーカイブに残ります。本文と写真は端末にも自動保存します。") +
-        '<div class="row" style="justify-content:flex-start;align-items:center"><button type="button" class="tool-button" data-t="story:photo">📷 写真を追加</button><button type="button" class="tool-button" data-t="story:video">🎬 動画を追加</button><span class="meta" id="stCount"></span></div>' +
+        '<div class="row" style="justify-content:flex-start;align-items:center"><button type="button" class="tool-button" data-t="story:photo">📷 写真を追加</button><button type="button" class="tool-button" data-t="story:video">🎬 動画を追加</button><button type="button" class="tool-button" data-t="story:paste">📋 貼り付け</button><span class="meta" id="stCount"></span></div>' +
         '<div id="stTray" class="mt-tray" hidden></div>' +
         '<div class="meta">写真・動画は、1つにつき' + MEDIA_MAX + '個まで入れられます。Googleドライブに保管します（動画は 見るためのリンクになります）。ドライブの中身は自動では消えません。</div>' +
         '<div id="stPrev" class="st-card st-prev"></div>' +

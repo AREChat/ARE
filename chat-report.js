@@ -6,7 +6,7 @@
 // ・管理者は、管理者パネルの「通報」で確認し、「対応済み」「問題なし」にできます。
 
 const RP_REASONS = [["spam", "迷惑・宣伝（スパム）"], ["abuse", "悪口・暴言"], ["harass", "しつこい・嫌がらせ"], ["inappropriate", "不適切な内容"], ["other", "その他"]];
-const rp = {target:null, message:null, name:""};
+const rp = {target:null, message:null, name:"", ctx:null};
 
 function initReport(){
     registerTool("rp", onReportAction);
@@ -45,10 +45,10 @@ function initReport(){
 }
 
 function openReport(o){
-    rp.target = o.target || null; rp.message = o.message || null;
+    rp.target = o.target || null; rp.message = o.message || null; rp.ctx = o.ctx || null;   // ctx = {label:"投稿"|"ストーリー", quote, id}
     const m = rp.message ? (state.messages || []).find((x) => x.id === rp.message) : null;
-    const quote = m ? messageSummary(parseMessageContent(m.content)).replace(/\s+/g, " ").slice(0, 80) : "";
-    openSheet(toolHead("🚩 通報", rp.message ? "このメッセージを管理者に知らせます" : "このユーザーを管理者に知らせます") +
+    const quote = rp.ctx ? String(rp.ctx.quote || "").replace(/\s+/g, " ").slice(0, 80) : (m ? messageSummary(parseMessageContent(m.content)).replace(/\s+/g, " ").slice(0, 80) : "");
+    openSheet(toolHead("🚩 通報（クレーム）", rp.ctx ? "この" + rp.ctx.label + "を管理者に知らせます" : (rp.message ? "このメッセージを管理者に知らせます" : "このユーザーを管理者に知らせます")) +
         (quote ? '<div class="admin-card meta">「' + escapeHtml(quote) + '」</div>' : "") +
         '<label>理由</label><div class="pick">' + RP_REASONS.map((r, i) => '<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text)"><input type="radio" name="rpReason" value="' + r[0] + '"' + (i === 0 ? " checked" : "") + '> ' + r[1] + '</label>').join("") + '</div>' +
         '<label for="rpDetail">くわしく（任意・300文字まで）</label><textarea id="rpDetail" maxlength="300" rows="3"></textarea>' +
@@ -61,7 +61,9 @@ async function onReportAction(action, node){
     if(action === "del"){ closeSheet(); deleteAccount(node.dataset.id, node.dataset.name || "ユーザー"); return; }
     if(action !== "send") return;
     const reason = (document.querySelector('input[name="rpReason"]:checked') || {}).value || "other";
-    const detail = String((document.getElementById("rpDetail") || {}).value || "").trim();
+    let detail = String((document.getElementById("rpDetail") || {}).value || "").trim();
+    // 投稿・ストーリーの通報：投稿した人を通報し、内容の控え（あとで消されても確認できるように）を くわしくに つける
+    if(rp.ctx) detail = ("【" + rp.ctx.label + "】" + String(rp.ctx.quote || "").replace(/\s+/g, " ").slice(0, 120) + (rp.ctx.id ? "（ID:" + String(rp.ctx.id).slice(0, 8) + "）" : "") + (detail ? " ／ " + detail : "")).slice(0, 300);
     const res = await requireClient().rpc("report_content", {p_target:rp.message ? null : rp.target, p_message:rp.message, p_reason:reason, p_detail:detail || null});
     if(res.error) throw res.error;
     closeSheet();
