@@ -6,7 +6,7 @@ var KEY='feq_v1';
 var AREA={tech:'テクノロジ',mgmt:'マネジメント',strat:'ストラテジ'};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ls(){try{return window.localStorage}catch(e){return null}}
-function loadS(){try{var j=JSON.parse(ls().getItem(KEY));if(j&&j.v===1)return j}catch(e){}return {v:1,xp:0,streak:0,last:'',box:{},wrong:[],reports:[],sound:true,voice:false,day:{},bestMock:0,bestB:{},mockHist:[]}}
+function loadS(){try{var j=JSON.parse(ls().getItem(KEY));if(j&&j.v===1)return j}catch(e){}return {v:1,xp:0,streak:0,last:'',box:{},wrong:[],reports:[],sound:true,voice:false,kvoice:true,day:{},bestMock:0,bestB:{},mockHist:[]}}
 var S=loadS();function save(){try{ls().setItem(KEY,JSON.stringify(S))}catch(e){}}
 function today(){var d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10)}
 function daysLeft(){return Math.max(0,Math.ceil((EXAM-Date.now())/864e5))}
@@ -22,6 +22,8 @@ function inTopic(q,id){if(id==='math')return q.topic==='math';return q.topic===i
 var AC=null;function ac(){if(!S.sound)return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
 function tone(f,t,d,type,g){var c=ac();if(!c)return;var o=c.createOscillator(),v=c.createGain();o.type=type||'square';o.frequency.value=f;var t0=c.currentTime+t;v.gain.setValueAtTime(0.0001,t0);v.gain.exponentialRampToValueAtTime(g||0.12,t0+0.02);v.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(v);v.connect(c.destination);o.start(t0);o.stop(t0+d+0.05)}
 var SFX={tap:function(){tone(660,0,.06,'square',.06)},ok:function(){[523,659,784,1047].forEach(function(f,i){tone(f,i*.07,.18,'triangle',.14)})},ng:function(){tone(180,0,.25,'sawtooth',.1);tone(130,.12,.3,'sawtooth',.1)},lvl:function(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,i*.11,.25,'square',.1)})},end:function(){[392,523,659,784].forEach(function(f,i){tone(f,i*.12,.3,'triangle',.14)})}};
+var VC={};function vplay(k){if(S.kvoice===false)return;try{var a=VC[k]||(VC[k]=new Audio('voice/'+k+'.mp3'));a.currentTime=0;a.volume=.9;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+function vpick(p){return p+(1+Math.floor(Math.random()*3))}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function speak(t){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=1.0;speechSynthesis.speak(u)}catch(e){}}
 function burst(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,em=['✦','★','✧','◆'];for(var i=0;i<14;i++){var s=document.createElement('span');s.className='spk';s.textContent=em[i%4];s.style.left=x+'px';s.style.top=y+'px';s.style.color=['#ffd54a','#7cc4ff','#7affc0','#fff'][i%4];var a=Math.random()*6.28,d=60+Math.random()*90;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-30+'px');document.body.appendChild(s);setTimeout(function(n){n.remove()},1000,s)}}
@@ -29,7 +31,7 @@ function burst(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retu
 function lvOf(xp){return 1+Math.floor(Math.sqrt(xp/25))}
 var TITLES=['みならい','たびびと','ぼうけんしゃ','せんし','きし','まどうし','けんじゃ','だいけんじゃ','れきせんの勇者','でんせつの勇者'];
 function titleOf(l){return TITLES[Math.min(TITLES.length-1,Math.floor((l-1)/3))]}
-function addXP(n){var b=lvOf(S.xp);S.xp+=n;var a=lvOf(S.xp);if(a>b){SFX.lvl();var d=document.createElement('div');d.className='lv';d.innerHTML='<div>LEVEL UP!<small>Lv.'+a+'「'+titleOf(a)+'」</small></div>';d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}}
+function addXP(n){var b=lvOf(S.xp);S.xp+=n;var a=lvOf(S.xp);if(a>b){SFX.lvl();setTimeout(function(){vplay('lv')},500);var d=document.createElement('div');d.className='lv';d.innerHTML='<div>LEVEL UP!<small>Lv.'+a+'「'+titleOf(a)+'」</small></div>';d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}}
 function touchDay(ok){var t=today(),D=S.day[t]||(S.day[t]={n:0,ok:0});D.n++;if(ok)D.ok++;if(S.last!==t){var y=new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);S.streak=(S.last===y)?S.streak+1:1;S.last=t}}
 // ---------- 復習箱（ライトナー） ----------
 var INT=[0,1,2,4,8,16];
@@ -73,7 +75,7 @@ function question(){var q=cur.qs[cur.i];if(!q)return finish();var ch=shuffle([q.
  $('#bk').onclick=function(){if(confirm('とちゅうでやめますか？（ここまでの結果は残ります）')){stopTimer();cur=null;location.hash='#home'}};
  var hb=$('#hb');if(hb)hb.onclick=function(){hintUsed=true;$('#hint').hidden=false;hb.hidden=true;SFX.tap();speak(q.hint)};
  function answer(i){if(locked)return;locked=true;var ok=ch[i]===q.c,btns=app.querySelectorAll('.ch');btns.forEach(function(b,k){b.classList.add(ch[k]===q.c?'right':(k===i?'wrong':'dim'));b.disabled=true});
-  rec(q,ok);touchDay(ok);cur.ans.push({id:q.id,ok:ok});if(ok){cur.ok++;SFX.ok();burst(btns[i]);addXP(hintUsed?8:12)}else{cur.ng.push(q.id);SFX.ng();vib(120);addXP(2)}save();
+  rec(q,ok);touchDay(ok);cur.ans.push({id:q.id,ok:ok});if(ok){cur.ok++;SFX.ok();setTimeout(function(){vplay(vpick('ok'))},350);burst(btns[i]);addXP(hintUsed?8:12)}else{cur.ng.push(q.id);SFX.ng();setTimeout(function(){vplay(vpick('ng'))},350);vib(120);addXP(2)}save();
   if(cur.mock){setTimeout(next,350);return}
   var fb=$('#fb');fb.innerHTML='<div class="win fb '+(ok?'ok':'ng')+'"><h3>'+(ok?'⭕ せいかい！ +'+(hintUsed?8:12)+'XP':'❌ ざんねん…')+'</h3>'+(ok?'':'<p>正解：<b>'+esc(q.c)+'</b></p>')+(q.dq?'<div class="dq"><b>🐉 ドラクエでいうと</b><p>'+esc(q.dq)+'</p></div>':'')+'<div class="ex"><b>📘 試験での解説</b><p>'+esc(q.exp||'')+'</p></div><div class="row wrap"><button class="btn sm" id="rd">🔊 読む</button><button class="btn sm ghost" id="rp">🚩 まちがい報告</button></div></div><button class="btn pri" id="nx" style="margin-top:8px;text-align:center">次へ ▶</button>';
   $('#nx').onclick=next;$('#rd').onclick=function(){var was=S.voice;S.voice=true;speak((ok?'正解。':'不正解。正解は'+q.c+'。')+(q.dq||'')+(q.exp||''));S.voice=was};
@@ -85,7 +87,7 @@ function question(){var q=cur.qs[cur.i];if(!q)return finish();var ch=shuffle([q.
 document.addEventListener('keydown',function(e){if(cur&&cur.key&&location.hash==='#play')cur.key(e)});
 function next(){cur.i++;question()}
 function tick(){var el=$('#tm');if(!el)return;var left=Math.max(0,Math.round((cur.deadline-Date.now())/1000));el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0){finish();return}stopTimer();TIMER=setInterval(function(){var l=Math.max(0,Math.round((cur.deadline-Date.now())/1000)),e=$('#tm');if(e)e.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(l<=0){stopTimer();finish()}},1000)}
-function finish(){stopTimer();cur.done=true;var n=cur.qs.length,done=cur.ans.length,ok=cur.ok,pct=Math.round(ok/n*100),score=Math.round(ok/n*1000);SFX.end();
+function finish(){stopTimer();cur.done=true;var n=cur.qs.length,done=cur.ans.length,ok=cur.ok,pct=Math.round(ok/n*100),score=Math.round(ok/n*1000);SFX.end();setTimeout(function(){vplay(ok===n&&n>0?'perfect':'end')},600);
  var star=pct>=90?'★★★':pct>=70?'★★☆':pct>=40?'★☆☆':'☆☆☆';var msg=pct>=90?'すばらしい！このちょうしで！':pct>=70?'いいね！あとすこしで合格圏。':pct>=40?'まだ伸びる！まちがいを復習しよう。':'だいじょうぶ。解説を読んで、もう一度！';
  if(cur.mock){S.bestMock=Math.max(S.bestMock||0,score);S.mockHist=(S.mockHist||[]).concat([{t:today(),s:score}]).slice(-20);save()}
  var wrong=cur.ng.map(function(id){return BYID[id]}).filter(Boolean);
@@ -144,12 +146,12 @@ function guide(){var d=daysLeft();
  +'<div class="win"><h3>🧠 暗記の公式</h3><table class="t"><tr><td>稼働率</td><td>MTBF÷(MTBF＋MTTR)／直列 a×b／並列 1−(1−a)(1−b)</td></tr><tr><td>通信時間</td><td>量(バイト)×8÷(速度×効率)</td></tr><tr><td>損益分岐点</td><td>固定費÷(1−変動費率)</td></tr><tr><td>期待値</td><td>Σ(確率×値)</td></tr><tr><td>二分探索</td><td>2^x ≧ n＋1 の最小x</td></tr></table></div>';app.onclick=null}
 // ---------- 設定 ----------
 function settings(){var tts=('speechSynthesis' in window);
- app.innerHTML='<h2>⚙ せってい・きろく</h2><div class="win"><div class="sw"><span>🔊 効果音</span><button class="btn sm" id="s1">'+(S.sound?'ON':'OFF')+'</button></div><div class="sw"><span>🗣 解説の読み上げ'+(tts?'':'（この端末では使えません）')+'</span><button class="btn sm" id="s2">'+(S.voice?'ON':'OFF')+'</button></div></div>'
+ app.innerHTML='<h2>⚙ せってい・きろく</h2><div class="win"><div class="sw"><span>🔊 効果音</span><button class="btn sm" id="s1">'+(S.sound?'ON':'OFF')+'</button></div><div class="sw"><span>🎙 キャラ音声（Kokoro）</span><button class="btn sm" id="s3">'+(S.kvoice===false?'OFF':'ON')+'</button></div><div class="sw"><span>🗣 解説の読み上げ'+(tts?'':'（この端末では使えません）')+'</span><button class="btn sm" id="s2">'+(S.voice?'ON':'OFF')+'</button></div></div>'
  +'<div class="win"><h3>きろく</h3><p>XP '+S.xp+'・解いた問題 '+Object.keys(S.box).length+'・連続 '+S.streak+'日・模擬の最高 '+(S.bestMock||0)+'/1000</p></div>'
  +'<div class="win"><h3>🚩 まちがい報告（'+S.reports.length+'件）</h3><p class="mut">問題がおかしいと思ったら、解説の「まちがい報告」を押すとここにたまります。コピーして教えてください。</p><textarea id="rp" readonly>'+esc(S.reports.map(function(r){return r.id+'　'+r.q}).join('\n'))+'</textarea></div>'
  +'<div class="win"><h3>データの引っ越し</h3><p class="mut">スマホとPCで進みぐあいを移すとき用。</p><button class="btn sm" id="ex">書き出し</button> <button class="btn sm" id="im">読み込み</button><textarea id="io" placeholder="ここに表示／貼り付け"></textarea></div>'
  +'<button class="btn ghost" id="rs" style="text-align:center">進みぐあいをリセット</button>';
- $('#s1').onclick=function(){S.sound=!S.sound;save();settings();SFX.tap()};$('#s2').onclick=function(){S.voice=!S.voice;save();settings();speak('よみあげをオンにしました')};
+ $('#s1').onclick=function(){S.sound=!S.sound;save();settings();SFX.tap()};$('#s3').onclick=function(){S.kvoice=(S.kvoice===false);save();settings();vplay('ok1')};$('#s2').onclick=function(){S.voice=!S.voice;save();settings();speak('よみあげをオンにしました')};
  $('#ex').onclick=function(){$('#io').value=JSON.stringify(S)};$('#im').onclick=function(){try{var j=JSON.parse($('#io').value);if(j&&j.v===1){S=j;save();alert('読み込みました');location.hash='#home'}else alert('形式がちがいます')}catch(e){alert('読み込めませんでした')}};
  $('#rs').onclick=function(){if(confirm('本当にリセットしますか？'))if(confirm('もう一度確認：ぜんぶ消えます'))try{ls().removeItem(KEY)}catch(e){}S=loadS();location.hash='#home';route()};app.onclick=null}
 
