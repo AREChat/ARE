@@ -170,6 +170,34 @@ function onAiBotAction(act, node){
     }
 }
 
+// ===== Grok が つかえない ときは、QA.json（よくある質問）から こたえる =====
+let aibQaList = null;
+async function aibQaLoad(){
+    if(aibQaList) return aibQaList;
+    aibQaList = [];
+    try{
+        const r = await fetch("./QA.json");
+        if(r.ok){ const j = await r.json(); (Array.isArray(j) ? j : []).forEach((x) => { if(x && typeof x.answer === "string" && Array.isArray(x.keywords)) aibQaList.push({keys:x.keywords.map(String), a:x.answer}); }); }
+    }catch(_e){ /* なくても動く */ }
+    return aibQaList;
+}
+function aibQaNorm(t){ return typeof myaiNorm === "function" ? myaiNorm(t) : String(t || "").normalize("NFKC").toLowerCase().replace(/\s+/g, ""); }
+async function aibQaAnswer(question){
+    const list = await aibQaLoad(); if(!list.length) return "";
+    const nq = aibQaNorm(question); if(!nq) return "";
+    const qg = typeof myaiGrams === "function" ? myaiGrams(question) : null;
+    let best = null, score = 0;
+    list.forEach((it) => it.keys.forEach((k) => {
+        const nk = aibQaNorm(k); if(nk.length < 2) return;
+        let sc = 0;
+        if(nq === nk) sc = 2 + nk.length / 100;
+        else if(nk.length >= 3 && nk.length >= nq.length * 0.4 && nq.includes(nk)) sc = 1 + nk.length / 100;   // 長い キーワードに あたるほど つよい（みじかい ことばの 偶然の あたりは さける）
+        else if(qg && typeof myaiSim === "function" && nk.length >= 4 && nq.length >= 5){ const sm = myaiSim(qg, myaiGrams(k)); if(sm >= 0.65) sc = sm; }
+        if(sc > score){ score = sc; best = it; }
+    }));
+    return best ? best.a : "";
+}
+
 async function aibSend(){
     const a = feat.aib, inp = document.getElementById("aibIn"); if(!inp || a.busy) return;
     const text = inp.value.trim(); if(!text) return;
@@ -181,16 +209,26 @@ async function aibSend(){
     const wait = aibAppend("assistant", "…考え中…");
     // 送るのは「このbotの画面の会話（さいごの数件）」と「キャラ設定」だけ。チャットの部屋・ほかの人の情報は 一切 入れない。
     const body = {token:conn.token, system:a.cfg.persona, messages:a.hist.slice(-AIB_SEND_LAST).map((m) => ({role:m.role, content:m.content.slice(0, AIB_MAX_INPUT)}))};
-    let reply = "", failed = "";
+    let reply = "", failed = "", failCode = "";
     try{
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
         const res = await fetch(conn.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body), redirect:"follow", credentials:"omit", referrerPolicy:"no-referrer", signal:ctl.signal});
         clearTimeout(timer);
         const j = await res.json();
         if(j && j.ok && typeof j.reply === "string") reply = j.reply;
-        else failed = aibErrText(j && j.code, j && j.error);
+        else{ failCode = String(j && j.code || ""); failed = aibErrText(j && j.code, j && j.error); }
     }catch(error){ failed = error && error.name === "AbortError" ? "時間がかかりすぎました。もういちど 送ってみてください。" : "GAS に つながりませんでした。URL・公開の せってい（アクセスできるユーザー：全員）・ネットを 確認してください。"; }
     a.busy = false; const b2 = document.getElementById("aibSend"); if(b2) b2.disabled = false;
+    if(failed){
+        // Grok に つながらない・エラー（クレジットぎれ など）の ときは、エラーを 見せずに QA.json から こたえる。あてはまる ものが 無いときは、やさしい ことわり。
+        let qa = ""; try{ qa = await aibQaAnswer(text); }catch(_e){}
+        if(qa){ reply = qa; failed = ""; }
+        else if(failCode === "auth" || failCode === "setup" || failCode === "limit" || failCode === "input"){ if(wait){ wait.className = "aib-msg note"; wait.textContent = "⚠ " + failed; } a.hist.pop(); aibSaveHist(); return; }
+        else{
+            if(wait){ wait.className = "aib-msg note"; wait.textContent = "いま AI が おやすみ中です。よくある質問に あてはまる こたえが 見つかりませんでした。少し あとで もういちど ためしてください。"; }
+            a.hist.pop(); aibSaveHist(); return;
+        }
+    }
     if(failed){ if(wait){ wait.className = "aib-msg note"; wait.textContent = "⚠ " + failed; } a.hist.pop(); aibSaveHist(); return; }
     if(wait) wait.textContent = reply;
     a.hist.push({role:"assistant", content:reply.slice(0, 4000)}); aibSaveHist();

@@ -92,3 +92,4 @@
 
 チャットを開く（通話はつづきます） || Open chat (the call keeps going) || 打开聊天（通话继续） || 채팅 열기(통화는 계속됩니다)
 通話画面にもどる || Back to the call screen || 返回通话画面 || 통화 화면으로 돌아가기
+いま AI が おやすみ中です。よくある質問に あてはまる こたえが 見つかりませんでした。少し あとで もういちど ためしてください。 || The AI is resting right now, and no matching answer was found in the FAQ. Please try again a little later. || AI 现在正在休息，在常见问题中也没有找到合适的回答。请稍后再试。 || 지금 AI가 쉬고 있고, 자주 묻는 질문에서도 맞는 답을 찾지 못했습니다. 잠시 후에 다시 시도해 주세요.

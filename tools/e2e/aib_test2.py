@@ -48,7 +48,7 @@ with sync_playwright() as p:
     check("前に入れた URL・合言葉は、使わない", page.evaluate("feat.aib.cfg.url==='' && feat.aib.cfg.token==='' && !aibConn()"))
     # 共通の設定（サーバーから受け取る）で動く。合言葉がちがうと、やさしい説明が出る（中身は出さない）
     page.evaluate("feat.aib.shared={url:'https://script.google.com/macros/s/ABC123/exec', token:'bad'}")
-    page.fill('#aibIn','テスト') if page.query_selector('#aibIn') else (page.evaluate("openAiBot()"), page.fill('#aibIn','テスト'))
+    page.fill('#aibIn','zxqvwk') if page.query_selector('#aibIn') else (page.evaluate("openAiBot()"), page.fill('#aibIn','zxqvwk'))
     page.click('#aibSend'); page.wait_for_timeout(700)
     check("合言葉ちがいでも、中身を出さずに説明が出る", 'じゅんび' in page.inner_text('#aibLog') and 'bad' not in page.inner_text('#aibLog') and '合言葉' not in page.inner_text('#aibLog'), page.inner_text('#aibLog')[-40:])
     page.evaluate("feat.aib.shared={url:'https://script.google.com/macros/s/ABC123/exec', token:'good'}")
