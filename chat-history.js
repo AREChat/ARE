@@ -125,7 +125,7 @@ async function exportHistory(mode){
 async function addOwnExtras(files, mode, cutoff, since){
     const client = requireClient(), enc = (t) => new TextEncoder().encode("\uFEFF" + t);
     try{
-        let q = client.from("stories").select("id,body,image_path,bg,created_at,expires_at").eq("user_id", state.user.id).order("created_at", {ascending:true}).limit(1000);
+        let q = client.from("stories").select("id,body,image_path,media_extra,meta,bg,created_at,expires_at").eq("user_id", state.user.id).order("created_at", {ascending:true}).limit(1000);
         if(mode === "old") q = q.lt("created_at", cutoff);
         if(since) q = q.gt("created_at", since);
         const r = await q;
@@ -134,18 +134,26 @@ async function addOwnExtras(files, mode, cutoff, since){
             let imgCount = 0;
             for(const st of r.data){
                 const archived = new Date(st.expires_at).getTime() <= now;
-                let imgName = "";
-                if(st.image_path && imgCount < 300){
+                const paths = mediaPathsOf(st), names = [];
+                let missing = 0;
+                for(let k = 0; k < paths.length; k++){
+                    if(imgCount >= 300 || drivePathId(paths[k])){ missing++; continue; }
                     try{
-                        const dl = await client.storage.from("post-images").download(st.image_path);
+                        const dl = await client.storage.from("post-images").download(paths[k]);
                         if(!dl.error && dl.data){
                             imgCount++;
-                            imgName = "ストーリー/" + String(imgCount).padStart(3, "0") + "_" + st.created_at.slice(0, 10) + ".jpg";
-                            files.push({name:imgName, data:new Uint8Array(await dl.data.arrayBuffer())});
-                        }
-                    }catch(_e){ /* 画像1枚の失敗は無視 */ }
+                            const ext = (/\.([A-Za-z0-9]{2,5})$/.exec(paths[k]) || [0, "jpg"])[1].toLowerCase();
+                            const nm = "ストーリー/" + String(imgCount).padStart(3, "0") + "_" + st.created_at.slice(0, 10) + (paths.length > 1 ? "_" + (k + 1) : "") + "." + ext;
+                            names.push(nm);
+                            files.push({name:nm, data:new Uint8Array(await dl.data.arrayBuffer())});
+                        }else missing++;
+                    }catch(_e){ missing++; /* 1枚の失敗は無視 */ }
                 }
-                lines.push("[" + new Date(st.created_at).toLocaleString("ja-JP") + "] " + (archived ? "（アーカイブ）" : "（公開中）") + (st.body ? " " + st.body.replace(/\r?\n/g, "\n    ") : "") + (imgName ? "  画像：" + imgName : st.image_path ? "  画像：（保存の上限などで含まれていません）" : ""));
+                const mt = st.meta && typeof st.meta === "object" ? st.meta : null, extra = [];
+                if(mt && mt.poll) extra.push("投票：" + String(mt.poll.q || "") + "（" + String(mt.poll.a || "") + " / " + String(mt.poll.b || "") + "）");
+                if(mt && mt.q) extra.push("質問：" + String(mt.q.t || ""));
+                if(mt && mt.cd) extra.push("カウントダウン：" + String(mt.cd.t || ""));
+                lines.push("[" + new Date(st.created_at).toLocaleString("ja-JP") + "] " + (archived ? "（アーカイブ）" : "（公開中）") + (st.body ? " " + st.body.replace(/\r?\n/g, "\n    ") : "") + (names.length ? "  画像：" + names.join("、") : "") + (missing ? "  （" + missing + "個は、ドライブの保管・保存の上限などで含まれていません）" : "") + (extra.length ? "  " + extra.join(" ／ ") : ""));
             }
             files.push({name:"ストーリー.txt", data:enc("自分のストーリー（公開中とアーカイブ）\n\n" + lines.join("\n") + "\n")});
         }

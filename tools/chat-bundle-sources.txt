@@ -11,6 +11,7 @@ chat-feat.js
 chat-presence.js
 chat-messages.js
 chat-profile.js
+chat-media.js
 chat-posts.js
 chat-follow.js
 chat-groups.js

@@ -53,21 +53,17 @@ function initPosts(){
     el.postMore.addEventListener("click",() => loadPosts(false));
     el.postSubmit.addEventListener("click",submitPost);
     el.postFeed.addEventListener("click",onFeedClick);
-    // 「📷写真」「🎬動画・PDF」を1つの「📎ファイル」ボタンにまとめ、選んだ種類で自動に振り分ける
+    // 「📎 ファイル」：写真・動画・PDFを まとめて（あわせて10個まで）選べる。選ぶたびに一覧へ足す
+    el.postImage.multiple = true;
     el.postImage.addEventListener("change",() => {
-        const file = el.postImage.files[0] || null;
-        if(!file){ feat.postImageFile = null; feat.postVideoFile = null; el.postImageName.textContent = ""; return; }
-        if(String(file.type).startsWith("image/")){
-            feat.postImageFile = file; feat.postVideoFile = null; el.postVideo.value = "";
-            el.postImageName.textContent = file.name;
-        }else if(String(file.type).startsWith("video/") || isPostPdfFile(file)){
-            feat.postVideoFile = file; feat.postImageFile = null;
-            el.postImageName.textContent = (isPostPdfFile(file) ? "📄 " : "🎬 ") + file.name + "（" + formatAttachmentSize(file.size) + "）";
-        }else{
-            showToast("写真・動画・PDFのファイルを選択してください。"); el.postImage.value = ""; feat.postImageFile = null; feat.postVideoFile = null; el.postImageName.textContent = "";
-        }
+        const files = Array.from(el.postImage.files || []);
+        el.postImage.value = "";
+        if(files.length) postAddFiles(files);
     });
+    const tray = $("postPreview");
+    if(tray) tray.addEventListener("click",onPostTrayClick);
     registerTool("pvlink",onPostVideoLinkAction);
+    registerTool("pedit",onPostEditAction);
 }
 
 function initFollow(){

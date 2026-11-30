@@ -57,15 +57,16 @@ const schedState = {onDone: null, kind: "", rows: new Map()};
 
 function startSchedulePost(){
     const hasBody = !!el.postBody.value.trim();
-    if(!hasBody && !feat.postImageFile && !feat.postVideoFile){ showToast("予約する内容（文章か写真・動画）を入力してください。"); return; }
+    if(!hasBody && !feat.postFiles.length){ showToast("予約する内容（文章か写真・動画）を入力してください。"); return; }
     if(Array.from(el.postBody.value).length > 500){ showToast("投稿は500文字以内で入力してください。"); return; }
     openSchedPicker("post", (when) => submitPost(undefined, when));
 }
 
 function schedSummary(row){
     const text = String(row.body || "").replace(/\s+/g, " ").slice(0, 30);
-    const media = row.image_path ? (isPostVideoPath(row.image_path) ? "🎬 " : isPostPdfPath(row.image_path) ? "📄 " : "📷 ") : "";
-    return media + (text ? escapeHtml(text) : (row.image_path ? "（写真・動画のみ）" : "（空）"));
+    const paths = mediaPathsOf(row);
+    const media = paths.length ? (isPostVideoPath(paths[0]) ? "🎬 " : isPostPdfPath(paths[0]) ? "📄 " : "📷 ") + (paths.length > 1 ? "×" + paths.length + " " : "") : "";
+    return media + (text ? escapeHtml(text) : (paths.length ? "（写真・動画のみ）" : "（空）"));
 }
 
 async function openSchedList(){
@@ -79,8 +80,8 @@ async function loadSchedList(){
     try{
         const client = requireClient();
         const [posts, stories] = await Promise.all([
-            client.from("scheduled_posts").select("id,body,image_path,visibility,send_at,status,error").in("status", ["pending", "failed"]).order("send_at", {ascending: true}).limit(60),
-            client.from("scheduled_stories").select("id,body,image_path,bg,send_at,status,error").in("status", ["pending", "failed"]).order("send_at", {ascending: true}).limit(60)
+            client.from("scheduled_posts").select("id,body,image_path,media_extra,visibility,send_at,status,error").in("status", ["pending", "failed"]).order("send_at", {ascending: true}).limit(60),
+            client.from("scheduled_stories").select("id,body,image_path,media_extra,meta,bg,send_at,status,error").in("status", ["pending", "failed"]).order("send_at", {ascending: true}).limit(60)
         ]);
         if(posts.error) throw posts.error;
         if(stories.error) throw stories.error;
@@ -104,7 +105,7 @@ function openSchedEdit(kind, id){
     const vis = kind === "post"
         ? '<label for="seVis">公開範囲</label><select id="seVis">' + [["public", "全員"], ["followers", "フォロワーのみ"], ["private", "自分のみ"]].map(([v, t]) => '<option value="' + v + '"' + (r.visibility === v ? " selected" : "") + '>' + t + '</option>').join("") + '</select>'
         : '<label for="seBg">背景の色</label><select id="seBg">' + [["blue", "青"], ["pink", "ピンク"], ["green", "緑"], ["orange", "オレンジ"], ["purple", "紫"]].map(([v, t]) => '<option value="' + v + '"' + (r.bg === v ? " selected" : "") + '>' + t + '</option>').join("") + '</select>';
-    openSheet(toolHead("✏ 予約を編集", (kind === "story" ? "ストーリー" : "投稿") + "の文章と日時を直せます。" + (r.image_path ? "（写真・動画は変えられません。変えたいときは削除して予約し直してください）" : "")) +
+    openSheet(toolHead("✏ 予約を編集", (kind === "story" ? "ストーリー" : "投稿") + "の文章と日時を直せます。" + (mediaPathsOf(r).length ? "（写真・動画は変えられません。変えたいときは削除して予約し直してください）" : "")) +
         '<label for="seBody">文章（' + max + '文字まで）</label><textarea id="seBody" rows="4" maxlength="' + max + '">' + escapeHtml(r.body || "") + '</textarea>' + vis +
         '<label for="seAt">投稿する日時</label><input id="seAt" type="datetime-local" min="' + schedLocalInput(new Date(Date.now() + 60000)) + '" value="' + schedLocalInput(new Date(Math.max(new Date(r.send_at).getTime(), Date.now() + 120000))) + '">' +
         (r.status === "failed" ? '<div class="meta">前回は投稿できませんでした。直して保存すると、もう一度予約されます。</div>' : "") +
@@ -136,7 +137,8 @@ async function cancelSched(node){
         const client = requireClient();
         const result = await client.rpc(node.dataset.kind === "story" ? "cancel_scheduled_story" : "cancel_scheduled_post", {p_id: node.dataset.id});
         if(result.error) throw result.error;
-        if(result.data) client.storage.from("post-images").remove([result.data]);
+        const row = schedState.rows.get(node.dataset.kind + ":" + node.dataset.id);
+        mediaRemoveFromStorage([result.data].concat((row && row.media_extra) || []));
         showToast("予約を削除しました。");
         await loadSchedList();
         if(node.dataset.kind !== "story") schedUpdatePostBadge();

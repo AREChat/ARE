@@ -86,10 +86,10 @@
 
   const storageBucket = {
     upload: async (path, file, o) => { let bytes = null; try { if (file && file.size <= 200000 && file.arrayBuffer) bytes = Array.from(new Uint8Array(await file.arrayBuffer())); } catch (_e) {} window.__uploads.push({ path, type: file && file.type, size: file && file.size, o, bytes }); return { data: { path }, error: null }; },
-    createSignedUrl: async () => ({ data: { signedUrl: "data:," }, error: null }),
-    createSignedUrls: async () => ({ data: [], error: null }),
+    createSignedUrl: async (path) => ({ data: { signedUrl: (fx.signUrl ? fx.signUrl(path) : "data:,") }, error: null }),
+    createSignedUrls: async (paths) => ({ data: fx.signUrl ? (paths || []).map((p) => ({ path: p, signedUrl: fx.signUrl(p) })) : [], error: null }),
     download: async () => ({ data: new Blob([""]), error: null }),
-    remove: async () => ({ data: [], error: null }),
+    remove: async (paths) => { (window.__removed = window.__removed || []).push(...(paths || [])); return { data: [], error: null }; },
     copy: async () => ({ data: {}, error: null }),
     getPublicUrl: () => ({ data: { publicUrl: "data:," } }),
     list: async () => ({ data: [], error: null })

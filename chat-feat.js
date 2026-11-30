@@ -29,6 +29,8 @@ const FEAT_ERRORS = {
     nickname_invalid:"名前は1〜20文字で入力してください。", board_title_invalid:"タイトルは1〜60文字で入力してください。", board_options_invalid:"候補は2〜10個（各30文字以内）で入力してください。",
     board_closed:"この日程調整は締め切られています。", invalid_reason:"理由を選んでください。", cannot_report_self:"自分自身は通報できません。",
     not_sharing:"位置の共有が終了しています。もう一度開始してください。", invalid_location:"位置情報が正しくありません。", invalid_ttl:"消える時間の指定が正しくありません。",
+    too_many_media:"写真・動画は1つにつき10個までです。", meta_too_large:"飾りと機能の設定が大きすぎます。", invalid_meta:"飾りと機能の設定が正しくありません。", invalid_kind:"この操作はできません。", invalid_value:"入力の内容が正しくありません。",
+    poll_incomplete:"投票は、質問と2つの選択肢を入力してください。", question_incomplete:"質問ボックスの質問を入力してください。", countdown_incomplete:"カウントダウンは、イベント名と日時を入力してください。", too_many_ids:"一度に調べる件数が多すぎます。",
     invalid_timezone:"タイムゾーンを確認してください（例：Asia/Tokyo）。", too_many_auto_reply_rules:"自動応答は最大20件まで登録できます。", invalid_auto_reply_flag:"自動応答の状態が正しくありません。"
 };
 

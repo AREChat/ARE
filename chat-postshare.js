@@ -37,7 +37,7 @@ function openPostShare(postId){
         : "リンクを開くと、この投稿が表示されます（相手もログインが必要です）。";
     const rooms = (state.rooms || []).filter((room) => !room.suspended_at);
     openSheet(toolHead("🔗 投稿を共有", escapeHtml(note)) +
-        '<div class="bubble" style="margin-top:8px">' + escapeHtml(postShareSummary(post) || (post.image_path ? "（写真の投稿）" : "")) + '</div>' +
+        '<div class="bubble" style="margin-top:8px">' + escapeHtml(postShareSummary(post) || (mediaPathsOf(post).length > 1 ? "（写真・動画 " + mediaPathsOf(post).length + "点の投稿）" : mediaPathsOf(post).length ? "（写真の投稿）" : "")) + '</div>' +
         '<input id="psUrl" type="text" readonly value="' + escapeHtml(url) + '">' +
         '<div class="row"><button type="button" class="button-secondary" data-t="pshare:copy">リンクをコピー</button><button type="button" class="button-secondary" data-t="pshare:native">端末の共有</button></div>' +
         (rooms.length
@@ -89,24 +89,23 @@ async function openSharedPostFromUrl(){
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return;
     try{ history.replaceState(null, "", location.pathname); }catch(_e){}
     const client = requireClient();
-    const result = await client.from("posts").select("id,author_id,body,image_path,created_at,visibility").eq("id", id).maybeSingle();
+    const result = await client.from("posts").select("id,author_id,body,image_path,media_extra,edited_at,created_at,visibility").eq("id", id).maybeSingle();
     if(result.error || !result.data){ showToast("共有された投稿が見つかりませんでした（削除されたか、見られない設定です）。"); return; }
     const post = result.data;
     const profile = await client.from(TABLES.profiles).select("*").eq("id", post.author_id).maybeSingle();
     const author = (profile && profile.data) || {};
     if(author.id) feat.postProfiles.set(author.id, author);
-    let img = "";
-    if(post.image_path && drivePathId(post.image_path)){
-        img = drivePathIsImage(post.image_path) ? safeHttpUrl(drivePathUrl(post.image_path)) : "";
-    }else if(post.image_path){
-        const signed = await client.storage.from("post-images").createSignedUrl(post.image_path, 3600);
-        if(signed && signed.data && signed.data.signedUrl) img = safeHttpUrl(signed.data.signedUrl);
-    }
+    let mediaHtml = "";
+    try{
+        const paths = mediaPathsOf(post);
+        await signMediaPaths(paths);
+        mediaHtml = mediaCarouselHtml(paths.map((path) => mediaSlideHtml(path, feat.signed.get(path) || "")));
+    }catch(_e){ mediaHtml = ""; }
     openSheet(toolHead("🔗 共有された投稿", "") +
         '<article class="post" style="margin-top:8px"><div class="post-head">' + miniAvatar(author) +
-        '<div><div class="post-name">' + escapeHtml(profileDisplayName(author)) + '</div><div class="post-time">' + escapeHtml(formatDateTime(post.created_at)) + '</div></div></div>' +
+        '<div><div class="post-name">' + escapeHtml(profileDisplayName(author)) + '</div><div class="post-time">' + escapeHtml(formatDateTime(post.created_at)) + (post.edited_at ? '<span class="post-edited"> ・編集済み</span>' : '') + '</div></div></div>' +
         (post.body ? '<div class="post-body">' + escapeHtml(post.body) + '</div>' : '') +
-        (img ? '<a href="' + escapeHtml(img) + '" target="_blank" rel="noopener noreferrer"><img class="post-img" src="' + escapeHtml(img) + '" alt="投稿画像" loading="lazy"></a>' : '') +
+        mediaHtml +
         '</article>' +
         toolClose('<button type="button" class="button-secondary" data-t="pshare:gotoposts">投稿一覧を開く</button>'));
 }
