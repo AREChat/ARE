@@ -105,6 +105,11 @@ function telCss(){
         ".tel-bar .tb{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px}.tel-bar .tb[hidden]{display:none}.tel-bar .tb small{font-size:10.5px;color:#b6c2da;line-height:1.1;text-align:center}" +
         ".tel-bar button{width:54px;height:54px;border-radius:50%;border:0;background:#26324a;color:#fff;font-size:22px}.tel-bar button.off{background:#fff;color:#111}.tel-bar button.end{background:#e0443e}.tel-bar button[hidden]{display:none}" +
         ".tel-stage video.tel-pip.mirror{transform:scaleX(-1)}" +
+        ".tel-ov.tel-min{opacity:0;pointer-events:none}" +   // チャットを ひらいている あいだは、画面を 見えなく するだけ（声・映像は つづく）
+        ".tel-mini{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9991;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 12px);padding:5px 6px 5px 12px;border-radius:24px;background:#0d1a2e;color:#fff;border:1px solid #7c9cff;box-shadow:0 4px 18px rgba(0,0,0,.5);font:600 13px/1.2 system-ui,sans-serif}.tel-mini[hidden]{display:none}" +
+        ".tel-mini .mn{min-width:0;display:flex;flex-direction:column}.tel-mini .mn b{font-size:13px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tel-mini .mn small{font-size:11px;color:#9fe3b8;white-space:nowrap}" +
+        ".tel-mini button{min-width:40px;height:40px;border-radius:20px;border:0;background:#26324a;color:#fff;font-size:18px;padding:0 10px}.tel-mini button.off{background:#fff;color:#111}.tel-mini button.end{background:#e0443e}.tel-mini button.back{background:#2e9e6b;font-size:13px;font-weight:700;white-space:nowrap}.tel-mini .mn small{overflow:hidden}" +
+        "@media(max-width:480px){.tel-mini .mn b{display:none}.tel-mini{padding-left:10px}}" +
         ".tel-emo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94%;padding:8px 10px;border-radius:16px;background:rgba(20,27,45,.96);border:1px solid #3a4a6c}.tel-emo[hidden]{display:none}.tel-emo button{width:44px;height:44px;border-radius:12px;border:0;background:#26324a;font-size:24px}" +
         ".tel-fly{position:absolute;bottom:70px;z-index:5;font-size:44px;pointer-events:none;animation:telFly 2.4s ease-out forwards}.tel-fly small{display:block;font-size:11px;color:#cfe;text-align:center}" +
         "@keyframes telFly{0%{opacity:0;transform:translateY(0) scale(.6)}12%{opacity:1;transform:translateY(-20px) scale(1.15)}100%{opacity:0;transform:translateY(-260px) scale(1)}}" +
@@ -131,6 +136,7 @@ function telBuildUi(){
         '<div class="tb" id="telFlipBox" hidden><button type="button" id="telFlip" title="内カメラ・外カメラを切りかえる" aria-label="カメラの向きを切りかえる">🔄</button><small id="telFlipTx">外カメラへ</small></div>' +
         '<div class="tb"><button type="button" id="telEmo" title="絵文字を送る" aria-label="絵文字">😀</button><small>絵文字</small></div>' +
         '<div class="tb" id="telScrBox" hidden><button type="button" id="telScr" title="画面共有" aria-label="画面共有">🖥️</button><small>画面共有</small></div>' +
+        '<div class="tb"><button type="button" id="telChat" title="チャットを開く（通話はつづきます）" aria-label="チャットを開く（通話はつづきます）">💬</button><small>チャット</small></div>' +
         '<div class="tb"><button type="button" class="end" id="telEnd" title="切る" aria-label="切る">📵</button><small>切る</small></div>' +
         '</div>';
     document.body.appendChild(ov);
@@ -141,10 +147,21 @@ function telBuildUi(){
         '<div class="acts"><button type="button" class="ng" id="telInNo">拒否</button><button type="button" class="ok" id="telInAudio">🎤 音声で出る</button><button type="button" class="ok" id="telInVideo">🎥 ビデオで出る</button></div>';
     document.body.appendChild(inc);
     const $ = (id) => document.getElementById(id);
-    tel.ui = {ov, inc, name:$("telName"), st:$("telSt"), av:$("telAv"), remote:$("telRemote"), local:$("telLocal"), mic:$("telMic"), cam:$("telCam"), scr:$("telScr"), scrBox:$("telScrBox"), spk:$("telSpk"), flip:$("telFlip"), flipBox:$("telFlipBox"), flipTx:$("telFlipTx"), emo:$("telEmo"), emoTray:$("telEmoTray"), end:$("telEnd"),
+    tel.ui = {ov, inc, name:$("telName"), st:$("telSt"), av:$("telAv"), remote:$("telRemote"), local:$("telLocal"), mic:$("telMic"), cam:$("telCam"), scr:$("telScr"), scrBox:$("telScrBox"), spk:$("telSpk"), flip:$("telFlip"), flipBox:$("telFlipBox"), flipTx:$("telFlipTx"), emo:$("telEmo"), emoTray:$("telEmoTray"), end:$("telEnd"), chat:$("telChat"),
         inAv:$("telInAv"), inName:$("telInName"), inKind:$("telInKind"), inNo:$("telInNo"), inAudio:$("telInAudio"), inVideo:$("telInVideo")};
     const u = tel.ui;
     u.end.addEventListener("click", () => telEnd("切りました"));
+    u.chat.addEventListener("click", () => telMinimize(true));
+    // 通話中でも チャットを ひらけるように：小さな バー（もどる・ミュート・切る）
+    const mini = document.createElement("div"); mini.className = "tel-mini"; mini.id = "telMini"; mini.hidden = true; mini.setAttribute("role", "region"); mini.setAttribute("aria-label", telTr("通話"));
+    mini.innerHTML = '<div class="mn"><b id="telMiniName"></b><small id="telMiniSt"></small></div>' +
+        '<button type="button" class="back" id="telMiniBack" title="通話画面にもどる" aria-label="通話画面にもどる">📞 ' + telTr("もどる") + '</button>' +
+        '<button type="button" id="telMiniMic" title="ミュート" aria-label="ミュート">🎤</button>' +
+        '<button type="button" class="end" id="telMiniEnd" title="切る" aria-label="切る">📵</button>';
+    document.body.appendChild(mini); u.mini = mini;
+    mini.querySelector("#telMiniBack").addEventListener("click", () => telMinimize(false));
+    mini.querySelector("#telMiniMic").addEventListener("click", telToggleMic);
+    mini.querySelector("#telMiniEnd").addEventListener("click", () => telEnd("切りました"));
     u.mic.addEventListener("click", telToggleMic);
     u.cam.addEventListener("click", telToggleCam);
     u.scr.addEventListener("click", telToggleScreen);
@@ -423,9 +440,25 @@ function telOpenUi(call, status){
     u.av.hidden = false; u.remote.hidden = true; u.remote.srcObject = null; u.local.hidden = true;
     u.mic.classList.remove("off"); u.cam.classList.remove("off"); u.scr.classList.add("off"); u.emoTray.hidden = true; u.flipBox.hidden = true; u.remote.muted = false; u.local.classList.remove("mirror");
     u.mic.textContent = "🎤"; u.spk.textContent = "🔊"; u.spk.classList.remove("off");
-    u.ov.hidden = false; telStatus(status);
+    telMinimize(false); u.ov.hidden = false; telStatus(status);
     try{ document.body.style.overflow = "hidden"; }catch(_e){}
     try{ telxOpen(call); }catch(_e){}   // 「＋」メニュー・録音・録画の表示（chat-call-plus.js）
+}
+/** 通話画面を 小さな バーに しまう／もどす（通話は つづく） */
+function telMinimize(on){
+    const u = tel.ui; if(!u || !u.mini) return;
+    clearInterval(tel.miniT); tel.miniT = null;
+    u.ov.classList.toggle("tel-min", !!on); u.mini.hidden = !on;
+    try{ document.body.style.overflow = on ? "" : "hidden"; }catch(_e){}
+    if(on){
+        try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_e){}
+        const paint = () => {
+            const q = (id) => u.mini.querySelector(id);
+            q("#telMiniName").textContent = u.name.textContent; q("#telMiniSt").textContent = u.st.textContent;
+            const m = q("#telMiniMic"); m.classList.toggle("off", !!(tel.call && tel.call.muted)); m.textContent = (tel.call && tel.call.muted) ? "🔇" : "🎤";
+        };
+        paint(); tel.miniT = setInterval(paint, 500);
+    }
 }
 function telLive(call){
     if(call.startAt) return;
@@ -573,6 +606,7 @@ function telEnd(reason, opts){
     try{ call.screenStream && call.screenStream.getTracks().forEach((t) => t.stop()); }catch(_e){}
     try{ call.dc && call.dc.close(); }catch(_e){}
     try{ call.pc && call.pc.close(); }catch(_e){}
+    try{ if(tel.ui && tel.ui.mini){ clearInterval(tel.miniT); tel.ui.mini.hidden = true; tel.ui.ov.classList.remove("tel-min"); } }catch(_e){}
     if(tel.ui){ tel.ui.ov.hidden = true; tel.ui.remote.srcObject = null; tel.ui.local.srcObject = null; }
     try{ document.body.style.overflow = ""; }catch(_e){}
     if(reason) showToast(reason);

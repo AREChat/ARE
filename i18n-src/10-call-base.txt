@@ -90,3 +90,5 @@
 音声通話（電話） || Voice call (phone) || 语音通话（电话） || 음성 통화(전화)
 ビデオ通話（画面共有もできます） || Video call (screen sharing is available too) || 视频通话（也可以共享屏幕） || 영상 통화(화면 공유도 가능합니다)
 
+チャットを開く（通話はつづきます） || Open chat (the call keeps going) || 打开聊天（通话继续） || 채팅 열기(통화는 계속됩니다)
+通話画面にもどる || Back to the call screen || 返回通话画面 || 통화 화면으로 돌아가기
