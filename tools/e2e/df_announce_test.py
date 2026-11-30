@@ -39,7 +39,7 @@ try:
         for k in E: check(os.path.exists(f"{GAME}/dream-frontier/voice/ann_{k}.mp3"), f"おわりの声が ない: {k}")
         print(f"  アナウンス {len(L)}アトラクション／せりふ {nvoice}本")
         XM = {"rhythm", "maze", "loop", "jump", "kart"}
-        OWN = {"cosmo", "egg", "cheese", "queue", "splash"}   # 自前の 声の ライド（df-announce.js の OWN）：アナウンスは 出ない
+        OWN = {"cosmo", "cheese", "queue", "splash"}   # 自前の 声の ライド（df-announce.js の OWN）：アナウンスは 出ない
         for rid, lines in L.items():
             if rid in OWN: continue
             tmax = max([float(str(ln["w"])[1:]) for ln in lines if str(ln["w"]).startswith("t")] or [0])   # いちばん おそい「tN」（びょう）

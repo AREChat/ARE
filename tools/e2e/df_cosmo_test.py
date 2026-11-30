@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ドリーム・フロンティア：コスモクルーズ（3分・3シーン）／ほしのたまご（5分・5シーン）の 試験（100シーンの プールから ランダム）。
+"""ドリーム・フロンティア：コスモクルーズ（3分／5分・かけらあつめ／たまごとどけ の 4パターン。ほしのたまごを とうごう）の 試験（100シーンの プールから ランダム）。
   GAME_SRC=/…/game python3 tools/e2e/df_cosmo_test.py
   ・100シーン×6せりふ・とくべつな せりふ56こ・声ファイル656こ が ぜんぶ ある／なまえが かぶらない
   ・コスモ＝3シーン180びょう／たまご＝5シーン300びょう＋たまごが われる／ごほうび／ずかんに のる
@@ -19,7 +19,7 @@ def ms(y, mo, d, h):
 INIT = """(function(){ const R=Date, base=%d, t0=R.now(); class D extends R{ constructor(...a){ if(a.length===0) super(base+(R.now()-t0)); else super(...a);} static now(){ return base+(R.now()-t0); } } window.Date=D; try{localStorage.setItem('are_gtips_off','1');}catch(e){}})();""" % ms(2026, 12, 3, 7)
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1", "--directory", GAME], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
-RUN = """(o)=>{ const d=window.__df, g=d.game; if(g.ride) g.endRide(true,true); g.mode='walk'; g.sv.coins=999; g._noQueue=true; g._noBoard=true; g.setAuto(!!o.auto); g._cs3Pick=o.picks||null; g.board(d.att.find(a=>a.id===o.id));
+RUN = """(o)=>{ const d=window.__df, g=d.game; if(g.ride) g.endRide(true,true); g.mode='walk'; g.sv.coins=999; g._noQueue=true; g._noBoard=true; g.setAuto(!!o.auto); g._cs3Pick=o.picks||null; g._cosPat=o.pat||'c3'; g.board(d.att.find(a=>a.id===o.id));
   const inp={mx:0,my:0,lx:0,ly:0,act:false,act2:false,esc:false,run:false}; const R=g.ride; if(!R) return {err:'start'}; const c0=g.sv.coins, ids=R.ids.slice();
   let steps=0, maxD=0, bad=0, caps=0, hatch=null, t0=g.t, kinds=[], si=-1; while(g.mode==='ride' && steps<9000){ g.update(.05, inp); steps++; const r=g.ride; if(!r) break; if(r.cap && g.t<r.cap.until) caps++; if(r.si!==si){ si=r.si; kinds.push(r.S.kind); } if(r.hatched && hatch===null) hatch=+(g.t-t0).toFixed(1);
     if(steps%8===0 && g.mode==='ride'){ const D=g.dyn(g.t); maxD=Math.max(maxD,D.length); for(const q of D){ for(const k of ['x','y','z']) if(q[k]!==undefined && !isFinite(q[k])) bad++; } const c=g.camera ? g.camera() : null; if(c && (c.eye.some(v=>!isFinite(v)) || !isFinite(c.yaw) || !isFinite(c.pitch))) bad++; } }
@@ -44,10 +44,10 @@ try:
         check(c1["seen"] == 3 and c1["last"] == c1["ids"] and c1["stamp"], f"コスモ：きろく {c1}")
         c1b = pg.evaluate(RUN, {"id": "cosmo", "auto": True})
         check(not (set(c1["ids"]) & set(c1b["ids"])), f"まえの ライドの シーンが また でた {c1['ids']} {c1b['ids']}")
-        c2 = pg.evaluate(RUN, {"id": "egg", "auto": True})
+        c2 = pg.evaluate(RUN, {"id": "cosmo", "pat": "e5", "auto": True})
         check(len(c2["ids"]) == 5 and len(set(c2["ids"])) == 5 and 300 <= c2["dur"] <= 306, f"たまご：5シーン・5分 {c2}")
         check(c2["hatch"] and 240 < c2["hatch"] < 296, f"たまごが われる じこく {c2['hatch']}")
-        check(c2["bad"] == 0 and c2["caps"] > 500 and c2["stampEgg"], f"たまご：{c2}")
+        check(c2["bad"] == 0 and c2["caps"] > 500 and c2["stamp"], f"たまご：{c2}")
         # 20しゅの かたち ぜんぶ（20シーン＝7ライド）
         kinds = set()
         for g in range(0, 100, 3 if os.environ.get("FULL") else 18):
