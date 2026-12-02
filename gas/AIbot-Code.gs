@@ -1,16 +1,25 @@
 /**
  * AIbot（カスタマイズAIbot 用の GAS）
  * ------------------------------------------------------------
- * ・チャットアプリ（ARE）の「カスタマイズAIbot」から文章を受け取り、Grok（xAI）に とどけて、答えを返します。
+ * ・チャットアプリ（ARE）の「カスタマイズAIbot」から文章を受け取り、AI に とどけて、答えを返します。
+ * ・AI は「ならべた順」に ためします。1つ目が だめ（残高ぎれ・回数ぎれ・エラー）でも、次の AI に 自動で きりかわります。
+ *     キーが 入っている AI だけが 対象です。キーが 1つも なくても、いちばん さいごに「登録不要」の Pollinations を ためします。
  * ・APIキーは、このファイルには 書きません。Apps Script の「プロジェクトの設定 → スクリプト プロパティ」にだけ 入れます。
  * ・受け取るのは「bot の画面で打った文章」と「キャラ設定」だけです。チャットの部屋・ほかの人の情報は 受け取りません。
  * ・会話の内容は、保存も ログ出力も しません（カウンタの数字だけ 保存します）。
  *
  * スクリプト プロパティ（＝この GAS の金庫）に入れるもの
- *   XAI_API_KEY : xAI の APIキー（必須）
  *   APP_TOKEN   : 合言葉（必須。6文字以上。長くて推測されにくいほど安全。アプリの せっていにも 同じものを入れる）
- *   XAI_MODEL   : 使うモデル名（任意。空なら grok-4.7）
  *   DAILY_LIMIT : 1日の上限回数（任意。空なら 60。無料枠を まもるための ブレーキ）
+ *   AI_ORDER    : ためす順番（任意。カンマ区切り。空なら xai,groq,gemini,cerebras,openrouter,mistral,pollinations）
+ *   ── AI ごとの APIキー（入れた AI だけが 使われます。ぜんぶ 任意。無料の登録で もらえます）──
+ *   XAI_API_KEY        （xAI / Grok）          モデル：XAI_MODEL        （空なら grok-4.7）
+ *   GROQ_API_KEY       （Groq。とても はやい）  モデル：GROQ_MODEL       （空なら llama-3.3-70b-versatile）
+ *   GEMINI_API_KEY     （Google Gemini）        モデル：GEMINI_MODEL     （空なら gemini-flash-lite-latest）
+ *   CEREBRAS_API_KEY   （Cerebras）             モデル：CEREBRAS_MODEL   （空なら llama3.1-8b）
+ *   OPENROUTER_API_KEY （OpenRouter の無料枠）   モデル：OPENROUTER_MODEL （空なら openrouter/free）
+ *   MISTRAL_API_KEY    （Mistral）              モデル：MISTRAL_MODEL    （空なら mistral-small-latest）
+ *   Pollinations は キーが いりません（登録不要。ただし 匿名は 回数が すくなめ）。
  *
  * デプロイ：「デプロイ → 新しいデプロイ → 種類：ウェブアプリ」
  *   次のユーザーとして実行：自分 ／ アクセスできるユーザー：全員  → 出てきた「…/exec」の URL を アプリに入れる
@@ -32,9 +41,8 @@ function doPost(e) {
       if (hb && hubxIsAction_(hb)) return hubxRoute_(hb);
     }
     var props = PropertiesService.getScriptProperties();
-    var apiKey = props.getProperty('XAI_API_KEY');
     var appToken = props.getProperty('APP_TOKEN');
-    if (!apiKey || !appToken || appToken.length < 6) return out_({ ok: false, code: 'setup' });
+    if (!appToken || appToken.length < 6) return out_({ ok: false, code: 'setup' });
 
     var body = parse_(e);
     if (!body) return out_({ ok: false, code: 'input' });
@@ -73,28 +81,91 @@ function doPost(e) {
     }
     if (!input.length || input[input.length - 1].role !== 'user') return out_({ ok: false, code: 'input' });
 
-    var model = props.getProperty('XAI_MODEL') || 'grok-4.7';
-    var res = UrlFetchApp.fetch('https://api.x.ai/v1/responses', {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { Authorization: 'Bearer ' + apiKey },
-      payload: JSON.stringify({ model: model, input: input, store: false, max_output_tokens: MAX_OUT_TOKENS }),
-      muteHttpExceptions: true
-    });
-    var status = res.getResponseCode();
-    var data = null;
-    try { data = JSON.parse(res.getContentText()); } catch (_e) { data = null; }
-    if (status < 200 || status >= 300 || !data) {
-      var msg = data && data.error ? (data.error.message || data.error) : ('HTTP ' + status);
-      return out_({ ok: false, code: 'upstream', error: String(msg).slice(0, 120) });
-    }
-    var reply = pickText_(data);
-    if (!reply) return out_({ ok: false, code: 'upstream', error: 'からの こたえ' });
-    return out_({ ok: true, reply: reply });
+    // AI を じゅんばんに ためす（だめなら つぎへ）
+    var r = callChain_(props, input);
+    if (!r.ok) return out_({ ok: false, code: 'upstream', error: r.error });
+    return out_({ ok: true, reply: r.reply, via: r.via });
   } catch (err) {
     try { LockService.getScriptLock().releaseLock(); } catch (_e) {}
     return out_({ ok: false, code: 'error', error: String(err && err.message || err).slice(0, 80) });
   }
+}
+
+// ---------------------------------------------------------------- AI の つなぎ（じゅんばんに ためす）
+var PROVIDERS_ = {
+  xai:        { key: 'XAI_API_KEY',        kind: 'xai',    url: 'https://api.x.ai/v1/responses',                                          model: 'XAI_MODEL',        def: 'grok-4.7' },
+  groq:       { key: 'GROQ_API_KEY',       kind: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions',                        model: 'GROQ_MODEL',       def: 'llama-3.3-70b-versatile' },
+  gemini:     { key: 'GEMINI_API_KEY',     kind: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'GEMINI_MODEL',   def: 'gemini-flash-lite-latest' },
+  cerebras:   { key: 'CEREBRAS_API_KEY',   kind: 'openai', url: 'https://api.cerebras.ai/v1/chat/completions',                            model: 'CEREBRAS_MODEL',   def: 'llama3.1-8b' },
+  openrouter: { key: 'OPENROUTER_API_KEY', kind: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions',                          model: 'OPENROUTER_MODEL', def: 'openrouter/free' },
+  mistral:    { key: 'MISTRAL_API_KEY',    kind: 'openai', url: 'https://api.mistral.ai/v1/chat/completions',                             model: 'MISTRAL_MODEL',    def: 'mistral-small-latest' },
+  pollinations: { key: '',                 kind: 'openai', url: 'https://text.pollinations.ai/openai',                                    model: 'POLLINATIONS_MODEL', def: 'openai' }
+};
+var DEFAULT_ORDER_ = 'xai,groq,gemini,cerebras,openrouter,mistral,pollinations';
+var CHAIN_BUDGET_MS = 32000;   // ぜんぶで これ以上 かかりそうなら あきらめる（アプリ側は 45 秒で あきらめる）
+
+function chainOrder_(props) {
+  var raw = String(props.getProperty('AI_ORDER') || DEFAULT_ORDER_);
+  var seen = {}, out = [];
+  raw.split(',').forEach(function (n) { n = n.replace(/\s+/g, '').toLowerCase(); if (n && PROVIDERS_[n] && !seen[n]) { seen[n] = 1; out.push(n); } });
+  return out.length ? out : DEFAULT_ORDER_.split(',');
+}
+
+function callChain_(props, input) {
+  var t0 = Date.now(), errs = [], cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (_e) { cache = null; }
+  var order = chainOrder_(props);
+  for (var i = 0; i < order.length; i++) {
+    var name = order[i], p = PROVIDERS_[name];
+    var key = p.key ? props.getProperty(p.key) : '';
+    if (p.key && !key) continue;                                          // キーが ない AI は とばす
+    if (cache && cache.get('cool_' + name)) { errs.push(name + ':しばらく おやすみ'); continue; }   // さっき だめだった AI は しばらく とばす
+    if (Date.now() - t0 > CHAIN_BUDGET_MS) { errs.push('時間ぎれ'); break; }
+    var r = callOne_(name, p, key, props, input);
+    if (r.ok) return { ok: true, reply: r.reply, via: name };
+    errs.push(name + ':' + r.error);
+    // 残高ぎれ・キーのまちがい・回数ぎれは しばらく あとにする（毎回 むだに 呼ばない）
+    if (cache && r.status) { try { cache.put('cool_' + name, '1', (r.status === 401 || r.status === 402 || r.status === 403) ? 900 : (r.status === 429 ? 120 : 30)); } catch (_e) {} }
+  }
+  return { ok: false, error: (errs.join(' / ') || 'つかえる AI が ありません').slice(0, 220) };
+}
+
+function callOne_(name, p, key, props, input) {
+  try {
+    var model = props.getProperty(p.model) || p.def;
+    var headers = key ? { Authorization: 'Bearer ' + key } : {};
+    var payload = p.kind === 'xai'
+      ? { model: model, input: input, store: false, max_output_tokens: MAX_OUT_TOKENS }
+      : { model: model, messages: input, max_tokens: MAX_OUT_TOKENS, stream: false };
+    var res = UrlFetchApp.fetch(p.url, { method: 'post', contentType: 'application/json', headers: headers, payload: JSON.stringify(payload), muteHttpExceptions: true });
+    var status = res.getResponseCode(), data = null;
+    try { data = JSON.parse(res.getContentText()); } catch (_e) { data = null; }
+    if (status < 200 || status >= 300 || !data) {
+      var msg = data && data.error ? (data.error.message || data.error) : ('HTTP ' + status);
+      return { ok: false, status: status, error: ('HTTP ' + status + ' ' + String(msg)).split(key || '\u0000').join('***').slice(0, 70) };
+    }
+    var reply = p.kind === 'xai' ? pickText_(data) : pickChat_(data);
+    if (name === 'pollinations') reply = cleanAd_(reply);
+    if (!reply) return { ok: false, status: 0, error: 'からの こたえ' };
+    return { ok: true, reply: reply };
+  } catch (err) {
+    return { ok: false, status: 0, error: String(err && err.message || err).slice(0, 70) };
+  }
+}
+
+// OpenAI 形式（chat/completions）の 答えから 文章を 取り出す
+function pickChat_(d) {
+  var c = d && d.choices && d.choices[0] && d.choices[0].message;
+  if (!c) return '';
+  var t = c.content;
+  if (Array.isArray(t)) t = t.map(function (x) { return x && typeof x.text === 'string' ? x.text : ''; }).join('');
+  return String(t || '').trim();
+}
+
+// 登録不要の Pollinations の答えの おわりに 宣伝の 1行が つくことが あるので 取りのぞく
+function cleanAd_(t) {
+  var s = String(t || '').split(/\r?\n/).filter(function (ln) { return !/pollinations/i.test(ln); }).join('\n');
+  return s.replace(/\s*\n\s*-{3,}\s*$/, '').trim();
 }
 
 // ブラウザで URL を 開いたときの かんたんな 返事（動作確認用。中身は 何も 見せません）

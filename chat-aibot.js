@@ -209,13 +209,13 @@ async function aibSend(){
     const wait = aibAppend("assistant", "…考え中…");
     // 送るのは「このbotの画面の会話（さいごの数件）」と「キャラ設定」だけ。チャットの部屋・ほかの人の情報は 一切 入れない。
     const body = {token:conn.token, system:a.cfg.persona, messages:a.hist.slice(-AIB_SEND_LAST).map((m) => ({role:m.role, content:m.content.slice(0, AIB_MAX_INPUT)}))};
-    let reply = "", failed = "", failCode = "";
+    let reply = "", failed = "", failCode = "", via = "";
     try{
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
         const res = await fetch(conn.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body), redirect:"follow", credentials:"omit", referrerPolicy:"no-referrer", signal:ctl.signal});
         clearTimeout(timer);
         const j = await res.json();
-        if(j && j.ok && typeof j.reply === "string") reply = j.reply;
+        if(j && j.ok && typeof j.reply === "string"){ reply = j.reply; via = String(j.via || "").slice(0, 20); }
         else{ failCode = String(j && j.code || ""); failed = aibErrText(j && j.code, j && j.error); }
     }catch(error){ failed = error && error.name === "AbortError" ? "時間がかかりすぎました。もういちど 送ってみてください。" : "GAS に つながりませんでした。URL・公開の せってい（アクセスできるユーザー：全員）・ネットを 確認してください。"; }
     a.busy = false; const b2 = document.getElementById("aibSend"); if(b2) b2.disabled = false;
@@ -230,7 +230,7 @@ async function aibSend(){
         }
     }
     if(failed){ if(wait){ wait.className = "aib-msg note"; wait.textContent = "⚠ " + failed; } a.hist.pop(); aibSaveHist(); return; }
-    if(wait) wait.textContent = reply;
+    if(wait){ wait.textContent = reply; if(via && feat.isAdmin){ try{ const d = document.createElement("div"); d.className = "aib-why"; d.style.cssText = "margin-top:4px;font-size:10px;opacity:.6"; d.textContent = "🔧 こたえた AI：" + via; wait.appendChild(d); }catch(_e){} } }
     a.hist.push({role:"assistant", content:reply.slice(0, 4000)}); aibSaveHist();
     const log = document.getElementById("aibLog"); if(log) log.scrollTop = log.scrollHeight;
 }
@@ -240,7 +240,8 @@ function aibShowWhy(node, code, failed){
         if(!feat.isAdmin || !node) return;
         const t = String(failed || "");
         let hint = "";
-        if(/credit|billing|balance|spending|quota|insufficient|payment|402/i.test(t)) hint = "→ AI（xAI）の利用枠（クレジット）が なくなっている かも。xAI の画面で 残高を 見てください。";
+        if(/(xai|groq|gemini|cerebras|openrouter|mistral|pollinations):/.test(t)) hint = "→ ためした AI が ぜんぶ だめでした（名前：理由）。GAS の スクリプト プロパティに、無料の AI の キー（GROQ_API_KEY など）を 足すと きりかわります。";
+        else if(/credit|billing|balance|spending|quota|insufficient|payment|402/i.test(t)) hint = "→ AI（xAI）の利用枠（クレジット）が なくなっている かも。xAI の画面で 残高を 見てください。";
         else if(/model/i.test(t)) hint = "→ モデルの名前が 古い かも。GAS の スクリプト プロパティ XAI_MODEL を 見てください（空なら grok-4.7）。";
         else if(/401|403|api key|unauthor|forbidden|permission/i.test(t)) hint = "→ xAI の APIキーが 正しくない／期限ぎれ かも。GAS の XAI_API_KEY を 見てください。";
         else if(/429|rate/i.test(t)) hint = "→ AI側の 回数制限。少し まてば なおります。";
@@ -256,7 +257,7 @@ function aibErrText(code, msg){
     if(code === "auth") return "AIbot の じゅんびが ととのっていません。管理者に 伝えてください。";
     if(code === "limit") return "きょうの 回数の 上限に なりました（無料の 範囲を まもるため）。あした また つかえます。";
     if(code === "setup") return "AIbot の じゅんびが ととのっていません。管理者に 伝えてください。";
-    if(code === "upstream") return "AI（Grok）側で エラーが 出ました。少し まって もういちど。" + (msg ? "（" + String(msg).slice(0, 80) + "）" : "");
+    if(code === "upstream") return "AI 側で エラーが 出ました。少し まって もういちど。" + (msg ? "（" + String(msg).slice(0, 220) + "）" : "");
     if(code === "input") return "送る 文章が 長すぎる、または 空です。";
     return "うまく いきませんでした。" + (msg ? "（" + String(msg).slice(0, 80) + "）" : "");
 }
