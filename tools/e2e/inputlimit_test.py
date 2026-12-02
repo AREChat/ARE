@@ -62,7 +62,7 @@ with sync_playwright() as p:
     check("変換確定で4300文字→4000に切る", cnt(page) == 4000, cnt(page))
     # 8 4000でちゃんと送れる
     reset(); page.keyboard.insert_text(rnd(4000)); page.evaluate("() => { window.__calls.length = 0; }")
-    page.focus("#messageInput"); page.keyboard.press("Enter"); page.wait_for_timeout(1200)
+    page.wait_for_timeout(300); page.click("#sendButton"); page.wait_for_timeout(1200)   # スマホ（指で操作）では Enter は改行。送信は送信ボタン
     sent = page.evaluate("() => window.__calls.filter(c => c.rpc === 'send_message').map(c => { let t=''; try{ t = JSON.parse(c.args.p_content).text; }catch(e){}; return Array.from(t).length; })")
     check("4000文字ちょうどは送れる", sent == [4000], sent)
     # 9 数の表示
