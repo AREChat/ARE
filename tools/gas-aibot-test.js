@@ -50,4 +50,29 @@ r = h.post(); ok(r.via === "cerebras", "からの答えは つぎへ");
 // 8) キーがログ/応答に出ない
 h = load({ APP_TOKEN: "secret1", GROQ_API_KEY: "SECRETKEY123" }, { "groq": () => ({ code: 401, body: { error: "bad key SECRETKEY123" } }), "pollinations": () => chat("ok") });
 r = h.post(); ok(r.ok, "401でも pollinations へ");
+
+// 9) 写真つき：見られる AI（gemini）を先に。見られない AI には「見られない」メモ。変な画像は無視
+{
+  const img = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  let seen = {};
+  h = load({ APP_TOKEN: "secret1", GROQ_API_KEY: "g", GEMINI_API_KEY: "m" }, {
+    "groq": (o) => { seen.groq = JSON.parse(o.payload); return chat("groqの答え"); },
+    "generativelanguage": (o) => { seen.gem = JSON.parse(o.payload); return chat("geminiの答え"); } });
+  r = h.post({ images: [img, "data:text/html;base64,AAAA", "javascript:alert(1)"] });
+  ok(r.ok && r.via === "gemini", "写真があると gemini が 先: " + JSON.stringify(r));
+  const lc = seen.gem && seen.gem.messages.slice(-1)[0].content;
+  ok(Array.isArray(lc) && lc.length === 2 && lc[1].type === "image_url" && lc[1].image_url.url === img, "gemini に 写真が とどく（変な画像は 無視）");
+  seen = {}; h = load({ APP_TOKEN: "secret1", GROQ_API_KEY: "g" }, { "groq": (o) => { seen.groq = JSON.parse(o.payload); return chat("g"); } });
+  r = h.post({ images: [img] });
+  ok(r.ok && r.via === "groq" && /見られません/.test(seen.groq.messages.slice(-1)[0].content), "見られない AI には メモだけ");
+  // xAI は input_image
+  seen = {}; h = load({ APP_TOKEN: "secret1", XAI_API_KEY: "x" }, { "api.x.ai": (o) => { seen.x = JSON.parse(o.payload); return xai("x"); } });
+  r = h.post({ images: [img] }); const xc = seen.x.input.slice(-1)[0].content;
+  ok(r.ok && xc[1].type === "input_image" && xc[0].type === "input_text", "xAI は input_image");
+  // 4000文字の文章がとおる／5まいめ以降は 切る
+  seen = {}; h = load({ APP_TOKEN: "secret1", GROQ_API_KEY: "g" }, { "groq": (o) => { seen.groq = JSON.parse(o.payload); return chat("g"); } });
+  r = h.post({ messages: [{ role: "user", content: "あ".repeat(4000) }] }); ok(r.ok && seen.groq.messages.slice(-1)[0].content.length === 4000, "4000文字が そのまま とどく");
+  seen = {}; h = load({ APP_TOKEN: "secret1", GEMINI_API_KEY: "m" }, { "generativelanguage": (o) => { seen.gem = JSON.parse(o.payload); return chat("g"); } });
+  h.post({ images: [img, img, img, img, img, img] }); ok(seen.gem.messages.slice(-1)[0].content.length === 5, "写真は 4まいまで（文章1＋写真4）");
+}
 console.log(`pass=${pass} fail=${fail}`); process.exit(fail ? 1 : 0);
