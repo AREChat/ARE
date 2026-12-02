@@ -21,7 +21,7 @@ const AIB_TONES = [
     ["元気なコーチ", "あなたは「カスタマイズAIbot」。明るく 元気な コーチです。小さな 一歩を ほめて、次に やることを 1つだけ 提案します。短く、前向きに。"]
 ];
 
-feat.aib = {busy:false, uid:"", shared:null, sharedTried:false, hist:[], cfg:{url:"", token:"", persona:AIB_DEFAULT_PERSONA, name:"カスタマイズAIbot", open:"sheet"}, files:[], tab:false, loaded:false};
+feat.aib = {busy:false, uid:"", shared:null, sharedTried:false, hist:[], cfg:{url:"", token:"", persona:AIB_DEFAULT_PERSONA, name:"カスタマイズAIbot", open:"sheet", qaFirst:true}, files:[], tab:false, loaded:false};
 
 /** つかってよい人か：管理者／家庭／社員／友人。区分「その他」・区分が不明のあいだは false */
 function aibAllowed(){
@@ -44,6 +44,7 @@ function aibLoad(){
         a.cfg.token = "";
         a.cfg.persona = typeof c.persona === "string" && c.persona.trim() ? c.persona.slice(0, AIB_MAX_PERSONA) : AIB_DEFAULT_PERSONA;
         a.cfg.open = c.open === "tab" ? "tab" : "sheet";
+        a.cfg.qaFirst = c.qaFirst !== false;
         a.cfg.name = typeof c.name === "string" && c.name.trim() ? c.name.trim().slice(0, 20) : "カスタマイズAIbot";
         const h = JSON.parse(localStorage.getItem(aibHistKey()) || "[]");
         a.hist = Array.isArray(h) ? h.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-AIB_MAX_SAVE) : [];
@@ -312,6 +313,7 @@ function aibRenderSettings(){
         '<label for="aibName">bot の 名前（20文字まで）</label><input id="aibName" type="text" maxlength="20" value="' + escapeHtml(c.name) + '">' +
         '<label for="aibTone">キャラ（ひな形）</label><select id="aibTone" data-t="aibot:tone"><option value="">えらぶと 下の 欄に 入ります</option>' + AIB_TONES.map((t, i) => '<option value="' + i + '">' + escapeHtml(t[0]) + "</option>").join("") + "</select>" +
         '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
+        '<label class="check"><input type="checkbox" id="aibQaFirst"' + (c.qaFirst !== false ? " checked" : "") + '> よくある質問（QA.json）に あてはまる ときは、AI を つかわずに 先に こたえる（AI の 無料枠を 節約）</label>' +
         '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(c.persona) + "</textarea>" +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
@@ -333,6 +335,7 @@ function onAiBotAction(act, node){
         const c = feat.aib.cfg;
         c.name = document.getElementById("aibName").value.trim().slice(0, 20) || "カスタマイズAIbot";
         c.persona = document.getElementById("aibPersona").value.trim().slice(0, AIB_MAX_PERSONA) || AIB_DEFAULT_PERSONA;
+        const qf = document.getElementById("aibQaFirst"); c.qaFirst = !qf || qf.checked;
         const op = document.getElementById("aibOpen"); c.open = op && op.value === "tab" ? "tab" : "sheet";
         aibSaveCfg(); aibotSyncEntrances(); showToast("保存しました。"); aibRenderMain();
     }
@@ -354,7 +357,8 @@ async function aibQaLoad(){
     return aibQaList;
 }
 function aibQaNorm(t){ return typeof myaiNorm === "function" ? myaiNorm(t) : String(t || "").normalize("NFKC").toLowerCase().replace(/\s+/g, ""); }
-async function aibQaAnswer(question){
+/** strict＝AI を つかう 前の 先どり用（まちがえて こたえない よう、はっきり あてはまる ものだけ） */
+async function aibQaAnswer(question, strict){
     const list = await aibQaLoad(); if(!list.length) return "";
     const nq = aibQaNorm(question); if(!nq) return "";
     const qg = typeof myaiGrams === "function" ? myaiGrams(question) : null;
@@ -363,8 +367,8 @@ async function aibQaAnswer(question){
         const nk = aibQaNorm(k); if(nk.length < 2) return;
         let sc = 0;
         if(nq === nk) sc = 2 + nk.length / 100;
-        else if(nk.length >= 3 && nk.length >= nq.length * 0.4 && nq.includes(nk)) sc = 1 + nk.length / 100;   // 長い キーワードに あたるほど つよい（みじかい ことばの 偶然の あたりは さける）
-        else if(qg && typeof myaiSim === "function" && nk.length >= 4 && nq.length >= 5){ const sm = myaiSim(qg, myaiGrams(k)); if(sm >= 0.65) sc = sm; }
+        else if(nk.length >= (strict ? 4 : 3) && nk.length >= nq.length * (strict ? 0.5 : 0.4) && nq.includes(nk)) sc = 1 + nk.length / 100;   // 長い キーワードに あたるほど つよい（みじかい ことばの 偶然の あたりは さける）
+        else if(qg && typeof myaiSim === "function" && nk.length >= 4 && nq.length >= 5){ const sm = myaiSim(qg, myaiGrams(k)); if(sm >= (strict ? 0.8 : 0.65)) sc = sm; }
         if(sc > score){ score = sc; best = it; }
     }));
     return best ? best.a : "";
@@ -373,6 +377,17 @@ async function aibQaAnswer(question){
 async function aibSend(){
     const a = feat.aib, inp = document.getElementById("aibIn"); if(!inp || a.busy) return;
     const text = inp.value.trim(), files = a.files.slice(); if(!text && !files.length) return;
+    // AI の 無料枠を 守るため、QA.json に あてはまる 質問は、AI を つかわずに 先に こたえる（写真・ファイルが ある ときと、長い 文章は AI へ）
+    if(!files.length && text.length <= 120 && a.cfg.qaFirst !== false){
+        let hit = ""; try{ hit = await aibQaAnswer(text, true); }catch(_e){ hit = ""; }
+        if(hit){
+            inp.value = ""; aibCount();
+            aibAppend("user", text); a.hist.push({role:"user", content:text});
+            const rb = aibAppend("assistant", hit); a.hist.push({role:"assistant", content:hit.slice(0, 4000)}); aibSaveHist();
+            if(rb && feat.isAdmin){ try{ const d = document.createElement("div"); d.className = "aib-why"; d.style.cssText = "margin-top:4px;font-size:10px;opacity:.6"; d.textContent = "🔧 こたえた AI：QA.json（API は つかっていません）"; rb.appendChild(d); }catch(_e){} }
+            return;
+        }
+    }
     let conn = aibConn();
     if(!conn){ await aibLoadShared(); conn = aibConn(); }
     if(!conn){ showToast("まだ じゅんびが できていません。少し まってから もういちど ためしてください。"); return; }
