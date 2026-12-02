@@ -18,7 +18,7 @@ window.__fx.rpc.claim_daily_bonus = function(){ return {gained: 10, points: 130,
 window.__fx.rpc.shop_list = function(){ return [{id:'s1', kind:'video', title:'テスト動画', description:'説明', price:50, owned:false}, {id:'s2', kind:'video', title:'高い動画', description:'', price:9999, owned:false}]; };
 window.__fx.rpc.shop_buy = function(a){ return {ok:true}; };
 window.__fx.rpc.send_message = function(a){ window.__fx.tables.messages.push({id:'mx'+Math.random(), room_id:a.p_room_id, sender_id:'u-me', content:a.p_content, created_at:new Date().toISOString(), edited_at:null, expires_at:null, is_auto_reply:false}); return 'mx'; };
-window.__fx.rpc.create_post_with_visibility = function(a){ window.__fx.tables.posts.unshift({id:'p2', author_id:'u-me', body:a.p_body, image_path:a.p_image_path, created_at:new Date().toISOString(), deleted_at:null, visibility:a.p_visibility}); return 'p2'; };
+window.__fx.rpc.create_post_media = function(a){ window.__fx.tables.posts.unshift({id:'p2', author_id:'u-me', body:a.p_body, image_path:(a.p_paths||[])[0]||null, created_at:new Date().toISOString(), deleted_at:null, visibility:a.p_visibility}); return 'p2'; };
 window.__fx.rpc.is_current_user_admin = function(){ return false; };
 """
 with sync_playwright() as p:
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     browser.close()
 
     # ===== チャット =====
-    browser, ctx, page, logs = new_page(p, width=1100, height=800, extra_fx=EXTRA, touch=False)
+    browser, ctx, page, logs = new_page(p, width=640, height=800, extra_fx=EXTRA, touch=False)
     try: ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
     except Exception: pass
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)
@@ -97,11 +97,11 @@ with sync_playwright() as p:
     page.click("[data-tab=posts]"); page.wait_for_timeout(1000)
     check("投稿タブに投稿が並ぶ", "はじめての投稿" in page.inner_text("#postFeed"), page.inner_text("#postFeed")[:50].replace("\n", " "))
     page.fill("#postBody", "テスト投稿です"); page.click("#postSubmit"); page.wait_for_timeout(1000)
-    pc = [c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_with_visibility"]
+    pc = [c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_media"]
     check("投稿ボタンで投稿される（本文・公開範囲）", len(pc) == 1 and pc[0]["args"]["p_body"] == "テスト投稿です" and pc[0]["args"]["p_visibility"] == "public", pc[:1])
     check("投稿が一覧に出て、入力欄が空になる", "テスト投稿です" in page.inner_text("#postFeed") and page.input_value("#postBody") == "")
     page.fill("#postBody", ""); page.click("#postSubmit"); page.wait_for_timeout(300)
-    check("空の投稿は送らず案内を出す", len([c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_with_visibility"]) == 1)
+    check("空の投稿は送らず案内を出す", len([c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_media"]) == 1)
     # --- ポイントとショップ
     page.evaluate("document.querySelector('[data-tab=other], [data-tab=more], [data-tab=tools]') && document.querySelector('[data-tab=other], [data-tab=more], [data-tab=tools]').click()"); page.wait_for_timeout(500)
     tabs = page.evaluate("[...document.querySelectorAll('[data-tab]')].map(e => e.dataset.tab)")
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     # --- 管理画面（一般ユーザー）
     check("一般ユーザーには管理画面のタブが出ない", page.evaluate("document.getElementById('adminTabButton').hidden"))
     errs = page.evaluate("window.__fakeErrors")
-    check("画面のエラーなし（チャット全体）", not errs and not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1]], (errs[:3], logs[:3]))
+    check("画面のエラーなし（チャット全体）", not errs and not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1] and "ARE drive media" not in l[1]], (errs[:3], logs[:3]))   # ドライブ（GAS）へは このテストでは つながらない
     browser.close()
 
     # ===== 管理者 =====
