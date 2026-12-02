@@ -1088,6 +1088,11 @@ body.cf-easy *,body.cf-easy *::before,body.cf-easy *::after{animation-duration:.
 .attachment.group .mg-slide a{display:block;width:100%}
 .attachment.group .mg-slide img{display:block;margin:0 auto;max-width:100%;max-height:360px;border-radius:0}
 .attachment.group .mg-slide video{display:block;width:100%;max-height:360px;border-radius:0}
+.attachment.group .group-cap{margin-top:8px;white-space:pre-wrap;word-break:break-word}
+.attachment.group .gv-drive{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:200px;background:#0b1020;color:#fff;text-decoration:none}
+.attachment.group .gv-drive img{display:block;width:100%;max-height:360px;object-fit:contain}
+.attachment.group .gv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:22px}
+.attachment.group .gv-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.7));text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (hover:none){.mg-nav{width:30px;height:30px;font-size:20px;background:rgba(0,0,0,.4)}}
 
 /* ===== ストーリー：重ねる文字・スタンプ・カウントダウン・フィルター ===== */

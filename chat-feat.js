@@ -87,6 +87,7 @@ function buildTextPayload(text){
 function messageSummary(item){
     if(!item) return "";
     if(item.type === "text") return String(item.text || "");
+    if((item.type === "image" || item.type === "video") && Array.isArray(item.more) && item.more.length) return "[写真・動画 " + (1 + item.more.length) + "件] " + String(item.text || "");
     if(item.type === "poll") return "[アンケート] " + String(item.question || "");
     if(item.type === "game") return "[対戦] " + String((VS_GAMES[item.game] || (typeof CG_GAMES !== "undefined" ? CG_GAMES[item.cg] : null) || {}).name || "ゲーム");
     if(item.type === "location") return "[位置情報] " + String(item.label || "現在地");

@@ -245,8 +245,9 @@ async function qsSend(){
     // 写真と動画が、合わせて2つ以上あるときは、1つのメッセージにまとめる（めくって見られる）
     const together = (groups.image.length + groups.video.length) > 1;
     const bag = together ? [] : undefined;
+    const bagWhen = groupWhen();
     if(groups.image.length) await handleFiles(groups.image, "image", bag);
     for(const v of groups.video) await handleFiles([v], "video", bag);
-    if(bag && bag.length) await sendImageGroup(bag);
+    if(bag && bag.length) await sendImageGroup(bag, bagWhen);
     if(groups.file.length) await handleFiles(groups.file, "file");
 }
