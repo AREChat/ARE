@@ -225,7 +225,7 @@ async function aibSend(){
         if(qa){ reply = qa; failed = ""; }
         else if(failCode === "auth" || failCode === "setup" || failCode === "limit" || failCode === "input"){ if(wait){ wait.className = "aib-msg note"; wait.textContent = "⚠ " + failed; } a.hist.pop(); aibSaveHist(); return; }
         else{
-            if(wait){ wait.className = "aib-msg note"; wait.textContent = "いま AI が おやすみ中です。よくある質問に あてはまる こたえが 見つかりませんでした。少し あとで もういちど ためしてください。"; }
+            if(wait){ wait.className = "aib-msg note"; wait.textContent = "いま AI が おやすみ中です。よくある質問に あてはまる こたえが 見つかりませんでした。少し あとで もういちど ためしてください。"; aibShowWhy(wait, failCode, failed); }
             a.hist.pop(); aibSaveHist(); return;
         }
     }
@@ -233,6 +233,24 @@ async function aibSend(){
     if(wait) wait.textContent = reply;
     a.hist.push({role:"assistant", content:reply.slice(0, 4000)}); aibSaveHist();
     const log = document.getElementById("aibLog"); if(log) log.scrollTop = log.scrollHeight;
+}
+/** 管理者にだけ、「おやすみ中」になった本当の原因を 小さく 見せる（ほかの人には 今までどおり） */
+function aibShowWhy(node, code, failed){
+    try{
+        if(!feat.isAdmin || !node) return;
+        const t = String(failed || "");
+        let hint = "";
+        if(/credit|billing|balance|spending|quota|insufficient|payment|402/i.test(t)) hint = "→ AI（xAI）の利用枠（クレジット）が なくなっている かも。xAI の画面で 残高を 見てください。";
+        else if(/model/i.test(t)) hint = "→ モデルの名前が 古い かも。GAS の スクリプト プロパティ XAI_MODEL を 見てください（空なら grok-4.7）。";
+        else if(/401|403|api key|unauthor|forbidden|permission/i.test(t)) hint = "→ xAI の APIキーが 正しくない／期限ぎれ かも。GAS の XAI_API_KEY を 見てください。";
+        else if(/429|rate/i.test(t)) hint = "→ AI側の 回数制限。少し まてば なおります。";
+        else if(/GAS に つながりません/.test(t)) hint = "→ GAS に つながりません。デプロイ（ウェブアプリ）が 有効か、URL が 今のものか を 見てください。";
+        else if(/時間がかかりすぎ/.test(t)) hint = "→ GAS か AI の 返事が 45秒 こえました。";
+        const d = document.createElement("div"); d.className = "aib-why";
+        d.style.cssText = "margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.25);font-size:11px;opacity:.9;white-space:pre-wrap;word-break:break-word";
+        d.textContent = "🔧 管理者だけに 見える 原因：" + (code ? "[" + code + "] " : "") + t + (hint ? "\n" + hint : "");
+        node.appendChild(d);
+    }catch(_e){ /* 表示だけ */ }
 }
 function aibErrText(code, msg){
     if(code === "auth") return "AIbot の じゅんびが ととのっていません。管理者に 伝えてください。";
