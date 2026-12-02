@@ -1,6 +1,6 @@
 import sys, os, subprocess, time, urllib.request
 from playwright.sync_api import sync_playwright
-SRC = "/home/claude/r3/game"; PORT = int(os.environ.get("ARE_PORT", "8972"))
+SRC = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game")); PORT = int(os.environ.get("ARE_PORT", "8972"))
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1", "--directory", SRC], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 for _ in range(40):
     time.sleep(.2)

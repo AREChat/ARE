@@ -60,7 +60,7 @@ with sync_playwright() as p:
     page.goto(BASE + "/fileview.html?view=code#u=" + quote(sign("r1/u/page.html"), safe="") + "&n=page.html&code=1&mode=code"); page.wait_for_timeout(900)
     check("隠しパラメータ（?view=code など）でも、コードは出ない", page.query_selector("pre") is None and page.query_selector("#fvView") is None)
     # 5. 右クリック・F12 などは、アプリの全ページで止まる
-    pages = sorted(f for f in os.listdir(os.environ.get("ARE_SRC", "/home/claude/r3/AREDA")) if f.endswith(".html"))
+    pages = sorted(f for f in os.listdir(os.environ.get("ARE_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..")))) if f.endswith(".html"))
     skip = {"googlea6a4c5f3a6953ee3.html"}
     bad = []
     for f in pages:

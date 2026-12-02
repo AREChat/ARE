@@ -8,7 +8,7 @@ srv = ensure_server()
 res = []
 def check(n, ok, note=""):
     res.append(bool(ok)); print(("OK  " if ok else "NG  ") + n + ((" : " + str(note)[:300]) if note else ""))
-SRC = "/home/claude/r3/game/game8"
+SRC = os.path.join(os.environ.get("GAME_SRC") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game")),"game8")
 DST = "/tmp/g8site/game8"
 def sync_code():
     import shutil

@@ -44,7 +44,7 @@ with sync_playwright() as p:
     browser.close()
 
     # ===== チャット =====
-    browser, ctx, page, logs = new_page(p, width=420, height=800, extra_fx=EXTRA)
+    browser, ctx, page, logs = new_page(p, width=1100, height=800, extra_fx=EXTRA, touch=False)
     try: ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
     except Exception: pass
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)

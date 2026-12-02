@@ -1,4 +1,4 @@
-> **ARE（チャットアプリ）**：2026-11-11、リポジトリ名を `AREDA` から `ARE` に変更しました（旧 `AREChat/ARE` は削除ずみ）。公開アドレスは `https://arechat.github.io/ARE/` です。ゲーム（game・game2〜game7・dream-frontier）は `AREChat/game` にあります。
+> **ARE（チャットアプリ）**：リポジトリ名は `ARE` です。公開アドレスは `https://arechat.github.io/ARE/` です。ゲーム（game・game2〜game7・dream-frontier）は `AREChat/game` にあります。
 
 # ARE（アレ）— みんなで使えるチャットアプリ
 

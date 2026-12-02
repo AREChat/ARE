@@ -23,7 +23,7 @@ def closebtn(page): return page.evaluate("()=>{const o=document.getElementById('
 def boot(p, extra, ok=True):
     browser, ctx, page, logs = new_page(p, width=420, height=800, extra_fx=extra)
     route_ads(page, ok)
-    src = open("/home/claude/r3/AREDA/chat.bundle.js", encoding="utf-8").read()
+    src = open(os.path.join(os.environ.get("ARE_SRC") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..")),"chat.bundle.js"), encoding="utf-8").read()
     src = __import__("re").sub(r'adsUrl:\s*"[^"]*"', 'adsUrl: ""', src)
     page.route("**/chat.bundle.js*", lambda route: route.fulfill(status=200, content_type="application/javascript", body=src))
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(2500)

@@ -3,7 +3,7 @@
   GAME_SRC=/…/game python3 tools/e2e/df_cheese_wait_test.py"""
 import os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
-GAME = os.environ.get("GAME_SRC", "/home/claude/r2/game"); PORT = 8773
+GAME = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game"))); PORT = 8773
 BASE = f"http://127.0.0.1:{PORT}/dream-frontier/index.html"
 def init(ms):   # ブラウザの「いま」を ms（UTC ミリ秒）に固定する
     return """(function(){ const R=Date, base=%d, t0=R.now(); class D extends R{ constructor(...a){ if(a.length===0) super(base+(R.now()-t0)); else super(...a);} static now(){ return base+(R.now()-t0); } } window.Date=D; })();

@@ -12,8 +12,8 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-GAME = os.environ.get("GAME_SRC", "/home/claude/r2/game")
-LEARN = os.environ.get("LEARN_SRC", "/home/claude/r2/LearnLab124")
+GAME = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game")))
+LEARN = os.environ.get("LEARN_SRC", (os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","LearnLab124")) if os.path.isdir(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","LearnLab124"))) else os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","learnlab124"))))
 ROOT = "/tmp/xs_root"
 PORT, BPORT = 8771, 8799
 BASE = f"http://127.0.0.1:{PORT}"

@@ -6,7 +6,7 @@ res = []
 def check(n, ok, d=""):
     res.append(bool(ok)); print(("OK  " if ok else "NG  ") + n + ((" : " + str(d)[:240]) if d != "" else ""), flush=True)
 URL = GBASE + "/game11/echo.html"
-LV = json.loads(re.search(r"window.EC_LEVELS = (\[.*\]);", open("/home/claude/r3/game/game11/js/ec-levels.js", encoding="utf-8").read(), re.S).group(1))
+LV = json.loads(re.search(r"window.EC_LEVELS = (\[.*\]);", open(os.path.join(os.environ.get("GAME_SRC") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game")),"game11/js/ec-levels.js"), encoding="utf-8").read(), re.S).group(1))
 KEY = {"U": "ArrowUp", "D": "ArrowDown", "L": "ArrowLeft", "R": "ArrowRight", "W": "x"}
 def E(pg, js, arg=None): return pg.evaluate(js, arg) if arg is not None else pg.evaluate(js)
 def st(pg): return E(pg, "()=>{const S=__ec.S;return {scr:S.scr,idx:S.idx,cur:S.G&&S.G.cur,recs:S.G&&S.G.recs.slice(),won:S.won,modal:document.getElementById('mClear').classList.contains('on'),msg:document.getElementById('msg').textContent,msgOn:document.getElementById('msg').classList.contains('on')}}")

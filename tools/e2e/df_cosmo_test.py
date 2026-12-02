@@ -7,7 +7,7 @@
   ・うごく ものの ざひょうが NaN に ならない／字幕が でる／声が かさならない／手うごき／Esc で おりる"""
 import os, subprocess, sys, time, datetime
 from playwright.sync_api import sync_playwright
-GAME = os.environ.get("GAME_SRC", "/home/claude/r2/game"); PORT = 8779
+GAME = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game"))); PORT = 8779
 BASE = f"http://127.0.0.1:{PORT}/dream-frontier/index.html"
 ok = ng = 0
 def check(c, m):

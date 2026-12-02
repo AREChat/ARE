@@ -1,6 +1,6 @@
 import sys, json, os, datetime
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
-os.environ.setdefault("ARE_SRC", "/home/claude/r3/AREDA"); os.environ["ARE_SW"] = "block"
+os.environ.setdefault("ARE_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..",".."))); os.environ["ARE_SW"] = "block"
 from h import *
 srv = ensure_server()
 res = []

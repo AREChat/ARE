@@ -20,9 +20,12 @@ function pbKeyPanel(){
     return '<div class="admin-card"><b>🔑 自動でおくる（上級者向け）</b><div class="meta">iPhone の「ショートカット」や、Android の自動化アプリから、決まった時間に位置を自動で知らせます（無料）。専用の「合いかぎ」を使います。</div><div class="row"><button type="button" class="button-secondary" data-t="pb:keyopen">くわしく見る</button></div></div>';
 }
 
+// 欄に入ったら中身を全部えらぶ（CSP で、HTML に直接書く onfocus は動かないので、ここでつなぐ）
+document.addEventListener("focusin", (ev) => { const t = ev.target; if(t && t.matches && t.matches(".pbk-field input")){ try{ t.select(); }catch(_e){} } });
+
 const pbkCopyBtn = (k, label) => '<button type="button" class="button-secondary" data-t="pb:keycopy" data-k="' + k + '">' + (label || "コピー") + '</button>';
 const pbkField = (id, label, value, k) =>
-    '<label for="' + id + '">' + label + '</label><div class="row pbk-field"><input id="' + id + '" type="text" readonly value="' + escapeHtml(value) + '" onfocus="this.select()" autocomplete="off" spellcheck="false">' + pbkCopyBtn(k) + '</div>';
+    '<label for="' + id + '">' + label + '</label><div class="row pbk-field"><input id="' + id + '" type="text" readonly value="' + escapeHtml(value) + '" autocomplete="off" spellcheck="false">' + pbkCopyBtn(k) + '</div>';
 
 async function openPbKey(){
     let st = null, err = "";

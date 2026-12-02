@@ -4,7 +4,7 @@
 音のファイルは「偽物」に差しかえて、どの曲が鳴っているか（止まっていない曲は どれか）だけを 調べる。"""
 import os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
-GAME = os.environ.get("GAME_SRC", "/home/claude/r2/game"); PORT = 8772
+GAME = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game"))); PORT = 8772
 BASE = f"http://127.0.0.1:{PORT}/dream-frontier/index.html"
 INIT = """
 window.__auds=[];

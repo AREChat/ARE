@@ -6,7 +6,7 @@ res = []
 def check(n, ok, note=""):
     res.append(bool(ok)); print(("OK  " if ok else "NG  ") + n + ((" : " + str(note)) if note else ""), flush=True)
 BOT = "7f1c0de0-5a1e-4f1c-8f1c-0000000f1c01"; ROOM = "7f1c0de0-5a1e-4f1c-8f1c-0000000f1c02"
-ng = json.load(open("/home/claude/r3/AREDA/NG.json", encoding="utf-8"))["words"]
+ng = json.load(open(os.path.join(os.environ.get("ARE_SRC") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..")),"NG.json"), encoding="utf-8"))["words"]
 BAD = next(w for w in ng if len(w) >= 3 and w.isascii() is False)
 FX = """
 window.__fx.tables.profiles.push({id:'%s', display_name:'修正依頼', status_message:'x', bio:'x', presence_status:'offline', last_seen_at:null, avatar_url:null, created_at:'2026-11-13T00:00:00Z', updated_at:'2026-11-13T00:00:00Z', read_receipts_enabled:true});

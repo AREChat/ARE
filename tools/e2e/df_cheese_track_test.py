@@ -3,7 +3,7 @@
   GAME_SRC=/…/game python3 tools/e2e/df_cheese_track_test.py"""
 import os, subprocess, sys, time, json
 from playwright.sync_api import sync_playwright
-GAME = os.environ.get("GAME_SRC", "/home/claude/r2/game"); PORT = 8776
+GAME = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game"))); PORT = 8776
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1", "--directory", GAME], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
 JS = """async()=>{

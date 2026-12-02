@@ -74,6 +74,6 @@ with sync_playwright() as p:
     errs = [l for l in logs if l[0] == "pageerror" or (l[0] == "error" and "Failed to load" not in l[1])]
     fe = page.evaluate("window.__fakeErrors || []")
     check("画面のエラーなし", not errs and not fe, (errs[:2], fe[:2]))
-    page.screenshot(path="/tmp/r3/zt/typing_list.png")
+    page.screenshot(path="/tmp/are-e2e/typing_list.png")
     browser.close()
 print("合計", len(res), "失敗", res.count(False))

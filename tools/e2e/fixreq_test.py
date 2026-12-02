@@ -63,6 +63,6 @@ window.__fx.tables.chat_room_members.push({room_id:'r-other', user_id:'u-me'}, {
     check("この部屋は「退出」できない（退出ボタンが無い・案内が出る）", ("グループを退出" not in sheet) and "退出できません" in sheet, "")
     errs = [l for l in logs if l[0] == "pageerror"]; fe = page.evaluate("window.__fakeErrors || []")
     check("画面のエラーなし（開いたとき）", not errs and not fe, (errs[:2], fe[:2]))
-    page.screenshot(path="/tmp/r3/zt/fixreq.png")
+    page.screenshot(path="/tmp/are-e2e/fixreq.png")
     browser.close()
 print("合計", len(res), "失敗", res.count(False))

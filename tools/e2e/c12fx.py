@@ -1,5 +1,5 @@
 import sys, os
-os.environ.setdefault("ARE_SRC", "/home/claude/r3/AREDA")
+os.environ.setdefault("ARE_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..")))
 os.environ.setdefault("ARE_PORT", "8791")
 os.environ.setdefault("ARE_SW", "block")
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))

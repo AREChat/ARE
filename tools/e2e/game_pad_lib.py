@@ -1,6 +1,6 @@
 import os, sys, subprocess, time, urllib.request
 from playwright.sync_api import sync_playwright
-GSRC = os.environ.get("GAME_SRC", "/home/claude/r3/game"); GPORT = int(os.environ.get("GAME_PORT", "8771"))
+GSRC = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game"))); GPORT = int(os.environ.get("GAME_PORT", "8771"))
 GBASE = "http://127.0.0.1:%d" % GPORT
 def ensure_game_server():
     try:
