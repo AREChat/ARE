@@ -12,7 +12,7 @@
 // ・GASの URL と 合言葉は、サーバー（Supabase の private 表）にだけ 置き、画面には 出しません（GitHub にも 置きません）。
 // ・会話の きろくは、この端末のブラウザにだけ 保存します（「きろくを消す」で 消せます）。
 
-const AIB_MAX_SAVE = 80, AIB_SEND_LAST = 12, AIB_MAX_INPUT = 1500, AIB_MAX_PERSONA = 800;
+const AIB_MAX_SAVE = 80, AIB_SEND_LAST = 12, AIB_MAX_INPUT = 4000, AIB_MAX_PERSONA = 800, AIB_MAX_FILES = 10, AIB_IMG_SEND = 4, AIB_IMG_SIDE = 768;
 const AIB_DEFAULT_PERSONA = "あなたは「カスタマイズAIbot」。持ち主だけの、気さくで やさしい 日本語の 相棒です。くだけた 話し言葉で、短めに（3〜5文）答えてください。わからないことは わからないと言い、むりに 作り話をしません。";
 const AIB_TONES = [
     ["気さくな相棒", AIB_DEFAULT_PERSONA],
@@ -21,7 +21,7 @@ const AIB_TONES = [
     ["元気なコーチ", "あなたは「カスタマイズAIbot」。明るく 元気な コーチです。小さな 一歩を ほめて、次に やることを 1つだけ 提案します。短く、前向きに。"]
 ];
 
-feat.aib = {busy:false, uid:"", shared:null, sharedTried:false, hist:[], cfg:{url:"", token:"", persona:AIB_DEFAULT_PERSONA, name:"カスタマイズAIbot"}, loaded:false};
+feat.aib = {busy:false, uid:"", shared:null, sharedTried:false, hist:[], cfg:{url:"", token:"", persona:AIB_DEFAULT_PERSONA, name:"カスタマイズAIbot", open:"sheet"}, files:[], tab:false, loaded:false};
 
 /** つかってよい人か：管理者／家庭／社員／友人。区分「その他」・区分が不明のあいだは false */
 function aibAllowed(){
@@ -43,6 +43,7 @@ function aibLoad(){
         a.cfg.url = "";      // URL・合言葉は、画面からは 入れません（サーバーの共通の設定だけを つかいます）。前に入れた分も つかいません
         a.cfg.token = "";
         a.cfg.persona = typeof c.persona === "string" && c.persona.trim() ? c.persona.slice(0, AIB_MAX_PERSONA) : AIB_DEFAULT_PERSONA;
+        a.cfg.open = c.open === "tab" ? "tab" : "sheet";
         a.cfg.name = typeof c.name === "string" && c.name.trim() ? c.name.trim().slice(0, 20) : "カスタマイズAIbot";
         const h = JSON.parse(localStorage.getItem(aibHistKey()) || "[]");
         a.hist = Array.isArray(h) ? h.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-AIB_MAX_SAVE) : [];
@@ -83,6 +84,7 @@ function aibUrlOk(u){ return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z
 function initAiBot(){
     registerTool("aibot", onAiBotAction);
     ensureAibotCss();
+    try{ if(new URLSearchParams(location.search).get("aibot") === "1") aibBootTab(); }catch(_e){ /* ふつうの画面のまま */ }
     const sync = () => aibotSyncEntrances();
     sync();
     feat.timers.push(setInterval(sync, 2500));   // 管理者かどうかが わかってから 出す／出さない
@@ -107,7 +109,20 @@ function ensureAibotCss(){
         ".aib-msg.user{align-self:flex-end;background:var(--accent,#2f6df6);color:#fff;border-bottom-right-radius:4px}" +
         ".aib-msg.assistant{align-self:flex-start;background:rgba(127,127,127,.18);border-bottom-left-radius:4px}" +
         ".aib-msg.note{align-self:center;font-size:.85em;opacity:.75;background:none}" +
-        ".aib-in{width:100%;min-height:54px;resize:vertical}";
+        ".aib-in{width:100%;min-height:54px;resize:vertical}" +
+        ".aib-tray{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.aib-tray:empty{display:none}" +
+        ".aib-chip{display:flex;align-items:center;gap:6px;max-width:210px;padding:3px 6px 3px 3px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);font-size:12px}" +
+        ".aib-chip img{width:34px;height:34px;object-fit:cover;border-radius:7px}.aib-chip .ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:20px}" +
+        ".aib-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.aib-chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;padding:2px 4px}" +
+        ".aib-cnt{text-align:right;font-size:11px;opacity:.65;margin:2px 4px}" +
+        ".aib-att{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.aib-att img{width:88px;height:88px;object-fit:cover;border-radius:10px}.aib-att span{font-size:12px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.22)}" +
+        "body.aib-tab #profileModal{padding:0!important;align-items:stretch!important;justify-content:center!important;background:var(--bg,#0e1626)!important}" +
+        "body.aib-tab #profileSheet{width:100vw!important;max-width:1180px!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;display:flex;flex-direction:column;padding:12px 18px 14px!important;box-sizing:border-box}" +
+        "body.aib-tab #profileSheet .sheet-x{display:none!important}" +
+        "body.aib-tab .aib-log{flex:1 1 auto;max-height:none!important;min-height:0;gap:10px;padding:10px 4px}" +
+        "body.aib-tab .aib-msg{max-width:min(74%,820px);font-size:16px;padding:10px 15px;line-height:1.65}" +
+        "body.aib-tab .aib-in{min-height:86px;font-size:16px}" +
+        "body.aib-tab .aib-att img{width:150px;height:150px}";
     document.head.appendChild(s);
 }
 
@@ -115,26 +130,177 @@ function ensureAibotCss(){
 function openAiBot(){
     if(!aibAllowed()){ showToast("この機能は、いまのアカウントでは つかえません。"); return; }
     aibEnsure();
+    if(!feat.aib.tab && feat.aib.cfg.open === "tab" && aibOpenTab()) return;      // 「新しいタブで ひらく」を えらんでいる人は、新しいタブへ
     aibRenderMain();
     if(!aibConn()) aibLoadShared().then(() => { if(aibConn() && document.getElementById("aibLog") && !el.profileModal.hidden) aibRenderMain(); });
 }
 function aibRenderMain(){
     const a = feat.aib, ready = !!aibConn();
-    openSheet(toolHead("🤖 " + escapeHtml(aibName()), "自分専用。ここで 打った 文章だけが AI に 送られます（ほかの人の 会話・情報は 送りません）。") +
+    openSheet(toolHead("🤖 " + escapeHtml(aibName()), "自分専用。ここで 打った 文章と、つけた 写真（小さくして 4まいまで）・文字のファイルの はじめの部分だけが AI に 送られます。動画・PDF など そのほかは 名前と 種類だけです（ほかの人の 会話・情報は 送りません）。") +
         (ready ? "" : '<div class="meta" style="color:#ff9a4a">⚠ じゅんび中です。少し まってから もういちど ひらいてください。ずっと このままのときは、管理者に 伝えてください。</div>') +
         '<div class="aib-log" id="aibLog" aria-live="polite"></div>' +
-        '<textarea id="aibIn" class="aib-in" maxlength="' + AIB_MAX_INPUT + '" placeholder="ここに 書いて「送る」（Ctrl+Enter でも 送れます）"></textarea>' +
+        '<div class="aib-tray" id="aibTray"></div>' +
+        '<textarea id="aibIn" class="aib-in" maxlength="' + AIB_MAX_INPUT + '" placeholder="ここに 書いて「送る」（Ctrl+Enter でも 送れます。' + AIB_MAX_INPUT + '文字まで）"></textarea>' +
+        '<div class="aib-cnt"><span id="aibCnt">0</span> / ' + AIB_MAX_INPUT + ' 文字　／　写真・動画・ファイルは ' + AIB_MAX_FILES + 'こまで</div>' +
+        '<input type="file" id="aibFiles" multiple hidden>' +
         '<div class="row"><button type="button" class="button" id="aibSend" data-t="aibot:send">送る</button>' +
+        '<button type="button" class="button-secondary" data-t="aibot:attach">📎 写真・動画・ファイル</button>' +
         '<button type="button" class="button-secondary" data-t="aibot:settings">⚙ せってい</button>' +
         '<button type="button" class="button-secondary" data-t="aibot:clear">🗑 きろくを消す</button>' +
-        '<button type="button" class="button-secondary" data-pm="close">閉じる</button></div>');
+        (a.tab ? '<button type="button" class="button-secondary" data-t="aibot:exit">このタブを 閉じる</button>'
+               : '<button type="button" class="button-secondary" data-t="aibot:tab">🗗 新しいタブで ひらく</button><button type="button" class="button-secondary" data-pm="close">閉じる</button>') + '</div>');
     const log = document.getElementById("aibLog");
     if(!a.hist.length) aibAppend("note", "なんでも 話しかけてね。キャラ設定は「⚙ せってい」で 変えられます。");
     a.hist.forEach((m) => aibAppend(m.role, m.content));
     const inp = document.getElementById("aibIn");
     inp.addEventListener("keydown", (e) => { if(e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing){ e.preventDefault(); aibSend(); } });
+    inp.addEventListener("input", aibCount);
+    inp.addEventListener("paste", (e) => { try{ const fl = e.clipboardData && e.clipboardData.files; if(fl && fl.length){ e.preventDefault(); aibAddFiles(fl); } }catch(_e){ /* ふつうの 貼りつけ */ } });
+    const fi = document.getElementById("aibFiles");
+    if(fi) fi.addEventListener("change", () => { aibAddFiles(fi.files); fi.value = ""; });
+    aibPaintTray(); aibCount();
     log.scrollTop = log.scrollHeight;
 }
+// ===== 新しいタブ（大きな画面）=====
+function aibTabUrl(){ try{ return new URL("chat.html?aibot=1", location.href).href; }catch(_e){ return "chat.html?aibot=1"; } }
+/** 新しいタブで ひらく。ひらけたら true（ポップアップが ブロックされたら false） */
+function aibOpenTab(){
+    let w = null;
+    try{ w = window.open(aibTabUrl(), "_blank"); }catch(_e){ w = null; }
+    if(!w) return false;
+    try{ w.opener = null; }catch(_e){ /* 何もしない */ }
+    try{ closeSheet(); }catch(_e){ /* 何もしない */ }
+    return true;
+}
+function aibExitTab(){
+    feat.aib.exited = true;
+    try{ window.close(); }catch(_e){ /* 何もしない */ }
+    setTimeout(() => { try{ location.href = new URL("chat.html", location.href).href; }catch(_e){ /* 何もしない */ } }, 400);
+}
+/** ?aibot=1 で ひらかれたとき：ログインが わかったら、大きな画面で AIともぴーを ひらく */
+function aibBootTab(){
+    feat.aib.tab = true;
+    const mark = () => { try{ document.body.classList.add("aib-tab"); document.title = "AIともぴー"; }catch(_e){ /* 何もしない */ } };
+    if(document.body) mark(); else document.addEventListener("DOMContentLoaded", mark);
+    let n = 0;
+    const t = setInterval(() => {
+        n++;
+        if(state.user && aibAllowed()){ clearInterval(t); try{ openAiBot(); }catch(_e){ /* 何もしない */ } aibWatchTab(); }
+        else if(n > 120){ clearInterval(t); try{ showToast("この機能は、いまのアカウントでは つかえません。"); }catch(_e){ /* 何もしない */ } }
+    }, 500);
+}
+function aibWatchTab(){
+    // 大きな画面では、まちがって 閉じても すぐ もどす
+    feat.timers.push(setInterval(() => { try{ if(feat.aib.tab && !feat.aib.exited && el.profileModal.hidden) openAiBot(); }catch(_e){ /* 何もしない */ } }, 1200));
+}
+
+// ===== 文字数・ファイル（写真・動画・ほか。10こまで）=====
+function aibCount(){ const i = document.getElementById("aibIn"), c = document.getElementById("aibCnt"); if(i && c) c.textContent = String(i.value.length); }
+// ファイルの 10しゅるい：写真・動画・音声・PDF・Word・Excel・スライド・テキスト・圧縮ファイル・そのほか
+const AIB_KIND = {image:["🖼", "写真", "まい"], video:["🎬", "動画", "こ"], audio:["🎵", "音声", "こ"], pdf:["📕", "PDF", "こ"], word:["📝", "Word", "こ"], excel:["📊", "Excel", "こ"], slide:["📽", "スライド", "こ"], text:["📄", "テキスト", "こ"], zip:["🗜", "圧縮ファイル", "こ"], file:["📎", "そのほか", "こ"]};
+function aibKind(f){
+    const t = String(f.type || "").toLowerCase(), n = String(f.name || "").toLowerCase();
+    if(/^image\//.test(t) || /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif|svg)$/.test(n)) return "image";
+    if(/^video\//.test(t) || /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/.test(n)) return "video";
+    if(/^audio\//.test(t) || /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/.test(n)) return "audio";
+    if(t === "application/pdf" || /\.pdf$/.test(n)) return "pdf";
+    if(/\.(docx?|dotx|odt|rtf|pages)$/.test(n)) return "word";
+    if(/\.(xlsx?|xlsm|ods|numbers)$/.test(n)) return "excel";
+    if(/\.(pptx?|odp|key)$/.test(n)) return "slide";
+    if(/^text\//.test(t) || /\.(txt|md|csv|tsv|json|log|xml|html?|css|js|ts|py|java|c|cpp|cs|go|rs|sh|yml|yaml|ini|sql|srt|vtt)$/.test(n)) return "text";
+    if(/\.(zip|7z|rar|tar|gz|tgz)$/.test(n)) return "zip";
+    return "file";
+}
+function aibCleanName(n){ return String(n || "").replace(/[\u0000-\u001f\u007f<>]/g, "").slice(0, 40) || "名前なし"; }
+function aibAddFiles(list){
+    const a = feat.aib; let over = 0;
+    Array.from(list || []).forEach((f) => {
+        if(!f) return;
+        if(a.files.some((x) => x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified)) return;
+        if(a.files.length >= AIB_MAX_FILES){ over++; return; }
+        const kind = aibKind(f); let url = "";
+        if(kind === "image"){ try{ url = URL.createObjectURL(f); }catch(_e){ url = ""; } }
+        a.files.push({file:f, kind, name:aibCleanName(f.name), size:f.size || 0, url});
+    });
+    if(over) showToast("写真・動画・ファイルは " + AIB_MAX_FILES + "こまでです。");
+    aibPaintTray();
+}
+function aibPaintTray(){
+    const tr = document.getElementById("aibTray"); if(!tr) return;
+    tr.innerHTML = feat.aib.files.map((f, i) =>
+        '<div class="aib-chip" title="' + escapeHtml(f.name) + '">' + (f.url ? '<img src="' + f.url + '" alt="">' : '<span class="ic">' + AIB_KIND[f.kind][0] + '</span>') +
+        '<span class="nm">' + escapeHtml(f.name) + '</span><button type="button" data-t="aibot:rmfile" data-i="' + i + '" aria-label="はずす">✕</button></div>').join("");
+}
+/** AI に 送る「つけたもの」のメモ（名前・種類だけ。中身は 写真だけ 小さくして 別に 送る） */
+function aibFileNote(files){
+    const by = {}; files.forEach((f) => { (by[f.kind] = by[f.kind] || []).push(f); });
+    const parts = Object.keys(by).map((k) => { const l = by[k], K = AIB_KIND[k]; return K[1] + " " + l.length + K[2] + "（" + l.slice(0, 3).map((f) => f.name).join("・") + (l.length > 3 ? " ほか" : "") + "）"; });
+    return "【つけたもの】" + parts.join("／");
+}
+/** QA.json で 添付に こたえるための 目印ことば */
+function aibFileMarks(files){
+    if(!files || !files.length) return "";
+    if(files.length >= AIB_MAX_FILES) return " 添付10こ";
+    const ks = Array.from(new Set(files.map((f) => f.kind)));
+    if(ks.length >= 2) return " 添付いろいろ";      // QA.json は 長い ことばほど つよく あたるので、目印は 1つだけ 付ける
+    const M = {image:"添付写真", video:"添付動画", audio:"添付音声", pdf:"添付PDF", word:"添付Word", excel:"添付Excel", slide:"添付スライド", text:"添付テキスト", zip:"添付圧縮", file:"添付ファイル"};
+    return " " + (M[ks[0]] || "添付ファイル");
+}
+function aibAttachToBubble(node, files){
+    if(!node || !files || !files.length) return;
+    const box = document.createElement("div"); box.className = "aib-att";
+    files.forEach((f) => {
+        if(f.url){ const im = document.createElement("img"); im.src = f.url; im.alt = f.name; box.appendChild(im); }
+        else { const sp = document.createElement("span"); sp.textContent = AIB_KIND[f.kind][0] + " " + f.name; box.appendChild(sp); }
+    });
+    node.insertBefore(box, node.firstChild);
+}
+/** 写真を 小さな JPEG（長い辺 768px）にして、4まいまで AI に 見せる */
+function aibShrink(file){
+    return new Promise((resolve) => {
+        let url = "", done = false;
+        const fin = (v) => { if(done) return; done = true; try{ if(url) URL.revokeObjectURL(url); }catch(_e){} resolve(v); };
+        try{
+            url = URL.createObjectURL(file);
+            const im = new Image();
+            im.onload = () => {
+                try{
+                    let side = AIB_IMG_SIDE, q = 0.72, out = "";
+                    for(let k = 0; k < 3; k++){
+                        const sc = Math.min(1, side / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
+                        const c = document.createElement("canvas"); c.width = Math.max(1, Math.round((im.naturalWidth || 1) * sc)); c.height = Math.max(1, Math.round((im.naturalHeight || 1) * sc));
+                        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+                        out = c.toDataURL("image/jpeg", q);
+                        if(out.length <= 300000) break;
+                        side = Math.round(side * 0.7); q = Math.max(0.45, q - 0.12);
+                    }
+                    fin(out.length <= 320000 ? out : "");
+                }catch(_e){ fin(""); }
+            };
+            im.onerror = () => fin("");
+            im.src = url;
+            setTimeout(() => fin(""), 8000);
+        }catch(_e){ fin(""); }
+    });
+}
+/** 文字の ファイル（txt・csv・コードなど）は、はじめの 部分（2500文字）だけ AI に 読んでもらう（3つまで） */
+async function aibReadTexts(files){
+    const ts = (files || []).filter((f) => f.kind === "text" && f.size <= 5 * 1024 * 1024).slice(0, 3); let out = "";
+    for(const f of ts){
+        try{
+            const raw = await f.file.slice(0, 20000).text();
+            const t = raw.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, 2500);
+            if(t.trim()) out += "\n【ファイルの中身（はじめの部分）：" + f.name + "】\n" + t + (raw.length > 2500 || f.size > 20000 ? "\n…（このあとは 省略）" : "") + "\n";
+        }catch(_e){ /* 読めない ファイルは とばす */ }
+    }
+    return out.trim();
+}
+async function aibMakeImages(files){
+    const imgs = (files || []).filter((f) => f.kind === "image" && !/\.(svg|gif)$/i.test(f.name)).slice(0, AIB_IMG_SEND);
+    const out = await Promise.all(imgs.map((f) => aibShrink(f.file)));
+    return out.filter(Boolean);
+}
+
 function aibAppend(role, text){
     const log = document.getElementById("aibLog"); if(!log) return null;
     const d = document.createElement("div"); d.className = "aib-msg " + role; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
@@ -145,6 +311,7 @@ function aibRenderSettings(){
     openSheet(toolHead("⚙ " + escapeHtml(aibName()) + " の せってい", "ここに 入れた 内容は、この端末の ブラウザにだけ 保存されます。") +
         '<label for="aibName">bot の 名前（20文字まで）</label><input id="aibName" type="text" maxlength="20" value="' + escapeHtml(c.name) + '">' +
         '<label for="aibTone">キャラ（ひな形）</label><select id="aibTone" data-t="aibot:tone"><option value="">えらぶと 下の 欄に 入ります</option>' + AIB_TONES.map((t, i) => '<option value="' + i + '">' + escapeHtml(t[0]) + "</option>").join("") + "</select>" +
+        '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
         '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(c.persona) + "</textarea>" +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
@@ -156,12 +323,17 @@ function onAiBotAction(act, node){
     if(act === "open") openAiBot();
     else if(act === "send") aibSend();
     else if(act === "settings") aibRenderSettings();
+    else if(act === "attach"){ const fi = document.getElementById("aibFiles"); if(fi) fi.click(); }
+    else if(act === "tab"){ if(!aibOpenTab(true)) showToast("新しいタブを ひらけませんでした。ブラウザの ポップアップ ブロックを ゆるしてください。"); }
+    else if(act === "exit") aibExitTab();
+    else if(act === "rmfile"){ const i = parseInt(node.getAttribute("data-i"), 10); const f = feat.aib.files.splice(i, 1)[0]; if(f && f.url) try{ URL.revokeObjectURL(f.url); }catch(_e){} aibPaintTray(); }
     else if(act === "back") aibRenderMain();
     else if(act === "tone"){ const i = parseInt(node.value, 10); if(AIB_TONES[i]) document.getElementById("aibPersona").value = AIB_TONES[i][1]; }
     else if(act === "save"){
         const c = feat.aib.cfg;
         c.name = document.getElementById("aibName").value.trim().slice(0, 20) || "カスタマイズAIbot";
         c.persona = document.getElementById("aibPersona").value.trim().slice(0, AIB_MAX_PERSONA) || AIB_DEFAULT_PERSONA;
+        const op = document.getElementById("aibOpen"); c.open = op && op.value === "tab" ? "tab" : "sheet";
         aibSaveCfg(); aibotSyncEntrances(); showToast("保存しました。"); aibRenderMain();
     }
     else if(act === "clear"){
@@ -200,15 +372,23 @@ async function aibQaAnswer(question){
 
 async function aibSend(){
     const a = feat.aib, inp = document.getElementById("aibIn"); if(!inp || a.busy) return;
-    const text = inp.value.trim(); if(!text) return;
+    const text = inp.value.trim(), files = a.files.slice(); if(!text && !files.length) return;
     let conn = aibConn();
     if(!conn){ await aibLoadShared(); conn = aibConn(); }
     if(!conn){ showToast("まだ じゅんびが できていません。少し まってから もういちど ためしてください。"); return; }
     a.busy = true; const btn = document.getElementById("aibSend"); if(btn) btn.disabled = true;
-    inp.value = ""; aibAppend("user", text); a.hist.push({role:"user", content:text}); aibSaveHist();
+    const note = files.length ? aibFileNote(files) : "";
+    const userText = (text || "（つけたものを 見てください）") + (note ? "\n" + note : "");
+    inp.value = ""; aibCount();
+    const ub = aibAppend("user", userText); aibAttachToBubble(ub, files);
+    a.hist.push({role:"user", content:userText}); aibSaveHist();
+    a.files = []; aibPaintTray();
     const wait = aibAppend("assistant", "…考え中…");
+    let imgs = [], extra = ""; try{ imgs = await aibMakeImages(files); }catch(_e){ imgs = []; } try{ extra = await aibReadTexts(files); }catch(_e){ extra = ""; }
     // 送るのは「このbotの画面の会話（さいごの数件）」と「キャラ設定」だけ。チャットの部屋・ほかの人の情報は 一切 入れない。
-    const body = {token:conn.token, system:a.cfg.persona, messages:a.hist.slice(-AIB_SEND_LAST).map((m) => ({role:m.role, content:m.content.slice(0, AIB_MAX_INPUT)}))};
+    const body = {token:conn.token, system:a.cfg.persona, messages:a.hist.slice(-AIB_SEND_LAST).map((m) => ({role:m.role, content:m.content.slice(0, AIB_MAX_INPUT + 700)}))};
+    if(imgs.length) body.images = imgs;
+    if(extra){ const L = body.messages[body.messages.length - 1]; if(L && L.role === "user") L.content = (L.content + "\n" + extra).slice(0, AIB_MAX_INPUT + 8200); }
     let reply = "", failed = "", failCode = "", via = "";
     try{
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
@@ -221,7 +401,7 @@ async function aibSend(){
     a.busy = false; const b2 = document.getElementById("aibSend"); if(b2) b2.disabled = false;
     if(failed){
         // Grok に つながらない・エラー（クレジットぎれ など）の ときは、エラーを 見せずに QA.json から こたえる。あてはまる ものが 無いときは、やさしい ことわり。
-        let qa = ""; try{ qa = await aibQaAnswer(text); }catch(_e){}
+        let qa = ""; try{ qa = await aibQaAnswer(text + aibFileMarks(files)); }catch(_e){}
         if(qa){ reply = qa; failed = ""; }
         else if(failCode === "auth" || failCode === "setup" || failCode === "limit" || failCode === "input"){ if(wait){ wait.className = "aib-msg note"; wait.textContent = "⚠ " + failed; } a.hist.pop(); aibSaveHist(); return; }
         else{

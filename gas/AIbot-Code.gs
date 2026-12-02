@@ -19,6 +19,7 @@
  *   CEREBRAS_API_KEY   （Cerebras）             モデル：CEREBRAS_MODEL   （空なら llama3.1-8b）
  *   OPENROUTER_API_KEY （OpenRouter の無料枠）   モデル：OPENROUTER_MODEL （空なら openrouter/free）
  *   MISTRAL_API_KEY    （Mistral）              モデル：MISTRAL_MODEL    （空なら mistral-small-latest）
+ *   ※ 写真が つくときは、写真が 見られる AI（xAI・Gemini）を 先に ためします。動画・ファイルは 名前と種類だけが 文章で とどきます。
  *   Pollinations は キーが いりません（登録不要。ただし 匿名は 回数が すくなめ）。
  *
  * デプロイ：「デプロイ → 新しいデプロイ → 種類：ウェブアプリ」
@@ -27,7 +28,10 @@
  */
 
 var MAX_MESSAGES = 12;     // 一度に 送ってよい 会話の数（新しい順に 12 件まで）
-var MAX_CONTENT = 1500;    // 1件の 文字数の 上限
+var MAX_CONTENT = 12500;   // 1件の 文字数の 上限（アプリは 4000 文字まで ＋ つけたものの メモ ＋ 文字ファイルの はじめの部分）
+var MAX_IMAGES = 4;        // いちどに AI に 見せる 写真の 数
+var MAX_IMAGE_CHARS = 320000;   // 写真 1まいの 大きさの 上限（アプリが 小さくして 送ります）
+var MAX_BODY = 1600000;    // 受け取る 全体の 大きさの 上限（写真が つくときのため）
 var MAX_SYSTEM = 800;      // キャラ設定の 文字数の 上限
 var MAX_OUT_TOKENS = 600;  // 答えの 長さの 上限（無料枠を まもる）
 var MAX_AUTH_FAILS = 40;   // 合言葉の まちがいが 1日で これを こえたら その日は 受けつけない
@@ -69,6 +73,7 @@ function doPost(e) {
     lock.releaseLock();
 
     // 入力の 整え（長さ・形・役割だけ。ほかの項目は 受けつけない）
+    var images = cleanImages_(body.images);
     var system = String(body.system || '').slice(0, MAX_SYSTEM);
     var msgs = Array.isArray(body.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
     var input = [];
@@ -82,7 +87,7 @@ function doPost(e) {
     if (!input.length || input[input.length - 1].role !== 'user') return out_({ ok: false, code: 'input' });
 
     // AI を じゅんばんに ためす（だめなら つぎへ）
-    var r = callChain_(props, input);
+    var r = callChain_(props, input, images);
     if (!r.ok) return out_({ ok: false, code: 'upstream', error: r.error });
     return out_({ ok: true, reply: r.reply, via: r.via });
   } catch (err) {
@@ -93,9 +98,9 @@ function doPost(e) {
 
 // ---------------------------------------------------------------- AI の つなぎ（じゅんばんに ためす）
 var PROVIDERS_ = {
-  xai:        { key: 'XAI_API_KEY',        kind: 'xai',    url: 'https://api.x.ai/v1/responses',                                          model: 'XAI_MODEL',        def: 'grok-4.7' },
+  xai:        { key: 'XAI_API_KEY',        kind: 'xai',    vision: true, url: 'https://api.x.ai/v1/responses',                                          model: 'XAI_MODEL',        def: 'grok-4.7' },
   groq:       { key: 'GROQ_API_KEY',       kind: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions',                        model: 'GROQ_MODEL',       def: 'llama-3.3-70b-versatile' },
-  gemini:     { key: 'GEMINI_API_KEY',     kind: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'GEMINI_MODEL',   def: 'gemini-flash-lite-latest' },
+  gemini:     { key: 'GEMINI_API_KEY',     kind: 'openai', vision: true, url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'GEMINI_MODEL',   def: 'gemini-flash-lite-latest' },
   cerebras:   { key: 'CEREBRAS_API_KEY',   kind: 'openai', url: 'https://api.cerebras.ai/v1/chat/completions',                            model: 'CEREBRAS_MODEL',   def: 'llama3.1-8b' },
   openrouter: { key: 'OPENROUTER_API_KEY', kind: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions',                          model: 'OPENROUTER_MODEL', def: 'openrouter/free' },
   mistral:    { key: 'MISTRAL_API_KEY',    kind: 'openai', url: 'https://api.mistral.ai/v1/chat/completions',                             model: 'MISTRAL_MODEL',    def: 'mistral-small-latest' },
@@ -111,17 +116,33 @@ function chainOrder_(props) {
   return out.length ? out : DEFAULT_ORDER_.split(',');
 }
 
-function callChain_(props, input) {
+// 写真（data:image/...;base64,...）の 点検：形・大きさ・数だけ ゆるす
+function cleanImages_(arr) {
+  var out = [];
+  if (!Array.isArray(arr)) return out;
+  for (var i = 0; i < arr.length && out.length < MAX_IMAGES; i++) {
+    var u = String(arr[i] || '');
+    if (u.length <= MAX_IMAGE_CHARS && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) out.push(u);
+  }
+  return out;
+}
+
+function callChain_(props, input, images) {
+  images = images || [];
   var t0 = Date.now(), errs = [], cache = null;
   try { cache = CacheService.getScriptCache(); } catch (_e) { cache = null; }
   var order = chainOrder_(props);
+  if (images.length) {   // 写真が あるときは、写真が 見られる AI を 先に ためす
+    var seeing = order.filter(function (n) { return PROVIDERS_[n].vision; }), others = order.filter(function (n) { return !PROVIDERS_[n].vision; });
+    order = seeing.concat(others);
+  }
   for (var i = 0; i < order.length; i++) {
     var name = order[i], p = PROVIDERS_[name];
     var key = p.key ? props.getProperty(p.key) : '';
     if (p.key && !key) continue;                                          // キーが ない AI は とばす
     if (cache && cache.get('cool_' + name)) { errs.push(name + ':しばらく おやすみ'); continue; }   // さっき だめだった AI は しばらく とばす
     if (Date.now() - t0 > CHAIN_BUDGET_MS) { errs.push('時間ぎれ'); break; }
-    var r = callOne_(name, p, key, props, input);
+    var r = callOne_(name, p, key, props, input, images);
     if (r.ok) return { ok: true, reply: r.reply, via: name };
     errs.push(name + ':' + r.error);
     // 残高ぎれ・キーのまちがい・回数ぎれは しばらく あとにする（毎回 むだに 呼ばない）
@@ -130,13 +151,25 @@ function callChain_(props, input) {
   return { ok: false, error: (errs.join(' / ') || 'つかえる AI が ありません').slice(0, 220) };
 }
 
-function callOne_(name, p, key, props, input) {
+// 最後の ユーザーの 発言に、写真を くっつける（見られる AI）／「見られない」メモを たす（見られない AI）
+function withImages_(input, images, p) {
+  var arr = input.slice(), li = arr.length - 1, last = arr[li], text = String(last.content || '');
+  if (!images.length) return arr;
+  if (!p.vision) { arr[li] = { role: last.role, content: text + '\n（写真が ' + images.length + 'まい ついていますが、この AI では 中身は 見られません。）' }; return arr; }
+  var parts = [{ type: p.kind === 'xai' ? 'input_text' : 'text', text: text || '（写真を 見てください）' }];
+  images.forEach(function (u) { parts.push(p.kind === 'xai' ? { type: 'input_image', image_url: u } : { type: 'image_url', image_url: { url: u } }); });
+  arr[li] = { role: last.role, content: parts };
+  return arr;
+}
+
+function callOne_(name, p, key, props, input, images) {
   try {
     var model = props.getProperty(p.model) || p.def;
     var headers = key ? { Authorization: 'Bearer ' + key } : {};
+    var msgs = withImages_(input, images || [], p);
     var payload = p.kind === 'xai'
-      ? { model: model, input: input, store: false, max_output_tokens: MAX_OUT_TOKENS }
-      : { model: model, messages: input, max_tokens: MAX_OUT_TOKENS, stream: false };
+      ? { model: model, input: msgs, store: false, max_output_tokens: MAX_OUT_TOKENS }
+      : { model: model, messages: msgs, max_tokens: MAX_OUT_TOKENS, stream: false };
     var res = UrlFetchApp.fetch(p.url, { method: 'post', contentType: 'application/json', headers: headers, payload: JSON.stringify(payload), muteHttpExceptions: true });
     var status = res.getResponseCode(), data = null;
     try { data = JSON.parse(res.getContentText()); } catch (_e) { data = null; }
@@ -176,7 +209,7 @@ function doGet(e) {
 
 function parse_(e) {
   if (!e || !e.postData || !e.postData.contents) return null;
-  if (e.postData.contents.length > 40000) return null;
+  if (e.postData.contents.length > MAX_BODY) return null;
   try { var o = JSON.parse(e.postData.contents); return o && typeof o === 'object' ? o : null; } catch (_e) { return null; }
 }
 
