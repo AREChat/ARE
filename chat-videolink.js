@@ -74,7 +74,7 @@ async function driveUploadSimple(file, kind, onText){
 }
 
 /** 写真・音声を ドライブに置いて、メッセージとして送る。ドライブに置けなかったときは false（呼んだ側が、これまでの送り方に戻す）。 */
-async function driveSendMedia(file, kind, prefix, scheduleWhen){
+async function driveSendMedia(file, kind, prefix, scheduleWhen, collect){
     let up;
     try{
         up = await driveUploadSimple(file, kind, (t) => { el.attachmentStatus.textContent = prefix + t; });
@@ -84,7 +84,8 @@ async function driveSendMedia(file, kind, prefix, scheduleWhen){
         return false;
     }
     const payload = {type:kind, name:String(file.name || "attachment").slice(0, 120), url:driveMediaUrl(up.id, kind), drive:up.id, mimeType:file.type || "", size:file.size};
-    if(scheduleWhen && typeof scheduleAttachmentPayload === "function") await scheduleAttachmentPayload(payload, scheduleWhen);
+    if(Array.isArray(collect)) collect.push(payload);   // 複数枚をまとめて1つのメッセージにするときは、ここでは送らない
+    else if(scheduleWhen && typeof scheduleAttachmentPayload === "function") await scheduleAttachmentPayload(payload, scheduleWhen);
     else await sendMessagePayload(payload);
     return true;
 }

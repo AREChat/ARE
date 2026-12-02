@@ -242,7 +242,11 @@ async function qsSend(){
     qsClear();
     const groups = {image:[], video:[], file:[]};
     files.forEach((f) => groups[qsKind(f)].push(f));
-    if(groups.image.length) await handleFiles(groups.image, "image");
-    for(const v of groups.video) await handleFiles([v], "video");
+    // 写真と動画が、合わせて2つ以上あるときは、1つのメッセージにまとめる（めくって見られる）
+    const together = (groups.image.length + groups.video.length) > 1;
+    const bag = together ? [] : undefined;
+    if(groups.image.length) await handleFiles(groups.image, "image", bag);
+    for(const v of groups.video) await handleFiles([v], "video", bag);
+    if(bag && bag.length) await sendImageGroup(bag);
     if(groups.file.length) await handleFiles(groups.file, "file");
 }

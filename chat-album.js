@@ -36,7 +36,14 @@ async function openAlbum(roomId){
         if(res.error){ showToast("アルバムを読み込めませんでした。"); return; }
         source = res.data || [];
     }
-    const entries = source.filter((m) => !m.deleted_at).map((m) => ({message:m, item:parseMessageContent(m.content)})).filter((x) => x.item.type === "image");
+    // 複数枚をまとめて送ったメッセージ（item.more）は、1枚ずつ並べる
+    const entries = [];
+    source.filter((m) => !m.deleted_at).forEach((m) => {
+        const item = parseMessageContent(m.content);
+        if(item.type !== "image") return;
+        entries.push({message:m, item});
+        if(Array.isArray(item.more)) item.more.filter((x) => x && x.type === "image").slice(0, 9).forEach((x) => entries.push({message:m, item:x}));
+    });
     openSheet(toolHead("🖼️ アルバム", escapeHtml(roomTitle(room)) + " の写真（" + entries.length + " 枚）") +
         '<div id="abBody"><div class="empty-list">読み込み中...</div></div>' + toolClose('<button type="button" class="button-secondary" data-t="album:choose">別のチャットを選ぶ</button>'));
     const client = requireClient();

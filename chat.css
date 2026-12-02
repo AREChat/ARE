@@ -1084,6 +1084,10 @@ body.cf-easy *,body.cf-easy *::before,body.cf-easy *::after{animation-duration:.
 .mg-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}
 .mg-dots i.on{background:#fff}
 .mg-missing{color:#fff;opacity:.8;font-size:13px;padding:24px 12px;text-align:center}
+.attachment.group .mg{margin:0;width:min(320px,72vw);max-width:100%}
+.attachment.group .mg-slide a{display:block;width:100%}
+.attachment.group .mg-slide img{display:block;margin:0 auto;max-width:100%;max-height:360px;border-radius:0}
+.attachment.group .mg-slide video{display:block;width:100%;max-height:360px;border-radius:0}
 @media (hover:none){.mg-nav{width:30px;height:30px;font-size:20px;background:rgba(0,0,0,.4)}}
 
 /* ===== ストーリー：重ねる文字・スタンプ・カウントダウン・フィルター ===== */

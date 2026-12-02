@@ -1034,6 +1034,11 @@ function renderMessageContent(content){
         return '<div class="bubble"><div class="attachment">🎤 ボイスメッセージ<audio controls preload="metadata"' + dataPath + ' src="' + safeUrl + '"></audio>' + size + dOpen + '</div></div>';
     }
 
+    if((item.type === "image" || item.type === "video") && Array.isArray(item.more) && item.more.length && typeof mediaCarouselHtml === "function"){
+        const group = imageGroupHtml(item);
+        if(group) return group;
+    }
+
     if(item.type === "image"){
         return '<div class="bubble' + (item.stamp ? ' stamp-img' : '') + '"><div class="attachment"><a href="' + (DRIVE_ID_RE.test(String(item.drive || "")) ? escapeHtml(driveViewUrl(String(item.drive))) : safeUrl) + '" target="_blank" rel="noopener noreferrer"' + dataPath + '><img' + dataPath + ' src="' + safeUrl + '" alt="' + safeName + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a><div class="file-meta">' + safeName + '</div></div></div>';
     }
@@ -1184,7 +1189,7 @@ async function sendMessagePayload(payload,options){
     }
 }
 
-async function handleFiles(fileList,kind){
+async function handleFiles(fileList,kind,sharedGroup){
     const files = Array.from(fileList || []);
     if(!files.length) return;
 
@@ -1247,13 +1252,19 @@ async function handleFiles(fileList,kind){
             if(vids.length > MAX_VIDEOS_AT_ONCE){ showToast("動画は一度に最大" + MAX_VIDEOS_AT_ONCE + "本までです。分けて選んでください。"); clearFileInputs(); return; }
             clearFileInputs();   // 先に空にしても、選んだファイルは files に残っている
             showToast(files.length + "個を 順番に送ります（写真 → 動画 → ファイルの順）。");
-            if(imgs.length) await handleFiles(imgs,"image");
-            for(const v of vids) await handleFiles([v],"video");
+            const bag = (imgs.length + vids.length) > 1 ? [] : undefined;   // 写真と動画は、1つのメッセージにまとめる
+            if(imgs.length) await handleFiles(imgs,"image",bag);
+            for(const v of vids) await handleFiles([v],"video",bag);
+            if(bag && bag.length) await sendImageGroup(bag);
             if(docs.length) await handleFiles(docs,"file");
             return;
         }
     }
 
+    // 写真を2枚以上いっしょに送るときは、1つのメッセージにまとめる（見る側は、投稿と同じように めくって見られる）。予約送信・スタンプ・対戦の絵は、これまでどおり。
+    // sharedGroup：呼び出し元（まとめて送る）が、写真と動画をいっしょに集めたいときに渡す入れもの。送るのは呼び出し元。
+    const canGroup = !scheduleWhen && !feat.pendingStamp && !feat.pendingGame && (kind === "image" || kind === "video");
+    const grouped = !canGroup ? null : (Array.isArray(sharedGroup) ? sharedGroup : ((kind === "image" && files.length > 1) ? [] : null));
     const tooBigVideos = [];   // 大きすぎて送れない動画（あとで「リンクで送る」画面を出す）
     const fixedNotes = [];     // 文字化けを直して送ったファイル（あとで画面にお知らせする）
     for(const file of files){
@@ -1295,8 +1306,9 @@ async function handleFiles(fileList,kind){
             continue;
         }
 
-        await uploadAndSend(uploadFile,kind,file.size, files.length > 1 ? (files.indexOf(file) + 1) + " / " + files.length + " 本目" : "", scheduleWhen);
+        await uploadAndSend(uploadFile,kind,file.size, files.length > 1 ? (files.indexOf(file) + 1) + " / " + files.length + " 本目" : "", scheduleWhen, grouped ? {collect:grouped} : undefined);
     }
+    if(grouped && grouped !== sharedGroup && grouped.length) await sendImageGroup(grouped);
 
     clearFileInputs();
     if(fixedNotes.length){
@@ -1332,6 +1344,47 @@ function getVideoDuration(file){
     });
 }
 
+/** 写真を2枚以上いっしょに送ったときの 1枚分（めくれる表示の1コマ）。画像・動画の組み立ては、1枚だけのときと同じ */
+function imageGroupSlideHtml(entry){
+    const url = safeHttpUrl((entry && entry.url) || "");
+    if(!url) return '<div class="mg-missing">（読み込めません）</div>';
+    const dataPath = (entry.path ? ' data-path="' + escapeHtml(String(entry.path)) + '"' : "") + (entry.type !== "video" && DRIVE_ID_RE.test(String(entry.drive || "")) ? ' data-drive="' + escapeHtml(String(entry.drive)) + '"' : "");
+    const name = escapeHtml(String(entry.name || "画像"));
+    if(entry.type === "video") return '<video controls preload="none"' + dataPath + ' src="' + escapeHtml(url) + '"></video>';
+    const href = DRIVE_ID_RE.test(String(entry.drive || "")) ? escapeHtml(driveViewUrl(String(entry.drive))) : escapeHtml(url);
+    return '<a href="' + href + '" target="_blank" rel="noopener noreferrer"' + dataPath + '><img' + dataPath + ' src="' + escapeHtml(url) + '" alt="' + name + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>';
+}
+
+/** 1つのメッセージに入った複数枚（item 本体＋ item.more）を、めくれる形で出す */
+function imageGroupHtml(item){
+    const entries = [item].concat(item.more.filter((x) => x && typeof x === "object" && (x.type === "image" || x.type === "video"))).slice(0, 10);
+    if(entries.length < 2) return "";
+    return '<div class="bubble"><div class="attachment group">' + mediaCarouselHtml(entries.map(imageGroupSlideHtml)) + '<div class="file-meta">📷 ' + entries.length + '</div></div></div>';
+}
+
+/** 集めた写真（アップロードずみの payload の配列）を、1つのメッセージにして送る。長さの上限（12,000文字）をこえそうなら、分けて送る */
+async function sendImageGroup(payloads){
+    payloads = payloads.filter((p) => p && (p.type === "image" || p.type === "video")).slice(0, 10);
+    payloads.sort((a, b) => (a.type === "image" ? 0 : 1) - (b.type === "image" ? 0 : 1));   // 写真を先に（先頭は、古い画面でも見える）
+    const slim = (p) => ({type:p.type, name:p.name, url:p.url, path:p.path, drive:p.drive, mimeType:p.mimeType, size:p.size});
+    const LIMIT = 10500;
+    let chunk = [];
+    const flush = async () => {
+        if(!chunk.length) return;
+        const head = Object.assign({}, chunk[0]);
+        if(chunk.length > 1) head.more = chunk.slice(1).map(slim);
+        chunk = [];
+        await sendMessagePayload(head);
+    };
+    for(const p of payloads){
+        const trial = chunk.concat([p]);
+        const probe = Object.assign({}, trial[0], trial.length > 1 ? {more: trial.slice(1).map(slim)} : {});
+        if(chunk.length && JSON.stringify(probe).length > LIMIT) await flush();
+        chunk.push(p);
+    }
+    await flush();
+}
+
 async function uploadAndSend(file,kind,originalBytes,nthLabel,scheduleWhen,opts){
     const sizeLabel = formatAttachmentSize(file.size) + (originalBytes !== undefined && originalBytes !== file.size ? "（元 " + formatAttachmentSize(originalBytes) + "）" : "");
     const nthPrefix = nthLabel ? "[" + nthLabel + "] " : "";
@@ -1341,7 +1394,7 @@ async function uploadAndSend(file,kind,originalBytes,nthLabel,scheduleWhen,opts)
     try{
         // 写真・音声は、1バイトでも Googleドライブへ（スタンプ・対戦の絵は小さいので、これまでどおり）。置けなかったときだけ、下の Supabase に送る
         if(driveFirstOn() && !(opts && opts.noDrive) && (kind === "image" || kind === "audio") && file.size > 0 && !feat.pendingStamp && !feat.pendingGame && typeof driveSendMedia === "function"){
-            if(await driveSendMedia(file, kind, nthPrefix + file.name + " ・ " + sizeLabel + " ・ ", scheduleWhen)) return;
+            if(await driveSendMedia(file, kind, nthPrefix + file.name + " ・ " + sizeLabel + " ・ ", scheduleWhen, opts && opts.collect)) return;
         }
         const client = requireClient();
         // Storageのキーは英数字のみ（日本語などを含むと "Invalid key" になる）。表示名はメッセージ側に保持する。
@@ -1387,7 +1440,8 @@ async function uploadAndSend(file,kind,originalBytes,nthLabel,scheduleWhen,opts)
         if(feat.pendingGame && kind === "image") payload = Object.assign({}, feat.pendingGame, {type:"game", name:payload.name, url:payload.url, path:payload.path, size:payload.size});
 
         // 予約送信パネルで日時が選ばれていたら、アップロードが終わったこの添付は「すぐ送る」のではなく、その日時に予約する。
-        if(scheduleWhen && typeof scheduleAttachmentPayload === "function") await scheduleAttachmentPayload(payload,scheduleWhen);
+        if(opts && Array.isArray(opts.collect)) opts.collect.push(payload);   // 複数枚は、あとでまとめて1つのメッセージにする
+        else if(scheduleWhen && typeof scheduleAttachmentPayload === "function") await scheduleAttachmentPayload(payload,scheduleWhen);
         else await sendMessagePayload(payload);
     }catch(error){
         console.error("Attachment upload error:",error);
