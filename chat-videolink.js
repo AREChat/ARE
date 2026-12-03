@@ -60,7 +60,7 @@ function driveStoreBlob(blob, name, mime, kind, onText){
 async function driveUploadSimple(file, kind, onText){
     const say = typeof onText === "function" ? onText : () => {};
     if(!dq.running) dq.cancel = false;
-    say("ドライブに置く準備をしています…");
+    say("ドライブに置く準備をしています…（通信がおそいと、30秒ほどかかります）");
     const s = await gasCall({action:"start", name:file.name || kind, size:file.size, mime:file.type || (kind === "audio" ? "audio/webm" : kind === "image" ? "image/jpeg" : "application/octet-stream"), kind});
     const t0 = Date.now();
     const id = await driveUploadChunks(s.sessionUrl, file, (sent) => {
@@ -276,26 +276,57 @@ function driveQueryOffset(sessionUrl, total){
 
 /** ログインの「合いかぎ（トークン）」を返す。期限（1時間）が5分以内に近いとき、または force のときは、先に更新する。
  *  大きい動画は、アップロード中に期限が切れて、最後の「リンクを作る」が「ログインが確認できません」と断られることがあったため。 */
+/** 時間切れつきで待つ（スマホで通信やログイン更新が詰まっても、いつまでも待たない）。時間切れのときは fallback を返す */
+function withTimeout(promise, ms, fallback){
+    return new Promise((resolve) => {
+        let done = false;
+        const timer = setTimeout(() => { if(!done){ done = true; resolve(fallback); } }, ms);
+        Promise.resolve(promise).then((v) => { if(!done){ done = true; clearTimeout(timer); resolve(v); } }, () => { if(!done){ done = true; clearTimeout(timer); resolve(fallback); } });
+    });
+}
+/** この端末に保存されているログイン情報から、合いかぎ（トークン）を読む（ログイン更新が詰まったときの最後の手段） */
+function storedAccessToken(){
+    try{
+        for(let i = 0; i < localStorage.length; i++){
+            const k = localStorage.key(i);
+            if(!/^sb-.+-auth-token$/.test(k || "")) continue;
+            const j = JSON.parse(localStorage.getItem(k) || "null");
+            const s = j && (j.currentSession || j);
+            if(s && s.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() + 15 * 1000)) return s.access_token;
+        }
+    }catch(_e){}
+    return "";
+}
 async function freshAccessToken(client, force){
     let s = null;
-    try{ const r = await client.auth.getSession(); s = r && r.data && r.data.session; }catch(_e){}
+    const none = {timeout:true};
+    try{ const r = await withTimeout(client.auth.getSession(), 6000, none); s = r && r.data && r.data.session; }catch(_e){}
     const left = s && s.expires_at ? s.expires_at * 1000 - Date.now() : Infinity;
     if(force || !s || left < 5 * 60 * 1000){
-        try{ const r = await client.auth.refreshSession(); if(r && r.data && r.data.session) s = r.data.session; }catch(_e){ /* 更新できなくても、いまのものを使ってみる */ }
+        try{ const r = await withTimeout(client.auth.refreshSession(), 10000, none); if(r && r.data && r.data.session) s = r.data.session; }catch(_e){ /* 更新できなくても、いまのものを使ってみる */ }
     }
-    return (s && s.access_token) || "";
+    return (s && s.access_token) || storedAccessToken() || "";
 }
 
-async function gasCall(body, retried){
+async function gasCall(body, retried, netTry){
     const token = await freshAccessToken(requireClient(), !!retried);
     if(!token) throw new Error("ログインが確認できませんでした。いちどログアウトして、ログインし直してください。");
-    // text/plain にすると、事前確認（プリフライト）なしで送れる（GASの決まり）
-    const res = await fetch(driveUploadUrl(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({token}, body)), redirect:"follow"});
+    // 返事が来ないまま止まらないよう、30秒で切って、1回だけやり直す（スマホで、つなぎ直しが必要なことがあるため）
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try{ ctrl.abort(); }catch(_e){} }, 30000) : 0;
+    let res = null;
+    try{
+        // text/plain にすると、事前確認（プリフライト）なしで送れる（GASの決まり）
+        res = await fetch(driveUploadUrl(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({token}, body)), redirect:"follow", signal: ctrl ? ctrl.signal : undefined});
+    }catch(e){
+        if(!netTry){ await new Promise((ok) => setTimeout(ok, 800)); return gasCall(body, retried, 1); }
+        throw new Error((e && e.name === "AbortError") ? "ドライブからの返事が来ませんでした（通信がおそいようです）。" : "ドライブと通信できませんでした。");
+    }finally{ if(timer) clearTimeout(timer); }
     let j = null;
-    try{ j = await res.json(); }catch(_e){}
+    try{ j = await withTimeout(res.json(), 20000, null); }catch(_e){}
     if(!j || !j.ok){
         // 「ログインが確認できません」と返ってきたときは、ログインを更新して、1回だけやり直す（端末の時計がずれていても、これで直る）
-        if(!retried && j && /ログイン/.test(String(j.message || ""))) return gasCall(body, true);
+        if(!retried && j && /ログイン/.test(String(j.message || ""))) return gasCall(body, true, netTry);
         throw new Error((j && j.message) || "動画の置き場所と通信できませんでした。");
     }
     return j;
@@ -310,10 +341,14 @@ function driveUploadChunks(sessionUrl, file, onProgress, startAt){
             const xhr = new XMLHttpRequest();
             xhr.open("PUT", sessionUrl);
             xhr.setRequestHeader("Content-Range", "bytes " + start + "-" + (end - 1) + "/" + total);
-            xhr.upload.onprogress = (e) => { if(e.lengthComputable) onProgress(start + e.loaded); };
-            xhr.onload = () => resolve({status:xhr.status, text:xhr.responseText});
-            xhr.onerror = () => reject(new Error("通信が切れました。"));
-            xhr.ontimeout = () => reject(new Error("通信に時間がかかりすぎました。"));
+            // 45秒のあいだ 1バイトも進まなかったら、止まったと見なして切る（つぎのやり直しへ）
+            let stall = 0;
+            const arm = () => { clearTimeout(stall); stall = setTimeout(() => { try{ xhr.abort(); }catch(_e){} reject(new Error("通信が止まりました。")); }, 45000); };
+            arm();
+            xhr.upload.onprogress = (e) => { arm(); if(e.lengthComputable) onProgress(start + e.loaded); };
+            xhr.onload = () => { clearTimeout(stall); resolve({status:xhr.status, text:xhr.responseText}); };
+            xhr.onerror = () => { clearTimeout(stall); reject(new Error("通信が切れました。")); };
+            xhr.ontimeout = () => { clearTimeout(stall); reject(new Error("通信に時間がかかりすぎました。")); };
             xhr.send(file.slice(start, end));
         });
     }

@@ -56,7 +56,7 @@ function ngFieldsAround(btn){
     }
     return [];
 }
-function ngIsAdmin(){ try{ return !!(pt && pt.acc && pt.acc.admin); }catch(_e){ return false; } }
+function ngIsAdmin(){ try{ if(typeof feat !== "undefined" && feat && feat.isAdmin) return true; }catch(_e){} try{ return !!(pt && pt.acc && pt.acc.admin); }catch(_e){ return false; } }
 function ngFindHit(fields){
     for(const f of fields){ const w = ngCheck(f.value); if(w) return {field:f, word:w, text:f.value}; }
     return null;
