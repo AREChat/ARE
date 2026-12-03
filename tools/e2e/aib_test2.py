@@ -52,12 +52,12 @@ with sync_playwright() as p:
     page.click('#aibSend'); page.wait_for_timeout(700)
     check("合言葉ちがいでも、中身を出さずに説明が出る", 'じゅんび' in page.inner_text('#aibLog') and 'bad' not in page.inner_text('#aibLog') and '合言葉' not in page.inner_text('#aibLog'), page.inner_text('#aibLog')[-40:])
     page.evaluate("feat.aib.shared={url:'https://script.google.com/macros/s/ABC123/exec', token:'good'}")
-    page.fill('#aibIn','こんにちは'); page.click('#aibSend'); page.wait_for_timeout(700)
+    page.fill('#aibIn','ぷるぷるぽん質問です'); page.click('#aibSend'); page.wait_for_timeout(700)
     check("返事が表示される", 'こんにちは！' in page.inner_text('#aibLog'))
     ct, body = calls[-1]
     check("text/plain で送る", ct and ct.startswith('text/plain'), ct)
     check("送る項目は token/system/messages だけ", sorted(body.keys())==['messages','system','token'], sorted(body.keys()))
-    check("送った会話はbot画面の文だけ", all(m['role'] in ('user','assistant') for m in body['messages']) and body['messages'][-1]['content']=='こんにちは')
+    check("送った会話はbot画面の文だけ", all(m['role'] in ('user','assistant') for m in body['messages']) and body['messages'][-1]['content']=='ぷるぷるぽん質問です')
     # 保存先はlocalStorageのみ・ユーザーごと
     page.evaluate("state.user={id:'u2'}; aibEnsure()")
     check("別アカウントには記録・設定が見えない", page.evaluate("feat.aib.hist.length===0 && feat.aib.cfg.url===''"))
