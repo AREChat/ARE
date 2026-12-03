@@ -118,10 +118,18 @@ async function nfRecount(skipReads){
         const counts = {};
         (res.data || []).forEach((m) => { if(m.created_at > (nf.seen[m.room_id] || "")) counts[m.room_id] = (counts[m.room_id] || 0) + 1; });
         const cur = state.currentRoom && !document.hidden ? state.currentRoom.id : null;
+        const before = nfTotal();
         feat.unread = {};
         Object.keys(counts).forEach((id) => { if(id !== cur) feat.unread[id] = counts[id]; });
         if(cur) nfMarkSeen(cur);
         nfPaint();
+        // オフラインだった間などに届いた新着（リアルタイムでは受けとれなかった分）：数えてみたら ふえていたら、ポップアップで知らせる
+        const after = nfTotal();
+        if(nf.counted && after > before && !nf.pop && res.data && res.data[0]){
+            const top = res.data[0], room = (state.rooms || []).find((r) => r.id === top.room_id);
+            if(room && feat.unread[top.room_id] && !nfSilencedSender(top.sender_id)) nfPopup(room, {sender_id: top.sender_id, content: null, created_at: top.created_at, room_id: top.room_id}, after - before);
+        }
+        nf.counted = true;
     }catch(_e){ /* 取れなければそのまま */ }
 }
 
@@ -167,13 +175,13 @@ function nfOpenRoom(roomId){
     if(room) selectRoom(room, room.partner);
 }
 
-function nfPopup(room, m){
+function nfPopup(room, m, extraCount){
     if(m && nfSilencedSender(m.sender_id)) return;   // ブロック・ミュートした相手の新着では、ポップアップも通知も出さない
     const group = Boolean(room.is_group);
     const roomName = group ? (room.name || "グループ") : profileDisplayName(room.partner);
     const who = group ? profileDisplayName(feat.known.get(m.sender_id)) + "（" + roomName + "）" : roomName;
     let body = "";
-    try{ body = contentLine(m.content); }catch(_e){ body = "新しいメッセージ"; }
+    try{ body = m.content ? contentLine(m.content) : (extraCount > 1 ? "新しいメッセージが " + extraCount + " 件 届いています" : "新しいメッセージが届いています"); }catch(_e){ body = "新しいメッセージ"; }
     body = String(body || "").replace(/\s+/g, " ").slice(0, 80);
     if(nf.pop) nf.pop.remove();
     const pop = document.createElement("button");
@@ -188,7 +196,8 @@ function nfPopup(room, m){
     // 出すときも、プッシュと同じ tag（room-部屋ID）にして、同じチャットの通知は 1 つにまとまるようにする
     let pushOn = false;
     try{ pushOn = typeof pushState === "function" && pushState() === "on"; }catch(_e){ pushOn = false; }
-    if(!pushOn && "Notification" in window && Notification.permission === "granted" && document.hidden){
+    // サーバーからの通知が届かなかったとき（通信が切れていた・登録が古い など）の ためにも、ここで出す。同じ tag なので 二重には ならない。
+    if("Notification" in window && Notification.permission === "granted" && document.hidden){
         try{
             const n = new Notification("ARE：" + who, {body, tag:"room-" + room.id});
             n.onclick = () => { window.focus(); nfOpenRoom(room.id); n.close(); };
@@ -201,7 +210,19 @@ function nfOnInsert(m){
     if(m && m.room_id){ try{ if(typeof cfTouch === "function") cfTouch(m.room_id, m.created_at || new Date().toISOString()); }catch(_e){} }
     if(!m || m.sender_id === state.user.id) return;
     const room = (state.rooms || []).find((r) => r.id === m.room_id);
-    if(!room){ if(typeof loadRooms === "function") setTimeout(loadRooms, 500); return; }
+    if(!room){
+        // はじめての相手・新しい部屋：一覧を読みこみ直してから、ポップアップを出す（これまでは、出なかった）
+        nf.pending = (nf.pending || []).concat([m]).slice(-20);
+        if(typeof loadRooms === "function" && !nf.pendingTimer){
+            nf.pendingTimer = setTimeout(async () => {
+                nf.pendingTimer = null;
+                try{ await loadRooms(); }catch(_e){}
+                const list = nf.pending || []; nf.pending = [];
+                list.forEach((x) => { if((state.rooms || []).some((r) => r.id === x.room_id)) nfOnInsert(x); });
+            }, 500);
+        }
+        return;
+    }
     // すでに「読んだ」ことになっているメッセージ（別の端末で先に読んでいた・通信が不安定で同じ通知が遅れて／二重に届いた）は、
     // いまさら未読にしない＝ポップアップも出さない。（通知が来ていないのにポップアップが出る不具合の原因だった）
     if(m.created_at && nf.seen[m.room_id] && m.created_at <= nf.seen[m.room_id]) return;
@@ -244,6 +265,6 @@ function initNotify(){
     feat.timers.push(setInterval(() => { if(!document.hidden) nfSyncReads(); }, 20000));
     // ③ 画面に戻ったとき・ウィンドウが選ばれたとき・通信が戻ったとき
     window.addEventListener("focus", () => { nfSyncReads(); });
-    window.addEventListener("online", () => { nfSyncReads(); });
+    window.addEventListener("online", () => { nfSyncReads(); nfRecount(); });   // 通信が戻ったとき：切れていた間の新着も 数えて 知らせる
     if(state.rooms && state.rooms.length){ nf.rooms = state.rooms.map((r) => r.id).join(","); nfRecount(); nfNotifyBanner(); }
 }

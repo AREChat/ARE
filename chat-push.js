@@ -121,10 +121,17 @@ function pushBarPaint(){
         bar.innerHTML = '<span id="pushBarText" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button type="button" id="pushBarGo" class="button" style="padding:2px 10px;font-size:12px;min-height:0;flex:none"></button><button type="button" id="pushBarX" class="button-secondary" aria-label="とじる" style="padding:2px 8px;font-size:12px;min-height:0;flex:none">✕</button>';
         document.body.appendChild(bar);
         bar.querySelector("#pushBarGo").style.pointerEvents = "auto"; bar.querySelector("#pushBarX").style.pointerEvents = "auto";
+        // 何度もおしてしまっても、1回しか動かさない（許可の確認や設定の画面が くりかえし出ないように）。おしたあとは、帯をしばらく かくす。
+        let goBusy = false;
         bar.querySelector("#pushBarGo").addEventListener("click", async () => {
-            const cur = pushState();
-            if(cur === "off"){ try{ await pushEnable(); showToast("通知をオンにしました。"); }catch(error){ showToast(featError(error)); openPushSettings(); } pushBarPaint(); }
-            else openPushSettings();
+            if(goBusy) return; goBusy = true;
+            const go = bar.querySelector("#pushBarGo"); go.disabled = true;
+            try{ localStorage.setItem("are_pushbar_hush", String(Date.now() - 2 * 86400000)); }catch(_e){}   // このあと 1日は 帯を出さない（hush は3日ぶん）
+            try{
+                const cur = pushState();
+                if(cur === "off"){ try{ await pushEnable(); showToast("通知をオンにしました。"); }catch(error){ showToast(featError(error)); openPushSettings(); } }
+                else openPushSettings();
+            }finally{ pushBarPaint(); }
         });
         bar.querySelector("#pushBarX").addEventListener("click", () => { try{ localStorage.setItem("are_pushbar_hush", String(Date.now())); }catch(_e){} bar.remove(); });
     }

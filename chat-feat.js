@@ -11,7 +11,7 @@ const FEAT_ERRORS = {
     item_parent_invalid:"もとのカードが見つかりません。", item_closed:"このカードは完成しているので、もう書けません。", capsule_invalid:"タイムカプセルの内容が正しくありません。", capsule_text_invalid:"タイムカプセルの文章は 1〜4000文字です。", too_many_capsules:"封をしたまま たまっているカプセルが多すぎます（10個まで）。",
     secret_wrong:"部屋コードか合言葉が ちがいます。", secret_phrase_invalid:"合言葉は 4〜30文字で入力してください。", room_full:"この部屋は、いっぱいで入れません。", segment_blocked:"この部屋には、入れません。",
     already_requested:"すでに削除を申請済みです。", not_allowed:"この操作はできません。", only_text_editable:"テキストのメッセージのみ編集できます。",
-    room_suspended:"このチャットは停止中です。", send_at_out_of_range:"送信日時は30秒後〜30日以内で指定してください。",
+    room_suspended:"このチャットは停止中です。", send_at_out_of_range:"送信日時は30秒後〜30日以内で指定してください。", admin_only:"この操作ができるのは管理者だけです。", past_date_out_of_range:"過去の日付は、いまより前〜2020年1月1日のあいだで指定してください。",
     too_many_scheduled:"予約がいっぱいです（メッセージは50件、投稿とストーリーはそれぞれ30件まで）。先に取り消してください。", forbidden:"管理者権限がありません。", message_length_invalid:"メッセージの長さが正しくありません。", schedule_text_too_long:"予約送信は4,000文字までです。",
     guest_limit:"お試しアカウントは、管理者以外の人には5件までしかメッセージを送れません。登録すると制限なく使えます。",
     request_not_pending:"この申請はすでに処理されています。",
