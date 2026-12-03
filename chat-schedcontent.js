@@ -13,6 +13,13 @@ function initSchedContent(){
         b1.type = "button"; b1.className = "button-secondary"; b1.id = "postSchedule"; b1.setAttribute("data-feature", "posts"); b1.textContent = "🕒 予約";
         const b2 = document.createElement("button");
         b2.type = "button"; b2.className = "button-secondary"; b2.id = "postScheduledList"; b2.setAttribute("data-feature", "posts"); b2.textContent = "📋 予約中"; b2.hidden = true;
+        // 管理者だけ：過去の日付で投稿（いますぐ投稿・予約投稿は、だれでも今までどおり）
+        const b3 = document.createElement("button");
+        b3.type = "button"; b3.className = "button-secondary"; b3.id = "postPast"; b3.setAttribute("data-feature", "posts"); b3.textContent = "🕰 過去の日付で投稿"; b3.hidden = true;
+        const syncPast = () => { b3.hidden = !feat.isAdmin; };
+        syncPast(); [1500, 4000, 9000, 20000].forEach((ms) => setTimeout(syncPast, ms)); b3.__sync = syncPast;
+        submit.parentNode.insertBefore(b3, submit);
+        b3.addEventListener("click", startPastPost);
         submit.parentNode.insertBefore(b1, submit);
         submit.parentNode.insertBefore(b2, submit);
         b1.addEventListener("click", startSchedulePost);
@@ -23,6 +30,7 @@ function initSchedContent(){
 
 /** 予約中（失敗もふくむ）の投稿が1件もなければ「📋 予約中」ボタンをかくす */
 async function schedUpdatePostBadge(){
+    try{ const pb = document.getElementById("postPast"); if(pb) pb.hidden = !feat.isAdmin; }catch(_e){}
     const b = document.getElementById("postScheduledList"); if(!b) return;
     try{
         const r = await requireClient().from("scheduled_posts").select("id", {count: "exact", head: true}).in("status", ["pending", "failed"]);
@@ -60,6 +68,23 @@ function startSchedulePost(){
     if(!hasBody && !feat.postFiles.length){ showToast("予約する内容（文章か写真・動画）を入力してください。"); return; }
     if(Array.from(el.postBody.value).length > 500){ showToast("投稿は500文字以内で入力してください。"); return; }
     openSchedPicker("post", (when) => submitPost(undefined, when));
+}
+
+/** 管理者だけ：過去の日付で投稿する（日付を選ぶ画面 → 選んだ日時で投稿が作られる） */
+function startPastPost(){
+    if(!feat.isAdmin){ showToast("過去の日付で投稿できるのは管理者だけです。"); return; }
+    const hasBody = !!el.postBody.value.trim();
+    if(!hasBody && !feat.postFiles.length){ showToast("投稿する内容（文章か写真・動画）を入力してください。"); return; }
+    if(Array.from(el.postBody.value).length > 500){ showToast("投稿は500文字以内で入力してください。"); return; }
+    const now = new Date(), z = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const ago = (d, h) => { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d, h, 0, 0, 0); return x; };
+    const quick = [["今日 0:00", z], ["昨日 12:00", ago(1, 12)], ["昨日 0:00", ago(1, 0)], ["1週間前", ago(7, 12)], ["1か月前", ago(30, 12)]].filter(([, d]) => d.getTime() < now.getTime() - 60000);
+    const first = quick.length ? quick[0][1] : new Date(now.getTime() - 3600000);
+    schedState.onDone = (when) => submitPost(undefined, undefined, when);
+    openSheet(toolHead("🕰 過去の日付で投稿", "管理者だけの機能です。選んだ日時に投稿されたことになります（いま〜2020年1月1日のあいだ）。") +
+        '<label for="pastAt">投稿した日時</label><input id="pastAt" type="datetime-local" min="2020-01-01T00:00" max="' + schedLocalInput(new Date(now.getTime() - 60000)) + '" value="' + schedLocalInput(first) + '">' +
+        (quick.length ? '<div class="row" style="justify-content:flex-start;flex-wrap:wrap">' + quick.map(([label, d]) => '<button type="button" class="button-secondary" data-t="sched:pquick" data-at="' + schedLocalInput(d) + '">' + label + '</button>').join("") + '</div>' : "") +
+        '<div class="row"><button type="button" class="button-secondary" data-pm="close">やめる</button><button type="button" class="button" data-t="sched:pgo">この日時で投稿する</button></div>');
 }
 
 function schedSummary(row){
@@ -147,6 +172,14 @@ async function cancelSched(node){
 
 function onSchedAction(action, node){
     if(action === "quick"){ const i = document.getElementById("schedAt"); if(i) i.value = node.dataset.at; return; }
+    if(action === "pquick"){ const i = document.getElementById("pastAt"); if(i) i.value = node.dataset.at; return; }
+    if(action === "pgo"){
+        if(!feat.isAdmin){ showToast("過去の日付で投稿できるのは管理者だけです。"); return; }
+        const i = document.getElementById("pastAt"), when = new Date(i ? i.value : "");
+        if(isNaN(when.getTime()) || when.getTime() >= Date.now() - 30000){ showToast("いまより前の日時を指定してください。"); return; }
+        if(when.getTime() < Date.UTC(2020, 0, 1)){ showToast("2020年より前は指定できません。"); return; }
+        const fn = schedState.onDone; schedState.onDone = null; closeSheet(); if(fn) fn(when); return;
+    }
     if(action === "list") return openSchedList();
     if(action === "cancel") return cancelSched(node);
     if(action === "edit") return openSchedEdit(node.dataset.kind, node.dataset.id);

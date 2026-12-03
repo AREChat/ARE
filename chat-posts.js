@@ -176,8 +176,11 @@ function clearPostAttachments(){
     refreshPostAttachName();
 }
 
-async function submitPost(extra, sendAtArg){
+async function submitPost(extra, sendAtArg, pastAtArg){
     const linkText = typeof extra === "string" ? extra : "";
+    // 過去の日付で投稿（管理者だけ。サーバー側でも管理者かどうかを確かめる）
+    const pastAt = pastAtArg instanceof Date ? pastAtArg : (linkText ? feat.postPastAt || null : null);
+    feat.postPastAt = pastAt;
     // 予約投稿：日時は「🕒 予約」から渡される。大きい動画をリンクにする途中の画面をはさんでも、日時を覚えておく。
     let sendAt = sendAtArg instanceof Date ? sendAtArg : (linkText ? feat.postSendAt || null : null);
     feat.postSendAt = sendAt;
@@ -193,7 +196,9 @@ async function submitPost(extra, sendAtArg){
         if(files.length) up = await mediaUploadFiles(files, {maxW:1280, tag:"post", progress:(text) => { el.postImageName.textContent = text; }});
         const paths = up ? up.items.map((item) => item.path) : [];
         const visibility = document.getElementById("postVisibility")?.value || "public";
-        const result = sendAt
+        const result = pastAt
+            ? await client.rpc("admin_create_post_at",{p_body:body,p_paths:paths,p_visibility:visibility,p_created_at:pastAt.toISOString()})
+            : sendAt
             ? await client.rpc("schedule_post_media",{p_body:body,p_paths:paths,p_visibility:visibility,p_send_at:sendAt.toISOString()})
             : await client.rpc("create_post_media",{p_body:body,p_paths:paths,p_visibility:visibility});
         if(result.error){
@@ -204,8 +209,9 @@ async function submitPost(extra, sendAtArg){
         created = true;
         clearPostAttachments();
         feat.postSendAt = null;
+        feat.postPastAt = null;
         if(sendAt){ showToast(formatDateTime(sendAt.toISOString()) + " に投稿を予約しました。（「📋 予約中」で確認・取り消しできます）"); if(typeof schedUpdatePostBadge === "function") schedUpdatePostBadge(); return; }
-        showToast("投稿しました。");
+        showToast(pastAt ? formatDateTime(pastAt.toISOString()) + " の日付で投稿しました。" : "投稿しました。");
         await loadPosts(true);
     }catch(error){
         if(up && !created) mediaRemoveFromStorage(up.supa);
