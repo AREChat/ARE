@@ -1,0 +1,36 @@
+# 投稿画面の「＋」メニュー：見えるのは「ファイル」「＋」「投稿」だけ／ほかのボタンは＋の中／押すと開閉／中のボタンは今までどおり動く
+import sys
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from psm_common import *
+
+with sync_playwright() as p:
+    browser, ctx, page, logs = new_page(p, width=420, height=860, extra_fx=EXTRA)
+    page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1200)
+    page.evaluate(STUB)
+    page.add_style_tag(content=".nf-pop,#pushBar,.nf-wrap{display:none!important}")
+    page.click('.rail-btn[data-tab="posts"]'); page.wait_for_timeout(1200)
+    page.evaluate("() => { feat.isAdmin = true; schedUpdatePostBadge(); }"); page.wait_for_timeout(300)
+    vis = lambda sel: page.evaluate("(s) => { const e = document.querySelector(s); if(!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]') && !e.hidden; }", sel)
+    inview = lambda sel: page.evaluate("(s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }", sel)
+    check("1 「ファイル」「＋」「投稿」が 見えている", vis(".post-tools label.tool-button") and vis("#postPlus") and vis("#postSubmit"))
+    check("2 3つとも 画面の はばに おさまっている", inview(".post-tools label.tool-button") and inview("#postPlus") and inview("#postSubmit"))
+    check("3 貼り付け・予約・予約中・過去の日付 は、はじめは見えない（メニューの中）", not any(vis(s) for s in ["#postPasteButton", "#postSchedule", "#postPast"]))
+    check("4 それらは ＋のメニューの中にある", page.evaluate("() => ['postPasteButton','postSchedule','postScheduledList','postPast'].every(i => document.getElementById(i) && document.getElementById(i).closest('#postPlusMenu'))"))
+    page.click("#postPlus"); page.wait_for_timeout(200)
+    check("5 ＋を押すと メニューが ひらく", vis("#postPlusMenu") and page.get_attribute("#postPlus", "aria-expanded") == "true")
+    check("6 メニューに 貼り付け・予約・過去の日付（管理者）が 見える", vis("#postPasteButton") and vis("#postSchedule") and vis("#postPast"))
+    check("7 メニューは 画面の はばに おさまる", inview("#postPlusMenu"))
+    page.evaluate("() => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))"); page.wait_for_timeout(150)
+    check("8 Esc で閉じる", not vis("#postPlusMenu"))
+    page.click("#postPlus"); page.wait_for_timeout(150); page.click("#postBody", position={"x": 10, "y": 10}); page.wait_for_timeout(150)
+    check("9 ほかの場所を押すと 閉じる", not vis("#postPlusMenu"))
+    page.fill("#postBody", "plus-test"); page.click("#postPlus"); page.wait_for_timeout(150); page.click("#postSchedule"); page.wait_for_timeout(500)
+    check("10 メニューの「予約」を押すと 閉じて、予約の画面が ひらく", not vis("#postPlusMenu") and page.locator("#schedAt, [data-t^='sched:']").count() > 0)
+    page.evaluate("() => { feat.isAdmin = false; document.getElementById('postPast').__sync && document.getElementById('postPast').__sync(); }")
+    page.evaluate("() => window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))"); page.wait_for_timeout(200)
+    check("11 管理者でないと「過去の日付で投稿」は メニューに出ない", page.evaluate("() => document.getElementById('postPast').hidden"))
+    check("12 ページの エラーが 出ない", not [l for l in logs if l[0] == "pageerror"], logs[:2])
+    browser.close()
+fails = [i for i, r in enumerate(res) if not r]
+print("\n%d/%d OK" % (sum(res), len(res)))
+sys.exit(1 if fails else 0)

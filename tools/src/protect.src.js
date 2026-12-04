@@ -164,7 +164,7 @@
         try { coarse2 = window.matchMedia("(pointer:coarse)").matches; } catch (_e) { /* 何もしない */ }
         var cdebug = console.debug, fts = Function.prototype.toString;   // 最初に手に入れた本物を使う（あとから差しかえられても影響なし）
         var nowFn = Date.now;
-        var locked = false, hit = 0, clear = 0, lastTick = nowFn.call(Date), gHit = false, veil = null, mo = null, wipeBusy = false;
+        var dogWait = false, locked = false, hit = 0, clear = 0, lastTick = nowFn.call(Date), gHit = false, veil = null, mo = null, wipeBusy = false;
         var VEIL_CSS = "position:fixed!important;inset:0!important;z-index:2147483647!important;background:#0b1020!important;color:#fff!important;display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;pointer-events:auto!important;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.8 system-ui,sans-serif;margin:0!important;width:auto!important;height:auto!important";
         var VEIL_TEXT = "開発者ツールが開いています。閉じてください。閉じると、自動で元の画面に戻ります。";
 
@@ -261,13 +261,33 @@
         // e) 見張りの時計が止められたら（clearInterval などで止める手口）、べつの時計や、画面への操作が気づいて、時計を作りなおして画面を消す
         function dogCheck() {
             try {
-                if (document.visibilityState === "visible" && nowFn.call(Date) - lastTick > 3000) {
-                    lastTick = nowFn.call(Date);
-                    setInterval(tick, 350);
-                    lock();
+                if (document.visibilityState === "visible" && nowFn.call(Date) - lastTick > 3000 && !dogWait) {
+                    // いちど止まって見えただけでは、あわてない（確認画面・重い処理・端末のもたつきでも、時計は一時的に止まる）。
+                    // 0.7秒まって、それでも時計が1回も動いていなければ、ほんとうに止められたと判断する。
+                    dogWait = true;
+                    var seen = lastTick;
+                    setTimeout(function () {
+                        dogWait = false;
+                        try {
+                            if (lastTick === seen && nowFn.call(Date) - lastTick > 3000) {
+                                lastTick = nowFn.call(Date);
+                                setInterval(tick, 350);
+                                lock();
+                            }
+                        } catch (_e) { /* 何もしない */ }
+                    }, 700);
                 }
             } catch (_e) { /* 何もしない */ }
         }
+        // 「削除しますか？」などの確認画面（confirm / alert / prompt）が出ている間は、ブラウザが時計を止める。
+        // 閉じた直後に「時計が止められた」と誤解して、開発者ツールの警告を出さないよう、閉じたときに時刻を更新する。
+        ["confirm", "alert", "prompt"].forEach(function (n) {
+            var orig = window[n];
+            if (typeof orig !== "function") return;
+            window[n] = function () {
+                try { return orig.apply(this, arguments); } finally { lastTick = nowFn.call(Date); hit = 0; }
+            };
+        });
         guards.push(dogCheck); sigs.push(sig(dogCheck));
         (function dog() { setTimeout(function () { dogCheck(); dog(); }, 1000); })();
         ["pointermove", "pointerdown", "keydown", "scroll", "focus", "touchstart"].forEach(function (n) {
