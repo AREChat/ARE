@@ -248,7 +248,8 @@ def t_logout_guest_off(br):
     check(N.ev("window.AREDataSync && AREDataSync.state().on") is False, "チャットで ログインしていない：何もしない")
     N.set("game7_save_v1", "x"); time.sleep(0.5)
     check(len(be.log) == 0 and not be.prefs, "ログインしていないとき サーバーへ 一切 通信しない（通信 %d 件）" % len(be.log))
-    check(not N.errors, "ログインしていなくても エラーは 出ない %s" % N.errors[:2])
+    errs = [e for e in N.errors if "Failed to load resource" not in e[1]]   # ARE本体の version.json は テストの置き場には無い（404は想定内）
+    check(not errs, "ログインしていなくても エラーは 出ない %s" % errs[:2])
     N.close()
     be = Backend(); be.guests.add("u9"); Gst = Device(br, be, uid="u9"); Gst.open(wait=False); time.sleep(1.5)
     Gst.set("game7_save_v1", "g"); time.sleep(0.5)

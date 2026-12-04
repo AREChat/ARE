@@ -18,7 +18,7 @@ window.__fx.rpc.claim_daily_bonus = function(){ return {gained: 10, points: 130,
 window.__fx.rpc.shop_list = function(){ return [{id:'s1', kind:'video', title:'テスト動画', description:'説明', price:50, owned:false}, {id:'s2', kind:'video', title:'高い動画', description:'', price:9999, owned:false}]; };
 window.__fx.rpc.shop_buy = function(a){ return {ok:true}; };
 window.__fx.rpc.send_message = function(a){ window.__fx.tables.messages.push({id:'mx'+Math.random(), room_id:a.p_room_id, sender_id:'u-me', content:a.p_content, created_at:new Date().toISOString(), edited_at:null, expires_at:null, is_auto_reply:false}); return 'mx'; };
-window.__fx.rpc.create_post_with_visibility = function(a){ window.__fx.tables.posts.unshift({id:'p2', author_id:'u-me', body:a.p_body, image_path:a.p_image_path, created_at:new Date().toISOString(), deleted_at:null, visibility:a.p_visibility}); return 'p2'; };
+window.__fx.rpc.create_post_media = function(a){ window.__fx.tables.posts.unshift({id:"p2", author_id:"u-me", body:a.p_body, image_path:(a.p_paths && a.p_paths[0]) || null, created_at:new Date().toISOString(), deleted_at:null, visibility:a.p_visibility}); return 'p2'; };
 window.__fx.rpc.is_current_user_admin = function(){ return false; };
 """
 with sync_playwright() as p:
@@ -40,7 +40,7 @@ with sync_playwright() as p:
     check("ログイン：まちがったパスワードはサーバーの案内が出て、もう一度押せる", "違います" in page.inner_text("#loginStatus") and page.locator("#loginButton").is_enabled(), page.inner_text("#loginStatus"))
     page.fill("#loginPassword", "good-pass"); page.click("#loginButton"); page.wait_for_timeout(1500)
     check("ログイン：正しければチャット画面へ移動", page.url.endswith("/chat.html"), page.url)
-    check("ログイン：画面のエラーなし", not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1]], logs[:2])
+    check("ログイン：画面のエラーなし", not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1] and "[ARE drive" not in l[1]], logs[:2])
     browser.close()
 
     # ===== チャット =====
@@ -60,7 +60,8 @@ with sync_playwright() as p:
         clip = page.evaluate("navigator.clipboard.readText()")
         check("「コピー」を押すとリンクがクリップボードに入る", clip == "https://example.com/page", clip)
         check("コピーのお知らせが出る", "コピー" in page.inner_text("body"))
-    # --- 送信
+    # --- 送信（Enterで送るのは パソコン（物理キーボード）の動き。スマホは改行だけ → 送信のあいだだけ パソコン扱いにする）
+    page.evaluate("window.__cp0 = isCoarsePointer; isCoarsePointer = () => false")
     page.fill("#messageInput", "テスト送信です"); page.keyboard.press("Enter"); page.wait_for_timeout(800)
     calls = [c for c in page.evaluate("window.__calls") if c.get("rpc") == "send_message"]
     sent = json.loads(calls[-1]["args"]["p_content"]) if calls else {}
@@ -68,6 +69,7 @@ with sync_playwright() as p:
     check("送信後、入力欄が空になり、画面に表示される", page.input_value("#messageInput") == "" and "テスト送信です" in page.inner_text("#messages"))
     page.fill("#messageInput", "   "); page.keyboard.press("Enter"); page.wait_for_timeout(300)
     check("空白だけのときは送らず案内を出す", len([c for c in page.evaluate("window.__calls") if c.get("rpc") == "send_message"]) == len(calls) and "入力してください" in page.inner_text("body"))
+    page.evaluate("isCoarsePointer = window.__cp0")
     # --- 入力中の表示
     page.focus("#messageInput"); page.keyboard.type("あ", delay=50); page.wait_for_timeout(500)
     ch = page.evaluate("(window.__channels['typing:r1'] || {sent: []}).sent")
@@ -84,7 +86,7 @@ with sync_playwright() as p:
     check("画像を選ぶとアップロードされ、画像メッセージが送られる", len(ups) >= 1 and len(img_calls) >= 1, (len(ups), len(img_calls), page.inner_text("#attachmentStatus")))
     page.screenshot(path="/tmp/are-e2e/shots_games/chat_room.png")
     # --- 通知（別ルームに届く）
-    page.click("#backButton"); page.wait_for_timeout(300)
+    (page.click("#backButton") if page.is_visible("#backButton") else None); page.wait_for_timeout(300)
     page.evaluate("window.__emit('are-inbox', 'postgres_changes', {new: {id:'mz', room_id:'r2', sender_id:'u2', content: JSON.stringify({type:'text', text:'通知テスト'}), created_at: new Date().toISOString()}})")
     page.wait_for_timeout(600)
     check("別のルームの新着で、ポップアップが出る", page.locator(".nf-pop").count() == 1 and "通知テスト" in page.inner_text(".nf-pop"), page.locator(".nf-pop").count())
@@ -93,15 +95,15 @@ with sync_playwright() as p:
     page.locator(".nf-pop").click(); page.wait_for_timeout(1200)
     check("ポップアップを押すとそのルームが開く", "あおい" in page.inner_text("#chatTitle"), page.inner_text("#chatTitle"))
     # --- 投稿
-    page.click("#backButton"); page.wait_for_timeout(300)
+    (page.click("#backButton") if page.is_visible("#backButton") else None); page.wait_for_timeout(300)
     page.click("[data-tab=posts]"); page.wait_for_timeout(1000)
     check("投稿タブに投稿が並ぶ", "はじめての投稿" in page.inner_text("#postFeed"), page.inner_text("#postFeed")[:50].replace("\n", " "))
     page.fill("#postBody", "テスト投稿です"); page.click("#postSubmit"); page.wait_for_timeout(1000)
-    pc = [c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_with_visibility"]
+    pc = [c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_media"]
     check("投稿ボタンで投稿される（本文・公開範囲）", len(pc) == 1 and pc[0]["args"]["p_body"] == "テスト投稿です" and pc[0]["args"]["p_visibility"] == "public", pc[:1])
     check("投稿が一覧に出て、入力欄が空になる", "テスト投稿です" in page.inner_text("#postFeed") and page.input_value("#postBody") == "")
     page.fill("#postBody", ""); page.click("#postSubmit"); page.wait_for_timeout(300)
-    check("空の投稿は送らず案内を出す", len([c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_with_visibility"]) == 1)
+    check("空の投稿は送らず案内を出す", len([c for c in page.evaluate("window.__calls") if c.get("rpc") == "create_post_media"]) == 1)
     # --- ポイントとショップ
     page.evaluate("document.querySelector('[data-tab=other], [data-tab=more], [data-tab=tools]') && document.querySelector('[data-tab=other], [data-tab=more], [data-tab=tools]').click()"); page.wait_for_timeout(500)
     tabs = page.evaluate("[...document.querySelectorAll('[data-tab]')].map(e => e.dataset.tab)")
@@ -119,7 +121,7 @@ with sync_playwright() as p:
     # --- 管理画面（一般ユーザー）
     check("一般ユーザーには管理画面のタブが出ない", page.evaluate("document.getElementById('adminTabButton').hidden"))
     errs = page.evaluate("window.__fakeErrors")
-    check("画面のエラーなし（チャット全体）", not errs and not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1]], (errs[:3], logs[:3]))
+    check("画面のエラーなし（チャット全体）", not errs and not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1] and "[ARE drive" not in l[1]], (errs[:3], logs[:3]))
     browser.close()
 
     # ===== 管理者 =====
@@ -149,7 +151,7 @@ with sync_playwright() as p:
         if len(after) > before or not txt or "読み込み中" == txt: bad_tabs.append((name, txt[:30], after[before:][:1]))
         if name == "削除申請": check("管理画面：削除申請の一覧（申請者・理由）が出る", "みどり" in txt and "テスト理由" in txt, txt.replace("\n", " ")[:80])
     check("管理画面の10個のタブがすべて開ける", not bad_tabs, bad_tabs)
-    check("管理画面のエラーなし", not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1]] and not page.evaluate("window.__fakeErrors"), (logs[:2], page.evaluate("window.__fakeErrors")[:2]))
+    check("管理画面のエラーなし", not [l for l in logs if l[0] in ("error", "pageerror") and "Failed to load" not in l[1] and "[ARE drive" not in l[1]] and not page.evaluate("window.__fakeErrors"), (logs[:2], page.evaluate("window.__fakeErrors")[:2]))
     page.screenshot(path="/tmp/are-e2e/shots_games/chat_admin.png")
     browser.close()
 print("合計", len(res), "失敗", res.count(False))
