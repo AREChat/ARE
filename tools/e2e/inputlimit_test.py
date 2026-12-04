@@ -14,6 +14,7 @@ with sync_playwright() as p:
     try: ctx.grant_permissions(["clipboard-read", "clipboard-write"])
     except Exception as e: print("clipboard権限なし", e)
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)
+    page.evaluate("isCoarsePointer = () => false")   # Enterで送信するのは パソコンの動き
     page.locator("#roomList button, #roomList .room, #roomList [data-room], #roomList > *").filter(has_text="みどり").first.click(); page.wait_for_timeout(1200)
     reset = lambda: (page.evaluate("() => { document.getElementById('messageInput').value=''; }"), page.focus("#messageInput"))
     # 1 まとめて入れる
