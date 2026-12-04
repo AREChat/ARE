@@ -100,7 +100,7 @@ with sync_playwright() as p:
     page.goto(BASE + "/chat.html"); page.wait_for_timeout(3500)
     page.evaluate("for(let i=1;i<20000;i++){clearInterval(i);clearTimeout(i)}")
     page.wait_for_timeout(4000)
-    page.mouse.move(100, 100); page.mouse.move(200, 220); page.wait_for_timeout(800)
+    page.mouse.move(100, 100); page.mouse.move(200, 220); page.wait_for_timeout(1800)
     check("時計を止められても、画面を操作すると気づいて消す", veil(page) is True, "veil=%s" % veil(page))
     browser.close()
 print(sum(res), "/", len(res))

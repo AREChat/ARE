@@ -134,6 +134,7 @@ chat-passby-key.js
 chat-passby-town.js
 chat-postshare.js
 chat-schedcontent.js
+chat-postplus.js
 chat-usage.js
 chat-ritems.js
 chat-capsule.js
