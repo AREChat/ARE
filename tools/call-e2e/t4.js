@@ -213,7 +213,7 @@ const quickCall = async (R, secs) => { await L.connect(R, "audio", R.A, R.B); aw
         const chunks = await A.evaluate(() => telxReq("chunk", "readonly", (tx) => tx.objectStore("chunk").count()));
         ok(chunks === 0, "端末の中の 録画のかけらも 残っていない（" + chunks + "）");
         // Esc で閉じる
-        await A.keyboard.press("Insert");
+        await A.keyboard.press("Escape");   // この疑似ページには are-fnkey.js（Insert→Esc の変換）が入っていないので、Esc を直接おす
         ok(await A.evaluate(() => !document.querySelector(".telx-viewer")), "Esc で閉じる");
         ok(await A.evaluate(() => window.__errors.length) === 0, "エラーなし");
         await R.close();

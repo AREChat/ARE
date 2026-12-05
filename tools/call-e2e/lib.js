@@ -51,7 +51,7 @@ const HARNESS = (q) => `<!doctype html><html lang="ja" data-i18n-nopicker><head>
 })();
 </script>
 <script src="/i18n.js"></script>
-<script>${extractFns(ROOT + "/chat-videolink.js", ["driveUploadUrl", "gasCall"]).replace(/<\/script>/g, "<\\/script>")}</script>
+<script>${extractFns(ROOT + "/chat-videolink.js", ["driveUploadUrl", "withTimeout", "gasCall"]).replace(/<\/script>/g, "<\\/script>")}</script>
 ${q.min ? '<script src="/min.js"></script>' : '<script src="/chat-call.js"></script><script src="/chat-call-rec.js"></script><script src="/chat-call-plus.js"></script>'}
 <script>window.__ready = true; initCall();</script>
 </body></html>`;
