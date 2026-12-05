@@ -69,8 +69,32 @@
     badge.style[row] = "max(6px,env(safe-area-inset-" + row + "))";
     badge.style.right = i === 0 ? "max(6px,env(safe-area-inset-right))" : (6 + i * (w + 6)) + "px";
   }
+  // ★ チャットの PC 版：左の細い帯の いちばん上（「ARE」の文字があった場所）に 電波の表示を はめこむ。スマホ（帯が 下に ある）では 今までどおり 画面の すみ。
+  function sigSlot_(){ var s = document.querySelector(".rail-logo"); if(!s) return null; try{ var cs = getComputedStyle(s); if(cs.display === "none" || cs.visibility === "hidden") return null; return s.offsetParent !== null ? s : null; }catch(_e){ return null; } }
+  var docked = false;
+  function sigDock(){
+    if(!badge) return false;
+    var s = sigSlot_();
+    if(s){
+      if(badge.parentNode !== s){ s.appendChild(badge); }
+      if(!docked){
+        docked = true; badge.dataset.docked = "1";
+        badge.style.position = "static"; badge.style.top = badge.style.right = badge.style.bottom = badge.style.left = "auto"; badge.style.zIndex = "auto";
+        badge.style.display = "flex"; badge.style.flexDirection = "column"; badge.style.alignItems = "center"; badge.style.gap = "3px"; badge.style.maxWidth = "100%";
+      }
+      return true;
+    }
+    if(docked){   // 帯が 見えなくなった（スマホの 向き・広さが かわった）：もとの 画面の すみに もどす
+      docked = false; delete badge.dataset.docked;
+      document.body.appendChild(badge);
+      badge.style.position = "fixed"; badge.style.zIndex = "2147483000"; badge.style.display = ""; badge.style.flexDirection = ""; badge.style.alignItems = ""; badge.style.gap = ""; badge.style.maxWidth = "";
+      badge.style.top = "max(6px,env(safe-area-inset-top))"; badge.style.right = "max(6px,env(safe-area-inset-right))"; badge.style.bottom = badge.style.left = "auto";
+    }
+    return false;
+  }
   function sigAvoid(){   // ゲームの ボタンなど（are-dock.js が ある ときは そちらに まかせる）と かさなったら 空いている ばしょへ うつる
     if(!badge || window.AREFloat) return;
+    if(sigDock()) return;   // 左の帯に はめこんだ ときは うごかさない
     try{
       var els = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],[data-fl-block]'), rects = [];
       for(var i = 0; i < els.length; i++){
@@ -127,6 +151,7 @@
       badge.setAttribute("aria-live", msg ? "polite" : "off");
       sigAvoidSoon();
     }
+    sigDock();
     var t = sigHidden() ? "" : SIGTX[sigLang()][lv]; badge.title = t; badge.setAttribute("aria-label", (t ? t + (msg ? "／" : "") : "") + msg);
   }
   function sigUpdate(){

@@ -117,7 +117,7 @@ button.admin-card{text-align:left;color:var(--text);width:100%}
 /* ===== レスポンシブ：スマホ=LINE/Instagram風、タブレット=2ペイン、PC=Teams/Slack風 ===== */
 html,body{height:100%}
 .rail{display:flex}
-.rail-logo{font-weight:800;letter-spacing:2px;margin-bottom:10px}
+.rail-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:24px;margin-bottom:10px}
 .rail-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--muted);font-size:10px;border-radius:12px}
 .rail-btn .ico{font-size:22px;line-height:1}.rail-btn.active{background:var(--panel2);color:var(--text)}
 .sidebar[data-tab="chats"] .pane-users,.sidebar[data-tab="chats"] .pane-me,
