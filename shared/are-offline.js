@@ -126,18 +126,18 @@
     if(!document.body) return;
     var off = navigator.onLine === false;
     var inFrame = false; try{ inFrame = window.top !== window; }catch(_e){ inFrame = true; }
-    if(inFrame || (sigHidden() && !(NEED && (off || sigLv < 5)))){ if(badge){ badge.remove(); badge = null; } return; }
+    if(inFrame || (sigHidden() && !(NEED && (off || sigLv < 4)))){ if(badge){ badge.remove(); badge = null; } return; }
     if(!badge){
       badge = document.createElement("div"); badge.id = "areNetBadge"; badge.setAttribute("role", "status");
       badge.style.cssText = "position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483000;pointer-events:none;font:700 12px/1.3 system-ui,sans-serif;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:70vw;display:flex;align-items:center;gap:6px";
       document.body.appendChild(badge);
     }
-    // 表示するのは 3G / 4G / 5G の どれか だけ（オフラインのときは 3G）。「Wi-Fi必須」は、Wi-Fiが いる ページで 3G・4G のときだけ 添える（5G なら 出さない）
+    // 表示するのは 3G / 4G / 5G の どれか だけ（オフラインのときは 3G）。「Wi-Fi必須」は、Wi-Fiが いる ページで 3G のときだけ 添える（4G・5G は 表記だけ）
     var lv = off ? 3 : sigLv;
     var chip = sigHidden() ? "" : sigChip(lv);
     var msg = "";
     badge.style.padding = ""; badge.style.boxShadow = "0 2px 8px rgba(0,0,0,.35)";
-    if(NEED && lv < 5){
+    if(NEED && lv < 4){
       msg = base === "login.html" ? "ログイン・チャットは Wi-Fi必須" : "Wi-Fi必須";
       badge.style.background = lv === 3 ? "#c62828" : "#ffb300"; badge.style.color = lv === 3 ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px";
     }else{
