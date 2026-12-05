@@ -137,6 +137,16 @@ function nfLabel(n){ return n > 99 ? "99+" : String(n); }
 
 function nfTotal(){ return Object.values(feat.unread).reduce((a, b) => a + b, 0); }
 
+/** アプリのアイコンの右上に出す未読件数（アプリとして入れたとき。件数は、閉じている間にも通知で増える） */
+function nfAppBadge(total){
+    try{
+        if(nf.lastAppBadge === total) return; nf.lastAppBadge = total;
+        if(total > 0 && navigator.setAppBadge) navigator.setAppBadge(Math.min(total,999)).catch(() => {});
+        else if(!total && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+        if(window.caches) caches.open("are-prefs").then((c) => c.put(new URL("are-badge.json", location.href).href, new Response(JSON.stringify({n: Math.min(total,999)}), {headers: {"Content-Type": "application/json"}}))).catch(() => {});
+    }catch(_e){}
+}
+
 /** 一覧・左タブ・タブ名に反映 */
 function nfPaint(){
     document.querySelectorAll("#roomList [data-room-id]").forEach((b) => {
@@ -154,6 +164,7 @@ function nfPaint(){
         else{ if(!badge){ badge = document.createElement("span"); badge.className = "nf-badge nf-rail"; rail.appendChild(badge); } badge.textContent = nfLabel(total); }
     }
     document.title = (total ? "(" + total + ") " : "") + nf.baseTitle;
+    nfAppBadge(total);
     try{ if(typeof cfPaintRooms === "function") cfPaintRooms(); }catch(_e){}
 }
 
