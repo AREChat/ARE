@@ -38,6 +38,8 @@ def mkstub(initial):
 with sync_playwright() as p:
     # --- A はじめて（何も えらんでいない）：両方オン／許可を 1回だけ たずねる／オンのまま お知らせが とどく
     browser, ctx, page, logs = new_page(p, width=420, height=800, extra_fx=mkstub("default"))
+    ctx.clock.set_fixed_time(__import__("datetime").datetime.now().strftime("%Y-%m-%d") + "T10:00:00+09:00")   # 朝7時より前に流しても 天気の通知が出る時刻で試す
+
     ctx.route("**/script.google.com/**", gas)
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)
     page.evaluate("()=>openPwaTools()"); page.wait_for_timeout(1500)
@@ -61,6 +63,8 @@ with sync_playwright() as p:
     browser.close()
     # --- B 許可を おことわり中（denied）：オンの表示のまま／案内を出す／たずね直さない
     browser, ctx, page, logs = new_page(p, width=420, height=800, extra_fx=mkstub("denied"))
+    ctx.clock.set_fixed_time(__import__("datetime").datetime.now().strftime("%Y-%m-%d") + "T10:00:00+09:00")   # 朝7時より前に流しても 天気の通知が出る時刻で試す
+
     ctx.route("**/script.google.com/**", gas)
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)
     page.evaluate("()=>openPwaTools()"); page.wait_for_timeout(800)
@@ -70,6 +74,8 @@ with sync_playwright() as p:
     browser.close()
     # --- C 許可が まだ（default）で すでに 1回 たずねたあと：ボタンで 許可できる
     browser, ctx, page, logs = new_page(p, width=420, height=800, extra_fx=mkstub("default") + "try{localStorage.setItem('are_info_notify', JSON.stringify({asked:true,hour:7,pref:'13',last:{}}))}catch(e){}")
+    ctx.clock.set_fixed_time(__import__("datetime").datetime.now().strftime("%Y-%m-%d") + "T10:00:00+09:00")   # 朝7時より前に流しても 天気の通知が出る時刻で試す
+
     ctx.route("**/script.google.com/**", gas)
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)
     page.evaluate("()=>openPwaTools()"); page.wait_for_timeout(600)
