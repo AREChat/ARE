@@ -196,3 +196,26 @@ ARE警察が あなたを みています || The ARE police are watching you || 
 ログアウトしますか？ || Log out? || 要退出登录吗？ || 로그아웃할까요?
 ログアウトすると、このお試しアカウントは削除されます。 || If you log out, this trial account will be deleted. || 退出登录后，此试用账号将被删除。 || 로그아웃하면 이 체험 계정이 삭제됩니다.
 送ったメッセージもすべて消えて、元にはもどせません。 || All the messages you sent will also disappear and cannot be restored. || 已发送的消息也会全部消失，且无法恢复。 || 보낸 메시지도 모두 사라지며 되돌릴 수 없습니다.
+# --- ウイルス画面（さらに豪華な演出）---
+接続を 検出しました || Connection detected || 检测到连接 || 접속을 감지했습니다
+発言ログを 解析しています || Analyzing your message log || 正在分析您的发言记录 || 발언 기록을 분석하고 있습니다
+不適切な言葉を 確認しました || Inappropriate words confirmed || 已确认不当用词 || 부적절한 말을 확인했습니다
+▶ 「おしおきウイルス」を 起動します || ▶ Launching the "Punishment Virus" || ▶ 正在启动“惩罚病毒” || ▶ '벌칙 바이러스'를 실행합니다
+感染開始 || INFECTION START || 开始感染 || 감염 시작
+感染率 || Infection || 感染率 || 감염률
+感染拡大マップ || Infection spread map || 感染扩散地图 || 감염 확산 지도
+▼ あなたの端末の情報を 読み取りました || ▼ Your device info has been read || ▼ 已读取您的设备信息 || ▼ 당신의 기기 정보를 읽었습니다
+画面 || Screen || 屏幕 || 화면
+向き・言語 || Language / OS || 语言・系统 || 언어・OS
+時刻 || Time || 时间 || 시각
+※この端末の中で 表示しているだけです。外には 送られません。 || * Shown only inside this device. Nothing is sent out. || ※仅在本设备内显示，不会发送到外部。 || ※이 기기 안에서 표시할 뿐입니다. 외부로 전송되지 않습니다.
+ファイルを 暗号化しています… 87% || Encrypting files… 87% || 正在加密文件… 87% || 파일을 암호화하는 중… 87%
+言葉づかい を 監視中 || Monitoring your language || 正在监视您的言辞 || 말투를 감시하는 중
+あなたの発言ログを 保存しました || Your message log has been saved || 已保存您的发言记录 || 당신의 발언 기록을 저장했습니다
+セキュリティ警報 #0451 || Security alert #0451 || 安全警报 #0451 || 보안 경보 #0451
+反省度： ゼロ || Remorse level: zero || 反省程度：零 || 반성도: 제로
+ARE警察が みています || The ARE police are watching || ARE警察正在看着你 || ARE 경찰이 지켜보고 있습니다
+感染が ひろがっています || The infection is spreading || 感染正在扩散 || 감염이 퍼지고 있습니다
+やさしさ.dat が みつかりません || kindness.dat not found || 找不到 kindness.dat || kindness.dat 을(를) 찾을 수 없습니다
+🔊 音：入 || 🔊 Sound: on || 🔊 声音：开 || 🔊 소리: 켬
+🔇 音：切 || 🔇 Sound: off || 🔇 声音：关 || 🔇 소리: 끔

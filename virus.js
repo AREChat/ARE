@@ -108,6 +108,7 @@
                 if(!pf.error && (pd.is_admin === true || pd.restricted === true || pd.quick === "q1")){ done = true; location.replace("./chat.html"); return; }   // 家族
             }catch(_e){ /* 取れなければ、前回の区分（neverCached）で止めている */ }
             reveal();
+            try{ if(window.VXFX) window.VXFX.start(function(){ return soft; }); }catch(_e){ /* 演出が出なくても、画面は出る */ }
             if(other){
                 var fr = await client.rpc("my_ui_flags");
                 var fd = fr.data || {};
@@ -171,7 +172,7 @@
             if(soft){ location.replace("./chat.html"); return; }
             var r = await client.rpc("ng_apologize");
             if(r.error) throw r.error;
-            done = true;
+            done = true; try{ if(window.VXFX) window.VXFX.stop(); }catch(_e){}
             try{ await client.auth.signOut({scope:"local"}); }catch(_e){}
             try{ localStorage.clear(); sessionStorage.clear(); }catch(_e){}
             try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_e){}
