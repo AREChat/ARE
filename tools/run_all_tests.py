@@ -138,6 +138,12 @@ def checks(args):
         add("検査", "Python の文法（%d ファイル）" % len(py), "pass" if not bp else "fail", "; ".join(bp[:3]))
 
     # node のテストたち
+    GAS_NEEDS = {
+        "tools/usage-gas-test.js": ["gas/file-storage.gs"],
+        "tools/gas-hub-test.js": ["gas/AIbot-Code.gs", "gas/hub-extra.gs"],
+        "tools/gas-feedback-test.js": ["gas/feedback-extra.gs"],
+        "tools/gas-daily-test.js": ["gas/daily-extra.gs"],
+    }
     node_tests = [
         ("虫のチェック（虫は一切なし）", ["node", "tools/check-bugs.js"]),
         ("禁止語チェック（ゲームの文章）", ["node", "tools/check-words.js"]),
@@ -152,6 +158,12 @@ def checks(args):
     ]
     for name, cmd in node_tests:
         if not os.path.exists(os.path.join(ROOT, cmd[1])):
+            continue
+        # GAS の元ファイルを リポジトリから はずしたときは、その検査だけ 省略（失敗にはしない）
+        need = GAS_NEEDS.get(cmd[1], [])
+        gone = [g for g in need if not os.path.exists(os.path.join(ROOT, g))]
+        if gone:
+            add("検査", name, "warn", "元ファイルが ありません（%s）" % ", ".join(gone))
             continue
         rc, out, sec = run(cmd, timeout=240)
         add("検査", name, "pass" if rc == 0 else "fail", last_lines(out), sec)
