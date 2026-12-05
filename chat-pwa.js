@@ -16,7 +16,9 @@ let pwTimer = 0;
 function pwInfoCfg(){
     let o = null;
     try{ o = JSON.parse(localStorage.getItem(PW_KEY) || "null"); }catch(_e){ o = null; }
-    if(!o || typeof o !== "object") o = {weather: false, transit: false, pref: "", hour: 7, last: {}};
+    if(!o || typeof o !== "object") o = {pref: "", hour: 7, last: {}};
+    // ★ 天気・電車のお知らせは、はじめから オン。自分で オン／オフを えらんだあと（wSet・tSet）は、えらんだとおりにする
+    o.weather = o.wSet ? !!o.weather : true; o.transit = o.tSet ? !!o.transit : true;
     if(!o.pref){ try{ o.pref = localStorage.getItem("are_weather_pref") || "13"; }catch(_e){ o.pref = "13"; } }
     o.hour = Math.max(0, Math.min(23, Number(o.hour) | 0)); if(!o.last || typeof o.last !== "object") o.last = {};
     o.ads = String((window.ARE_CONFIG || {}).adsUrl || "").trim();
@@ -45,10 +47,17 @@ function pwInfoStart(){
     clearInterval(pwTimer);
     const st = pwInfoCfg();
     if(!st.weather && !st.transit) return;
+    if(!st.synced){ st.synced = true; pwInfoSave(st); }   // はじめからオンの設定も、閉じているとき用の控えに 書いておく
     setTimeout(() => { pwInfoRun().catch(() => {}); }, 12000);
     pwTimer = setInterval(() => { pwInfoRun().catch(() => {}); }, 30 * 60 * 1000);
 }
 
+function pwNoteHtml(perm){
+    if(perm === "denied") return "⚠ 通知が ブラウザで 禁止されています。ブラウザの せっていで 許可してください。";
+    if(perm === "unsupported") return "このブラウザでは 通知を 使えません。";
+    if(perm === "granted") return "✅ 通知は 許可されています。オンの お知らせが とどきます。";
+    return '通知の許可が まだです（お知らせは はじめから オンです）。<div class="row"><button type="button" class="button" data-t="pw:allow">🔔 通知を 許可する</button></div>';
+}
 function openPwaTools(){
     const st = pwInfoCfg(), perm = ("Notification" in window) ? Notification.permission : "unsupported";
     const hours = []; for(let h = 5; h <= 12; h++) hours.push('<option value="' + h + '"' + (h === st.hour ? " selected" : "") + ">" + h + "時</option>");
@@ -59,11 +68,19 @@ function openPwaTools(){
         '<select id="pwHour" data-t="pw:hour" aria-label="時刻">' + hours.join("") + '</select><span class="meta">以降に 1日1回（降水確率 60%以上 または 雪）</span></div></div>' +
         '<div class="admin-card"><b>🚃 電車のお知らせ（都営）</b>' +
         '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="pw:transit"' + (st.transit ? " checked" : "") + '> 遅れ・運転の乱れが あったら 知らせる</label></div>' +
-        '<div class="meta" id="pwNote">' + (perm === "denied" ? "⚠ 通知が ブラウザで 禁止されています。ブラウザの せっていで 許可してください。" : perm === "unsupported" ? "このブラウザでは 通知を 使えません。" : "オンにすると 通知の許可を たずねます。") + '<br>・アプリを 開いているあいだは 30分ごと、閉じているときは（Chrome・Edge の入れたアプリで）ブラウザの 都合で ときどき 見に行きます。<br>・iPhone など、ブラウザが 許さないときは 出ません。</div>' +
+        '<div class="meta" id="pwNote">' + pwNoteHtml(perm) + '</div>' +
         '<div class="admin-card"><b>🪟 ミニ画面</b><div class="meta">未読の数・天気・今日の1問の入口だけの、小さな画面です。小さなウィンドウや 分割画面に 置いておけます。</div><div class="row"><button type="button" class="button" data-t="pw:mini">ミニ画面を ひらく</button></div></div>' +
         '<div class="admin-card"><b>📤 ほかのアプリから 共有で受けとる</b><div class="meta">写真・文章・リンクを、ほかのアプリの「共有」メニューで「ARE」を えらぶと、投稿かチャットに 入れられます（Android の Chrome・Edge で ホーム画面に 入れたアプリ。iPhone では まだ 使えません）。</div></div>' +
         '<div class="admin-card"><b>🔄 新しい版</b><div class="meta" id="pwVer">新しい版が あるか 確認します。</div><div class="row"><button type="button" class="button-secondary" data-t="pw:upd">いま 確認して 更新する</button></div></div>' +
         toolClose());
+    // はじめからオンなので、許可をまだ たずねていなければ、この画面を ひらいた（＝タップした）ときに 1回だけ たずねる
+    if(perm === "default" && !st.asked && (st.weather || st.transit)){ st.asked = true; pwInfoSave(st); pwAllow(); }
+}
+async function pwAllow(){
+    const ok = await pwAsk();
+    const note = $("pwNote"); if(note) note.innerHTML = pwNoteHtml(("Notification" in window) ? Notification.permission : "unsupported");
+    if(ok){ pwRegisterPeriodic(); pwInfoStart(); pwInfoRun().catch(() => {}); }
+    return ok;
 }
 async function pwAsk(){
     if(!("Notification" in window)) return false;
@@ -79,12 +96,13 @@ async function onPwaToolAction(action, node){
     if(action === "weather" || action === "transit"){
         const on = !!node.checked;
         if(on && !(await pwAsk())){ node.checked = false; showToast("通知が 許可されていないため、オンに できませんでした。"); return; }
-        st[action] = on; st.last = st.last || {}; if(action === "weather") st.last.w = "";
+        st[action] = on; st[action === "weather" ? "wSet" : "tSet"] = true; st.last = st.last || {}; if(action === "weather") st.last.w = "";
         await pwInfoSave(st); if(on) pwRegisterPeriodic(); pwInfoStart();
         showToast(on ? "オンにしました。" : "オフにしました。");
         if(on) pwInfoRun().catch(() => {});
         return;
     }
+    if(action === "allow"){ const ok = await pwAllow(); showToast(ok ? "通知を 許可しました。" : "通知が 許可されませんでした。"); return; }
     if(action === "pref"){ st.pref = String(node.value); st.last.w = ""; try{ localStorage.setItem("are_weather_pref", st.pref); localStorage.removeItem("are_weather_place"); }catch(_e){} await pwInfoSave(st); return; }
     if(action === "hour"){ st.hour = Number(node.value) || 7; st.last.w = ""; await pwInfoSave(st); return; }
     if(action === "mini"){ try{ window.open("mini.html", "aremini", "popup,width=360,height=560"); }catch(_e){ location.href = "mini.html"; } return; }
