@@ -249,3 +249,6 @@ NGの記録を ぜんぶ消しますか？（回数はそのままです。元�
 {name}さんがストーリーズをアップロードしました || {name} uploaded a story || {name} 发布了快拍 || {name}님이 스토리를 업로드했습니다
 {name}さんがストーリーズを編集しました || {name} edited a story || {name} 编辑了快拍 || {name}님이 스토리를 수정했습니다
 だれか || Someone || 有人 || 누군가
+# --- 意見箱 ---
+✉ 意見箱 || ✉ Feedback box || ✉ 意见箱 || ✉ 의견함
+ほしい機能・不具合を 匿名で 送れます || Send ideas or problems anonymously || 可匿名发送想要的功能和问题 || 원하는 기능·문제를 익명으로 보낼 수 있어요

@@ -145,6 +145,7 @@ def checks(args):
         ("管理者の「取り込み中」と通知", ["node", "tools/check-busy-notify.js"]),
         ("利用時間レポートの GAS", ["node", "tools/usage-gas-test.js"]),
         ("ハブの GAS（通知・Office・テスト結果の受け口）", ["node", "tools/gas-hub-test.js"]),
+        ("意見箱の GAS", ["node", "tools/gas-feedback-test.js"]),
         ("絵文字ピッカーとサーバーの許可のずれ", ["node", "tools/check-reaction-emoji.js"]),
         ("「その他」の超きびしい言葉判定", ["node", "tools/other-strict-test.js"]),
     ]

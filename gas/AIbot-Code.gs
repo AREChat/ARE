@@ -40,6 +40,8 @@ function doPost(e) {
   try {
     // ★ アプリ化（PWA）追加分（pwa-extra.gs）：おしらせ板・合言葉セーブ。入れていなくても、AIbot の動きは 変わりません。
     if (typeof pwaxHandle_ === 'function') { var pw = pwaxHandle_(e); if (pw) return pw; }
+    // ★ 意見箱（feedback-extra.gs）：匿名の ご意見の受け口。入れていなくても、AIbot の動きは 変わりません。
+    if (typeof fbxHandle_ === 'function') { var fb = fbxHandle_(e); if (fb) return fb; }
     // ★ ハブ追加分（hub-extra.gs）：通知・Office書き出し・テスト結果の受け口。action がついているものだけ、ここで渡す。
     //   hub-extra.gs を入れていなくても、AIbot の動きは 変わりません。
     if (typeof hubxParse_ === 'function') {
