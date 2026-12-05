@@ -46,11 +46,18 @@ async function loadPostSocialState(posts){
     for(const row of reactions.data || []){
         if(!feat.postReactions.has(row.post_id)) feat.postReactions.set(row.post_id,{counts:{},mine:""});
         const item = feat.postReactions.get(row.post_id); item.counts[row.reaction] = (item.counts[row.reaction] || 0) + 1;
+        (item.users || (item.users = [])).push({user_id:row.user_id,reaction:row.reaction});
         if(row.user_id === state.user.id) item.mine = row.reaction;
     }
     const commentRows = comments.data || [];
     for(const row of commentRows){ if(!feat.postComments.has(row.post_id)) feat.postComments.set(row.post_id,[]); feat.postComments.get(row.post_id).push(row); }
     const idsNeeded = [...new Set(commentRows.map((row) => row.author_id))].filter((id) => !feat.commentProfiles.has(id));
+    // 自分の投稿に「いいね」などを押した人の名前（投稿した本人にだけ見せる）
+    const ownIds = new Set(posts.filter((post) => post.author_id === state.user.id).map((post) => post.id));
+    for(const [postId,item] of feat.postReactions){
+        if(!ownIds.has(postId)) continue;
+        (item.users || []).forEach((u) => { if(!feat.commentProfiles.has(u.user_id) && !idsNeeded.includes(u.user_id)) idsNeeded.push(u.user_id); });
+    }
     if(idsNeeded.length){ const profiles = await client.from(TABLES.profiles).select("id,display_name,avatar_url").in("id",idsNeeded); (profiles.data || []).forEach((profile) => feat.commentProfiles.set(profile.id,profile)); }
 }
 
@@ -96,7 +103,7 @@ function renderPosts(){
             '<button type="button" class="post-comment-toggle" data-comment-toggle="' + escapeHtml(post.id) + '">💬 ' + comments.length + '</button></div>' +
             (pickerOpen ? '<div class="post-emoji-picker">' + POST_REACTIONS_ALL.map((emoji) => '<button type="button" class="post-emoji-pick' + (social.mine === emoji ? ' on' : '') + '" data-reaction="' + emoji + '" data-post="' + escapeHtml(post.id) + '">' + emoji + '</button>').join("") + '</div>' : "") +
             (feat.commentOpen.has(post.id) ? '<div class="post-comments">' + visibleComments.map((comment) => '<div class="post-comment">' + miniAvatar(feat.commentProfiles.get(comment.author_id)) + '<div><button class="post-name" type="button" data-comment-author="' + escapeHtml(comment.author_id) + '">' + escapeHtml(profileDisplayName(feat.commentProfiles.get(comment.author_id))) + '</button> <span class="post-time">' + escapeHtml(formatDateTime(comment.created_at)) + '</span><div>' + escapeHtml(comment.body) + '</div></div>' + (comment.author_id === state.user.id ? '<button type="button" class="post-comment-delete" data-comment-delete="' + escapeHtml(comment.id) + '" aria-label="コメントを削除">×</button>' : '') + '</div>').join("") + (comments.length > 3 ? '<div class="meta">新しいコメント3件を表示しています</div>' : '') + '<div class="post-comment-compose"><textarea rows="2" maxlength="500" data-comment-input="' + escapeHtml(post.id) + '" placeholder="コメントを入力（500文字まで）"></textarea><button type="button" class="button-secondary" data-comment-post="' + escapeHtml(post.id) + '">送信</button></div></div>' : '') +
-            '<div class="post-actions">' + (post.visibility !== "private" ? '<button type="button" data-postshare="' + escapeHtml(post.id) + '">🔗 共有</button>' : '') + (own ? '<button type="button" data-postedit="' + escapeHtml(post.id) + '">✏ 編集</button><button type="button" data-postdel="' + escapeHtml(post.id) + '">削除</button>' : '<button type="button" data-postreport="' + escapeHtml(post.id) + '">🚩 通報</button>' + (feat.isAdmin ? '<label class="post-select"><input type="checkbox" data-post-select="' + escapeHtml(post.id) + '"' + (feat.postSelect.has(post.id) ? " checked" : "") + '> 選択</label><button type="button" data-postadmin="' + escapeHtml(post.id) + '">管理者として削除</button>' : '')) + '</div></article>';
+            '<div class="post-actions">' + (post.visibility !== "private" ? '<button type="button" data-postshare="' + escapeHtml(post.id) + '">🔗 共有</button>' : '') + (own ? '<button type="button" data-postedit="' + escapeHtml(post.id) + '">✏ 編集</button><button type="button" data-postdel="' + escapeHtml(post.id) + '">削除</button>' + (Object.values(social.counts).reduce((a,b) => a + b,0) > 0 ? '<button type="button" data-postlikes="' + escapeHtml(post.id) + '">👍 いいね（' + Object.values(social.counts).reduce((a,b) => a + b,0) + '）</button>' : '') : '<button type="button" data-postreport="' + escapeHtml(post.id) + '">🚩 通報</button>' + (feat.isAdmin ? '<label class="post-select"><input type="checkbox" data-post-select="' + escapeHtml(post.id) + '"' + (feat.postSelect.has(post.id) ? " checked" : "") + '> 選択</label><button type="button" data-postadmin="' + escapeHtml(post.id) + '">管理者として削除</button>' : '')) + '</div></article>';
     }).join("");
 }
 
@@ -315,6 +322,8 @@ async function onFeedClick(event){
         if(rp0 && typeof openReport === "function") openReport({target:rp0.author_id, ctx:{label:"投稿", quote:rp0.body || "（写真・動画の投稿）", id:rp0.id}});
         return;
     }
+    const likes = event.target.closest("[data-postlikes]");
+    if(likes){ openPostLikes(likes.dataset.postlikes); return; }
     const edit = event.target.closest("[data-postedit]");
     if(edit){ openPostEdit(edit.dataset.postedit); return; }
     const del = event.target.closest("[data-postdel]");
@@ -429,4 +438,18 @@ async function savePostEdit(button){
         if(!mediaHandleUploadError(error)) showToast(featError(error));
         button.disabled = false; button.textContent = label;
     }
+}
+
+
+/** 自分の投稿に「いいね」などを押した人の一覧（投稿した本人だけ。ほかの人には、ボタンも出ません） */
+function openPostLikes(postId){
+    const post = (feat.posts || []).find((x) => x.id === postId);
+    if(!post || post.author_id !== state.user.id){ showToast("この一覧は、投稿した本人だけが見られます。"); return; }
+    const users = (feat.postReactions.get(postId) || {}).users || [];
+    const rows = users.map((u) => {
+        const prof = feat.commentProfiles.get(u.user_id);
+        const name = u.user_id === state.user.id ? "あなた" : (prof ? profileDisplayName(prof) : "（名前がわかりません）");
+        return '<div class="row" style="justify-content:flex-start;gap:10px;align-items:center">' + (prof ? miniAvatar(prof) : "") + '<span style="font-size:20px">' + escapeHtml(u.reaction) + '</span><span>' + escapeHtml(name) + '</span></div>';
+    }).join("");
+    openSheet(toolHead("👍 いいねした人", "この一覧は、投稿した本人（あなた）にだけ見えます。") + (rows || '<div class="empty-list">まだ、いません。</div>') + toolClose());
 }
