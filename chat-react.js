@@ -59,7 +59,7 @@ function paintReactions(){
         }
         if(feat.reactPicker === id){
             const full = feat.reactFullPicker.has(id);
-            const list = full ? (typeof POST_REACTIONS_ALL !== "undefined" ? POST_REACTIONS_ALL : REACTION_EMOJIS) : REACTION_EMOJIS;
+            const list = full ? (typeof REACTION_WIDE !== "undefined" && REACTION_WIDE ? POST_REACTIONS_ALL : (typeof MSG_REACTIONS_OK !== "undefined" ? MSG_REACTIONS_OK : REACTION_EMOJIS)) : REACTION_EMOJIS;
             parts.push('<span class="rx-picker' + (full ? ' rx-picker-full' : '') + '">' + list.map((emoji) => '<button type="button" class="rx-pick" data-rx-emoji="' + escapeHtml(emoji) + '" data-mid="' + escapeHtml(id) + '">' + escapeHtml(emoji) + '</button>').join("") +
                 (full ? '' : '<button type="button" class="rx-pick rx-more" data-rx-more="' + escapeHtml(id) + '">＋</button>') + '</span>');
         }
