@@ -1,6 +1,10 @@
 "use strict";
 // ===== 通知の音（アラーム音）・毎朝7時のアラーム・未読のお知らせ =====
 // ・通知の音は「アラーム音」（ピピピッ）。音量は小さめ（近所迷惑にならない程度）。スマホのマナーモード・音量ゼロのときは、もちろん鳴りません。
+// ・音の出し分け（利用者の区分ごと。区分の名前は画面には来ないので、サーバーが返す quick の記号で見分けます）
+//     友達（q3）＝アラームの音。いちばん大きい音量で 2回 鳴らす（Androidアプリでは、アラームの音量が小さいときは 最大にして鳴らす）
+//     社員（q2）＝ふつうの音量（大きくも小さくもない）
+//     管理者・家庭・その他＝いままでどおり（管理者・家庭はミュート／その他は小さめ）
 // ・管理者と「家庭」の人は、通知は ミュート（音なし・ポップアップだけ）。毎朝7時のアラームも 鳴らしません。
 // ・毎朝7時：ARE を開いている間は、画面のポップアップ＋アラーム音。閉じている間は、サーバーからの通知（プッシュ）で知らせます
 //   （サーバー側：cron「morning-alarm-push」＋ Edge Function「morning-push」。sql/morning_alarm_push_v1.sql）。
@@ -20,6 +24,24 @@ function alMuted(){
     return false;
 }
 
+/** 通知音の種類：alarm＝友達 / normal＝社員 / keep＝いままでどおり（管理者・家庭・その他） */
+function alTone(){
+    try{
+        if(alMuted()) return "keep";
+        const f = typeof segSt !== "undefined" && segSt.flags;
+        if(f && f.quick === "q3") return "alarm";
+        if(f && f.quick === "q2") return "normal";
+    }catch(_e){ /* 判断できなければ いままでどおり */ }
+    return "keep";
+}
+/** 音の大きさ（WebAudio の gain）と 音色・回数 */
+function alVoice(){
+    const tone = alTone();
+    if(tone === "alarm") return {peak: 1.0, type: "square", repeat: 2};
+    if(tone === "normal") return {peak: 0.35, type: "sine", repeat: 1};
+    return {peak: 0.16, type: "sine", repeat: 1};   // いままでどおり（小さめ）
+}
+
 function alCtx(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
@@ -33,20 +55,20 @@ function alPlay(kind){
     try{
         const ctx = alCtx(); if(!ctx) return;
         if(ctx.state === "suspended") ctx.resume().catch(() => {});
-        const t0 = ctx.currentTime + 0.03;
+        const t0 = ctx.currentTime + 0.03, vo = alVoice();
         // 1回分：高い音を ピ・ピ・ピ・ピッ と4つ
         const burst = (at) => [0, 0.2, 0.4, 0.6].forEach((dt, i) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = "sine"; o.frequency.value = i === 3 ? 1318 : 1046;
+            o.type = vo.type; o.frequency.value = i === 3 ? 1318 : 1046;
             const s = at + dt, e = s + 0.12;
             g.gain.setValueAtTime(0.0001, s);
-            g.gain.exponentialRampToValueAtTime(0.16, s + 0.015);   // 音量は小さめ（最大でも 0.16）
+            g.gain.exponentialRampToValueAtTime(vo.peak, s + 0.015);   // 音量：いままで 0.16（小さめ）／社員 0.35／友達 1.0（最大）
             g.gain.exponentialRampToValueAtTime(0.0001, e);
             o.connect(g); g.connect(ctx.destination);
             o.start(s); o.stop(e + 0.02);
         });
         if(kind === "morning"){ burst(t0); burst(t0 + 1.4); burst(t0 + 2.8); burst(t0 + 4.2); }
-        else burst(t0);
+        else for(let k = 0; k < vo.repeat; k++) burst(t0 + k * 1.1);
     }catch(_e){ /* 音が鳴らせない端末・まだ操作されていない画面では、そのまま黙る */ }
 }
 
@@ -113,7 +135,8 @@ function alMorningCheck(force){
 function alSavePrefs(){
     try{
         if(!("caches" in window) || !state.user) return;
-        const body = JSON.stringify({muted: alMuted(), at: Date.now(), quiet: (typeof quietCfg === "function" ? quietCfg() : null)});
+        const body = JSON.stringify({muted: alMuted(), tone: alTone(), at: Date.now(), quiet: (typeof quietCfg === "function" ? quietCfg() : null)});
+        try{ if(window.AREAndroid && window.AREAndroid.setTone) window.AREAndroid.setTone(alTone() === "keep" ? "" : alTone()); }catch(_e){ /* アプリでなければ 何もしない */ }
         caches.open("are-prefs").then((c) => c.put(new Request(new URL("are-prefs.json", location.href).href), new Response(body, {headers:{"Content-Type":"application/json"}}))).catch(() => {});
     }catch(_e){ /* 保存できなくても続ける */ }
 }

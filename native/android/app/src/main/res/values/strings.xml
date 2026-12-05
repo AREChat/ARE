@@ -3,6 +3,7 @@
     <string name="app_name">ARE</string>
     <string name="ch_msg">メッセージ</string>
     <string name="ch_msg_desc">新しいメッセージのお知らせ（画面の上にポップアップで出ます）</string>
+    <string name="ch_msg_alarm">メッセージ（アラームの音）</string>
     <string name="ch_call">着信</string>
     <string name="ch_call_desc">電話のように、鳴りつづけて知らせます</string>
     <string name="ch_morning">朝のお知らせ</string>

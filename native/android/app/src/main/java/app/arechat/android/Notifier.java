@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
@@ -26,6 +27,7 @@ import java.util.Map;
  *  ・「おやすみモード」の許可をもらえたときは、着信と朝のお知らせは、おやすみモード中でも鳴らす
  */
 public final class Notifier {
+    public static final String CH_MSG_ALARM = "msg_alarm_v1";   // 友達：アラームの音で鳴らす
     public static final String CH_MSG = "msg_v2", CH_CALL = "call_v2", CH_MORNING = "morning_v2", CH_QUIET = "quiet_v2";
     public static final String CH_CALL_DND = "call_dnd_v2", CH_MORNING_DND = "morning_dnd_v2";
     private static final long[] VIB_MSG = {0, 200, 100, 200, 100, 200};
@@ -59,6 +61,7 @@ public final class Notifier {
         Uri uAlarm = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
 
         nm.createNotificationChannel(channel(c, CH_MSG, R.string.ch_msg, R.string.ch_msg_desc, NotificationManager.IMPORTANCE_HIGH, uNote, note, VIB_MSG, false));
+        nm.createNotificationChannel(channel(c, CH_MSG_ALARM, R.string.ch_msg_alarm, R.string.ch_msg_desc, NotificationManager.IMPORTANCE_HIGH, uAlarm, alarm, VIB_MORNING, false));
         nm.createNotificationChannel(channel(c, CH_CALL, R.string.ch_call, R.string.ch_call_desc, NotificationManager.IMPORTANCE_HIGH, uRing, ring, VIB_CALL, false));
         nm.createNotificationChannel(channel(c, CH_MORNING, R.string.ch_morning, R.string.ch_morning_desc, NotificationManager.IMPORTANCE_HIGH, uAlarm, alarm, VIB_MORNING, false));
         nm.createNotificationChannel(channel(c, CH_QUIET, R.string.ch_quiet, R.string.ch_quiet_desc, NotificationManager.IMPORTANCE_DEFAULT, null, null, null, false));
@@ -108,7 +111,16 @@ public final class Notifier {
         String body = trim(get(d, "body", call ? "着信です。タップして出る" : "新しいメッセージがあります"), 140);
 
         boolean dnd = dndGranted(c);
-        String ch = silent ? CH_QUIET : call ? (dnd ? CH_CALL_DND : CH_CALL) : morning ? (dnd ? CH_MORNING_DND : CH_MORNING) : CH_MSG;
+        // 音の出し分け（アプリの画面が、利用者の区分に合わせて tone を教えてくれる）
+        //   alarm（友達）＝アラームの音。アラームの音量が小さいときは、最大にする
+        //   normal（社員）＝ふつうの通知音を、大きくも小さくもない音量（半分くらい）で鳴らす
+        //   それ以外（管理者・家族・その他）＝いままでどおり
+        String tone = sp.getString("tone", "");
+        boolean alarmTone = !silent && !call && !morning && "alarm".equals(tone);
+        boolean normalTone = !silent && !call && !morning && "normal".equals(tone);
+        String ch = silent ? CH_QUIET : call ? (dnd ? CH_CALL_DND : CH_CALL) : morning ? (dnd ? CH_MORNING_DND : CH_MORNING) : alarmTone ? CH_MSG_ALARM : CH_MSG;
+        if (alarmTone) setVolume(c, AudioManager.STREAM_ALARM, 1.0f, 1.0f);
+        else if (normalTone) setVolume(c, AudioManager.STREAM_NOTIFICATION, 0.4f, 0.6f);
 
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -155,12 +167,28 @@ public final class Notifier {
         if (call && !silent) n.flags |= Notification.FLAG_INSISTENT;   // 切るまで（60秒）、音をくりかえす
         if (Build.VERSION.SDK_INT < 26 && !silent) {   // 古い Android：チャンネルがないので、ここで音とバイブを決める
             n.vibrate = call ? VIB_CALL : morning ? VIB_MORNING : VIB_MSG;
-            n.sound = RingtoneManager.getDefaultUri(call ? RingtoneManager.TYPE_RINGTONE : morning ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION);
+            n.sound = RingtoneManager.getDefaultUri(call ? RingtoneManager.TYPE_RINGTONE : (morning || alarmTone) ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION);
         }
         try {
             nm.notify(tag, 1, n);
         } catch (SecurityException e) {
             // 通知の許可がないとき。何もしない
+        }
+    }
+
+    /** 音量を、最大に対する割合 lo〜hi の間にそろえる（lo=hi=1.0 なら最大にする）。変えられない端末（おやすみモードなど）では、何もしない */
+    static void setVolume(Context c, int stream, float lo, float hi) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int max = am.getStreamMaxVolume(stream), cur = am.getStreamVolume(stream);
+            if (max <= 0) return;
+            int low = Math.round(max * lo), high = Math.round(max * hi), want = cur;
+            if (cur < low) want = low;
+            else if (cur > high) want = high;
+            if (want != cur) am.setStreamVolume(stream, want, 0);
+        } catch (RuntimeException e) {
+            // 音量を変える許可がない・おやすみモード中：そのまま鳴らす
         }
     }
 

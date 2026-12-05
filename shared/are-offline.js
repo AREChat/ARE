@@ -62,29 +62,34 @@
     return sigPassive();
   }
   function sigHidden(){ try{ if(window.top !== window) return true; }catch(_e){ return true; } return ls("are-sig-hide") === "1"; }
-  var SIGPOS = [["top", "right"], ["top", "left"], ["bottom", "right"], ["bottom", "left"]], sigPos = 0;
-  function sigAvoid(){   // ゲームの ボタンなど（are-dock.js が ある ときは そちらに まかせる）と かさなったら 空いている すみへ うつる
+  var sigSlot = 0;
+  function sigPlace(row, i){   // row: "top"|"bottom"。右はしから 左へ（バッジ1つぶん＋すきま）ずらしていく
+    var w = badge.getBoundingClientRect().width || 48;
+    badge.style.top = badge.style.bottom = badge.style.left = "auto";
+    badge.style[row] = "max(6px,env(safe-area-inset-" + row + "))";
+    badge.style.right = i === 0 ? "max(6px,env(safe-area-inset-right))" : (6 + i * (w + 6)) + "px";
+  }
+  function sigAvoid(){   // ゲームの ボタンなど（are-dock.js が ある ときは そちらに まかせる）と かさなったら 空いている ばしょへ うつる
     if(!badge || window.AREFloat) return;
     try{
-      var els = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],[data-fl-block]');
-      var ok = -1;
-      for(var p = 0; p < SIGPOS.length && ok < 0; p++){
-        var k = (sigPos + p) % SIGPOS.length;
-        badge.style.top = badge.style.bottom = badge.style.left = badge.style.right = "auto";
-        badge.style[SIGPOS[k][0]] = "max(6px,env(safe-area-inset-" + SIGPOS[k][0] + "))"; badge.style[SIGPOS[k][1]] = "max(6px,env(safe-area-inset-" + SIGPOS[k][1] + "))";
-        var r = badge.getBoundingClientRect(), hit = false;
-        for(var i = 0; i < els.length && !hit; i++){
-          var e = els[i]; if(e === badge || badge.contains(e)) continue;
-          var q = e.getBoundingClientRect(); if(q.width < 2 || q.height < 2) continue;
-          var cs = getComputedStyle(e); if(cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
-          if(q.left < r.right + 2 && q.right > r.left - 2 && q.top < r.bottom + 2 && q.bottom > r.top - 2) hit = true;
-        }
-        if(!hit) ok = k;
+      var els = document.querySelectorAll('button,a[href],input,select,textarea,summary,[role="button"],[data-fl-block]'), rects = [];
+      for(var i = 0; i < els.length; i++){
+        var e = els[i]; if(e === badge || badge.contains(e)) continue;
+        var q = e.getBoundingClientRect(); if(q.width < 2 || q.height < 2) continue;
+        var cs = getComputedStyle(e); if(cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
+        rects.push(q);
       }
-      if(ok < 0) ok = sigPos;   // どこも あいていない：さいごに いた すみ（さわれない ひょうじなので じゃまには ならない）
-      sigPos = ok;
-      badge.style.top = badge.style.bottom = badge.style.left = badge.style.right = "auto";
-      badge.style[SIGPOS[ok][0]] = "max(6px,env(safe-area-inset-" + SIGPOS[ok][0] + "))"; badge.style[SIGPOS[ok][1]] = "max(6px,env(safe-area-inset-" + SIGPOS[ok][1] + "))";
+      var w = badge.getBoundingClientRect().width || 48, maxI = Math.max(1, Math.floor((window.innerWidth - 12) / (w + 6)));
+      var rows = ["top", "bottom"], found = false;
+      for(var r = 0; r < rows.length && !found; r++){
+        for(var s = 0; s < maxI && !found; s++){
+          sigPlace(rows[r], s);
+          var b = badge.getBoundingClientRect(), hit = false;
+          for(var k = 0; k < rects.length && !hit; k++){ var c = rects[k]; if(c.left < b.right + 2 && c.right > b.left - 2 && c.top < b.bottom + 2 && c.bottom > b.top - 2) hit = true; }
+          if(!hit) found = true;
+        }
+      }
+      if(!found) sigPlace("top", 0);   // どこも あいていない：右上（さわれない ひょうじなので じゃまには ならない）
     }catch(_e){}
   }
   var avoidT = 0;
@@ -97,23 +102,21 @@
   function paint(){
     if(!document.body) return;
     var off = navigator.onLine === false;
-    if(sigHidden() && !NEED && !off){ if(badge){ badge.remove(); badge = null; } return; }
-    if(sigHidden() && window.top !== window){ if(badge){ badge.remove(); badge = null; } return; }
+    var inFrame = false; try{ inFrame = window.top !== window; }catch(_e){ inFrame = true; }
+    if(inFrame || (sigHidden() && !(NEED && (off || sigLv < 5)))){ if(badge){ badge.remove(); badge = null; } return; }
     if(!badge){
       badge = document.createElement("div"); badge.id = "areNetBadge"; badge.setAttribute("role", "status");
       badge.style.cssText = "position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483000;pointer-events:none;font:700 12px/1.3 system-ui,sans-serif;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:70vw;display:flex;align-items:center;gap:6px";
       document.body.appendChild(badge);
     }
-    var chip = off ? "" : (sigHidden() ? "" : sigChip(sigLv));
+    // 表示するのは 3G / 4G / 5G の どれか だけ（オフラインのときは 3G）。「Wi-Fi必須」は、Wi-Fiが いる ページで 3G・4G のときだけ 添える（5G なら 出さない）
+    var lv = off ? 3 : sigLv;
+    var chip = sigHidden() ? "" : sigChip(lv);
     var msg = "";
     badge.style.padding = ""; badge.style.boxShadow = "0 2px 8px rgba(0,0,0,.35)";
-    if(NEED){
-      var lg = base === "login.html";
-      msg = lg ? (off ? "📶 ログインは Wi-Fi必須（ゲームは このまま OK）" : "📶 ログイン・チャットは Wi-Fi必須") : (off ? "📶 Wi-Fi必須（いま つながっていません）" : "📶 Wi-Fi必須");
-      badge.style.background = off ? "#c62828" : "#ffb300"; badge.style.color = off ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px 3px 4px";
-    }else if(off){
-      msg = "✈ オフライン中（このまま あそべます）";
-      badge.style.background = "#455a64"; badge.style.color = "#fff"; badge.style.padding = "4px 10px";
+    if(NEED && lv < 5){
+      msg = base === "login.html" ? "📶 ログイン・チャットは Wi-Fi必須" : "📶 Wi-Fi必須";
+      badge.style.background = lv === 3 ? "#c62828" : "#ffb300"; badge.style.color = lv === 3 ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px 3px 4px";
     }else{
       badge.style.background = "transparent"; badge.style.boxShadow = "none"; badge.style.padding = "0";
     }
@@ -124,7 +127,7 @@
       badge.setAttribute("aria-live", msg ? "polite" : "off");
       sigAvoidSoon();
     }
-    var t = off ? "" : SIGTX[sigLang()][sigLv]; badge.title = t; badge.setAttribute("aria-label", (t ? t + (msg ? "／" : "") : "") + msg);
+    var t = sigHidden() ? "" : SIGTX[sigLang()][lv]; badge.title = t; badge.setAttribute("aria-label", (t ? t + (msg ? "／" : "") : "") + msg);
   }
   function sigUpdate(){
     var lv = sigLevel();

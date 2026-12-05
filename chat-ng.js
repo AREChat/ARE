@@ -63,6 +63,28 @@ function ngFindHit(fields){
 }
 
 // ---------- ペナルティ ----------
+// ===== ★ 管理者・家族（家庭）の区分は、どんなことをしても、まちがって押しても、ウイルス画面（virus.html）へは ぜったいに 移動しない =====
+//   ウイルス画面へ行く処理は すべて ngGoVirus を通す（chat-other.js の otherGoVirus も）。virus.html を直接 開いたときも virus.js が もどす。
+/** ウイルス画面を出してはいけない人か（管理者・家族）。区分がまだ取れていないときは、この端末に保存した前回の区分で判断する */
+function virusNeverFor(){
+    try{
+        if(typeof feat !== "undefined" && feat.isAdmin) return true;
+        const f = typeof segSt !== "undefined" && segSt.flags;
+        if(f && (f.is_admin === true || f.restricted === true || f.quick === "q1")) return true;
+        if(typeof state !== "undefined" && state.user){
+            const c = JSON.parse(localStorage.getItem("are_ui_flags_" + state.user.id) || "null");
+            if(c && (c.is_admin === true || c.restricted === true || c.quick === "q1")) return true;
+        }
+    }catch(_e){ /* 判断できなくても、下の呼び出し側で止まらないよう false */ }
+    return false;
+}
+/** ウイルス画面へ移動する（管理者・家族のときは、何もせずに false） */
+function ngGoVirus(url){
+    if(virusNeverFor()) return false;
+    try{ location.replace(url); }catch(_e){ location.href = url; }
+    return true;
+}
+
 async function ngPenalty(hit){
     if(ng.busy) return; ng.busy = true;
     const f = hit.field, src = String(f.id || f.name || f.getAttribute("aria-label") || "input").slice(0, 40);
@@ -73,7 +95,7 @@ async function ngPenalty(hit){
     if(fixRoom){
         try{
             const r1 = await requireClient().rpc("ng_report_fixreq_v1", {p_matched:String(hit.word).slice(0, 60), p_text:String(hit.text).slice(0, 300)});
-            if(!r1.error && r1.data && r1.data.pending_erase){ ng.busy = false; location.replace("./virus.html"); return; }
+            if(!r1.error && r1.data && r1.data.pending_erase){ ng.busy = false; ngGoVirus("./virus.html"); return; }
         }catch(_e){ /* サーバーの準備がまだなら、ふつうの申告にもどる */ }
     }
     try{ const r = await requireClient().rpc("ng_report", {p_source:src, p_text:String(hit.text).slice(0, 300)}); if(!r.error) res = r.data; }catch(_e){}
@@ -82,10 +104,10 @@ async function ngPenalty(hit){
     if(res && res.erased){ ngGone(); return; }   // 100回目：アカウントはサーバーで消えました
     ngShowWarning(hit.word, res);
     try{ if(typeof ptRefresh === "function") ptRefresh(); }catch(_e){}
-    if(res && res.pending_erase){ setTimeout(() => location.replace("./virus.html"), 1500); }
+    if(res && res.pending_erase){ setTimeout(() => ngGoVirus("./virus.html"), 1500); }
     else if(res && res.strikes >= 1){
         // 1回目から毎回：ウイルス画面（演出だけ）へ。凍結（5回目から）は、チャットにもどったあとに表示される
-        setTimeout(() => location.replace("./virus.html?warn=1&n=" + encodeURIComponent(res.strikes)), 1500);
+        setTimeout(() => ngGoVirus("./virus.html?warn=1&n=" + encodeURIComponent(res.strikes)), 1500);
     }
     else if(res && res.frozen_until){ ngShowFreeze(new Date(res.frozen_until).getTime()); }
 }
@@ -142,19 +164,26 @@ function ngShowFreeze(untilMs){
 }
 // ptRefresh（chat-points.js）から呼ばれる：サーバーの状態に合わせて画面を切り替える
 function ngOnAccess(acc){
-    if(!acc || acc.admin) return;
-    if(acc.ng_pending){ location.replace("./virus.html"); return; }
+    if(!acc || acc.admin || virusNeverFor()) return;
+    if(acc.ng_pending){ ngGoVirus("./virus.html"); return; }
     // サーバー側で見つかったとき（回数がふえていたら）：ウイルス画面へ。はじめて見たとき・赦免で へったときは、合わせるだけ
     const n = Number(acc.ng_strikes) || 0; let seen = null;
     try{ seen = localStorage.getItem(ngSeenKey()); }catch(_e){}
     if(seen === null || n < Number(seen)){ ngSeen(n); }
-    else if(n > Number(seen)){ ngSeen(n); location.replace("./virus.html?warn=1&n=" + encodeURIComponent(n)); return; }
+    else if(n > Number(seen)){ ngSeen(n); ngGoVirus("./virus.html?warn=1&n=" + encodeURIComponent(n)); return; }
     if(acc.ng_frozen_until && new Date(acc.ng_frozen_until) > new Date()) ngShowFreeze(new Date(acc.ng_frozen_until).getTime());
 }
 
 // ---------- 送信の直前に検査 ----------
 function ngGuardEvent(event, fields){
     if(ngIsAdmin() || ng.busy) return false;
+    // 区分「その他」は、超きびしい判定（言葉づかい・管理者をあおる・下ネタ・NGワード：1回でも ウイルス画面。chat-other.js）
+    try{
+        if(typeof otherActive === "function" && otherActive() && typeof otherStrictFind === "function"){
+            const sh = otherStrictFind(fields);
+            if(sh){ event.preventDefault(); event.stopImmediatePropagation(); otherStrictPenalty(sh); return true; }
+        }
+    }catch(_e){ /* 判定でエラーが出ても、ふつうの検査へ */ }
     const hit = ngFindHit(fields);
     if(!hit) return false;
     event.preventDefault(); event.stopImmediatePropagation();

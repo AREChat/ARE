@@ -111,6 +111,14 @@ public class AreBridge {
         }
     }
 
+    /** 通知の音の出し分け。"alarm"（友達：アラームの音・最大音量）／"normal"（社員：ふつうの音量）／""（いままでどおり）。画面が区分を調べたあとに呼ぶ */
+    @JavascriptInterface
+    public void setTone(String tone) {
+        if (!ok()) return;
+        String v = "alarm".equals(tone) || "normal".equals(tone) ? tone : "";
+        ctx().getSharedPreferences("are_notif", Context.MODE_PRIVATE).edit().putString("tone", v).apply();
+    }
+
     @JavascriptInterface
     public void testNotification(String kind) {
         if (!ok()) return;
