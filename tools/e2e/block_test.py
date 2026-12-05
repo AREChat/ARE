@@ -2,7 +2,7 @@ import sys, glob
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from h import *
 srv = ensure_server()
-pages = sorted(os.path.relpath(f, SRC) for f in glob.glob(SRC + "/**/*.html", recursive=True))
+pages = sorted(os.path.relpath(f, SRC) for f in glob.glob(SRC + "/**/*.html", recursive=True) if not os.path.basename(f).startswith("google") and "node_modules" not in f)
 JS = """
 (() => {
   const out = {};
