@@ -215,6 +215,24 @@ async function otherDecorateAdmin(client){
     const box = otherMk("div", "admin-card"); box.id = "otherVirusBox";
     box.appendChild(otherMk("b", "", "☣ ウイルス画面になっている人（区分「その他」）"));
     if(!rows.length){ box.appendChild(otherMk("div", "meta", "いまはいません。")); }
+    if(rows.some((x) => !x.virus)){
+        const rb = otherMk("button", "button-secondary", "解除ずみの記録をぜんぶ消す"); rb.type = "button";
+        rb.addEventListener("click", async () => {
+            if(!confirm("解除ずみの記録を ぜんぶ消しますか？（ウイルス画面中の人は そのままです。元にもどせません）")) return;
+            rb.disabled = true;
+            try{
+                const r = await client.rpc("admin_other_flags_delete_v1", { p_released_only:true });
+                if(r.error) throw r.error;
+                showToast((r.data || 0) + "件 消しました。");
+                if(typeof renderAdmin === "function") renderAdmin();
+            }catch(error){
+                const m = String((error && error.message) || error);
+                showToast(/does not exist|PGRST202|schema cache|Could not find the function/i.test(m) ? "履歴の削除は、先に sql/admin_history_delete_v1.sql を Supabase で実行してください。" : (typeof featError === "function" ? featError(error) : m));
+                rb.disabled = false;
+            }
+        });
+        box.appendChild(rb);
+    }
     rows.forEach((x) => {
         const card = otherMk("div", "admin-card"); card.style.marginTop = "8px";
         card.appendChild(otherMk("div", "", String(x.display_name || "ユーザー")));
