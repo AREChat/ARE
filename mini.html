@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ARE ミニ画面（未読・天気）</title>
+<style>
+  :root{color-scheme:light dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font:14px/1.5 system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:#eaf1ff;color:#10224d;padding:0 0 10px}
+  header{background:#2563eb;color:#fff;padding:calc(6px + env(titlebar-area-y,0px)) 10px 6px calc(10px + env(titlebar-area-x,0px));display:flex;align-items:center;gap:6px;-webkit-app-region:drag;app-region:drag;min-height:36px}
+  header b{flex:1;font-size:15px}
+  header button,header a{-webkit-app-region:no-drag;app-region:no-drag}
+  .tile{margin:8px 8px 0;background:#fff;border:1px solid #c7d7fb;border-radius:14px;padding:10px 12px}
+  .big{font-size:34px;font-weight:800;line-height:1.1}
+  .row{display:flex;align-items:center;gap:10px}
+  .sub{font-size:12px;opacity:.75}
+  a.btn,button.btn{display:inline-block;border:0;border-radius:999px;background:#2563eb;color:#fff;font:700 13px system-ui,sans-serif;padding:7px 14px;text-decoration:none;cursor:pointer}
+  button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);padding:3px 9px;font-size:12px}
+  .unread.on .big{color:#d32f2f}
+  @media (max-width:240px){.tile{margin:5px 5px 0;padding:7px 8px}.big{font-size:26px}header b{font-size:13px}}
+  @media (max-height:200px){.hide-short{display:none}}
+  @media (prefers-color-scheme:dark){body{background:#0b1226;color:#e6edff}.tile{background:#111b3a;border-color:#2a3f7a}}
+</style>
+</head>
+<body>
+<header><b>ARE ミニ</b><button type="button" class="btn ghost" id="refresh" aria-label="更新">🔄</button></header>
+
+<section class="tile unread" id="uTile" aria-live="polite">
+  <div class="sub">💬 未読メッセージ</div>
+  <div class="row"><div class="big" id="uN">–</div><div class="sub" id="uSub">読みこみ中…</div></div>
+  <div style="margin-top:6px"><a class="btn" id="open" href="chat.html" target="_blank" rel="noopener">チャットを ひらく</a></div>
+</section>
+
+<section class="tile" id="wTile">
+  <div class="sub" id="wName">🌤 天気</div>
+  <div class="row"><div class="big" id="wIcon">–</div><div><div id="wTemp" style="font-weight:800">–</div><div class="sub" id="wSub"></div></div></div>
+</section>
+
+<section class="tile hide-short">
+  <div class="sub">🧠 今日の1問</div>
+  <div style="margin-top:4px"><a class="btn" href="https://arechat.github.io/LearnLab124/daily.html" target="_blank" rel="noopener">こたえる</a></div>
+</section>
+
+<script src="apikey.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var WMO = {0:["快晴","☀️"],1:["晴れ","🌤️"],2:["一部曇り","⛅"],3:["曇り","☁️"],45:["霧","🌫️"],48:["霧氷","🌫️"],51:["弱い霧雨","🌦️"],53:["霧雨","🌦️"],55:["強い霧雨","🌧️"],56:["凍る霧雨","🌧️"],57:["凍る霧雨","🌧️"],61:["小雨","🌦️"],63:["雨","🌧️"],65:["大雨","🌧️"],66:["凍る雨","🌧️"],67:["凍る雨","🌧️"],71:["小雪","🌨️"],73:["雪","❄️"],75:["大雪","❄️"],77:["雪の粒","🌨️"],80:["にわか雨","🌦️"],81:["にわか雨","🌧️"],82:["激しいにわか雨","⛈️"],85:["にわか雪","🌨️"],86:["大雪","❄️"],95:["雷雨","⛈️"],96:["雷雨","⛈️"],99:["激しい雷雨","⛈️"]};
+  function ago(t){ if(!t) return ""; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "たった今" : m < 60 ? m + "分前" : Math.round(m / 60) + "時間前"; }
+  // 未読：チャットが 控えに 書いた 数を 読むだけ（新しい通信は しません）
+  function unread(){
+    if(!window.caches){ $("uSub").textContent = "このブラウザでは 見られません"; return; }
+    caches.open("are-prefs").then(function(c){ return c.match(new URL("are-badge.json", location.href).href); }).then(function(r){ return r ? r.json() : null; }).then(function(j){
+      var n = j ? Math.max(0, Number(j.n) || 0) : null;
+      $("uN").textContent = n === null ? "–" : String(n);
+      $("uTile").classList.toggle("on", n > 0);
+      $("uSub").textContent = n === null ? "まだ 分かりません（チャットを 一度 ひらいてください）" : n === 0 ? "未読は ありません" + (j.t ? "（" + ago(j.t) + "）" : "") : "件の 未読" + (j.t ? "（" + ago(j.t) + "）" : "");
+      try{ document.title = (n ? "(" + n + ") " : "") + "ARE ミニ画面"; }catch(_e){}
+    }).catch(function(){ $("uSub").textContent = "読みとれませんでした"; });
+  }
+  // 天気：チャットで えらんだ 地域（都道府県）の きょうの天気。すでにある GAS（Googleドライブ側）から 読む。Supabase は つかいません
+  function weather(){
+    var base = String((window.ARE_CONFIG || {}).adsUrl || "").trim(), pref = "13";
+    try{ pref = localStorage.getItem("are_weather_pref") || "13"; }catch(_e){}
+    if(!base){ $("wSub").textContent = "天気を 読めません"; return; }
+    fetch(base + "?action=info&kind=weather&key=" + encodeURIComponent(pref), {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(j){
+      var p = j && j.ok && j.payload, c = p && p.current, d = p && p.daily;
+      if(!c || !d) throw new Error("bad");
+      var w = WMO[c.weather_code] || ["不明","❔"], prob = d.precipitation_probability_max && d.precipitation_probability_max[0];
+      $("wName").textContent = "🌤 " + String(p.name || "天気");
+      $("wIcon").textContent = w[1];
+      $("wTemp").textContent = w[0] + " " + Math.round(c.temperature_2m) + "℃";
+      $("wSub").textContent = "最高 " + Math.round(d.temperature_2m_max[0]) + "℃ / 最低 " + Math.round(d.temperature_2m_min[0]) + "℃" + (prob != null ? " ・雨 " + prob + "%" : "");
+    }).catch(function(){ $("wSub").textContent = "天気を 読めませんでした（ネットを 確認）"; });
+  }
+  function all(){ unread(); weather(); }
+  $("refresh").addEventListener("click", all);
+  all(); setInterval(unread, 30000); setInterval(weather, 30 * 60 * 1000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) unread(); });
+  if("serviceWorker" in navigator){ window.addEventListener("load", function(){ try{ navigator.serviceWorker.register("sw.js", {scope: "./"}).catch(function(){}); }catch(_e){} }); }
+})();
+</script>
+</body>
+</html>

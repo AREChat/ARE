@@ -5,8 +5,14 @@
  "start_url": "chat.html",
  "scope": "./",
  "display": "standalone",
- "display_override": ["fullscreen", "standalone"],
- "launch_handler": {"client_mode": "focus-existing"},
+ "display_override": [
+  "fullscreen",
+  "standalone",
+  "minimal-ui"
+ ],
+ "launch_handler": {
+  "client_mode": "focus-existing"
+ },
  "background_color": "#2563eb",
  "theme_color": "#2563eb",
  "lang": "ja",
@@ -27,5 +33,68 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "shortcuts": [
+  {
+   "name": "チャット",
+   "short_name": "チャット",
+   "description": "チャットを ひらく",
+   "url": "chat.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "ミニ画面（未読・天気）",
+   "short_name": "ミニ画面",
+   "description": "未読の数と天気だけの 小さな画面",
+   "url": "mini.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "投稿する",
+   "short_name": "投稿",
+   "description": "投稿の画面を ひらく",
+   "url": "chat.html?tab=posts",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "share-receive",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "files",
+     "accept": [
+      "image/*",
+      "video/*",
+      "audio/*",
+      "application/pdf",
+      "text/plain"
+     ]
+    }
+   ]
+  }
+ }
 }

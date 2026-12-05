@@ -156,3 +156,5 @@ chat-suggest.js
 chat-fullscreen.js
 chat-android.js
 chat-fast.js
+are-info-core.js
+chat-pwa.js

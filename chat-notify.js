@@ -143,7 +143,7 @@ function nfAppBadge(total){
         if(nf.lastAppBadge === total) return; nf.lastAppBadge = total;
         if(total > 0 && navigator.setAppBadge) navigator.setAppBadge(Math.min(total,999)).catch(() => {});
         else if(!total && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
-        if(window.caches) caches.open("are-prefs").then((c) => c.put(new URL("are-badge.json", location.href).href, new Response(JSON.stringify({n: Math.min(total,999)}), {headers: {"Content-Type": "application/json"}}))).catch(() => {});
+        if(window.caches) caches.open("are-prefs").then((c) => c.put(new URL("are-badge.json", location.href).href, new Response(JSON.stringify({n: Math.min(total,999), t: Date.now()}), {headers: {"Content-Type": "application/json"}}))).catch(() => {});
     }catch(_e){}
 }
 
