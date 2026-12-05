@@ -118,10 +118,9 @@
   }
   var avoidT = 0;
   function sigAvoidSoon(){ clearTimeout(avoidT); avoidT = setTimeout(sigAvoid, 400); }
-  function sigChip(lv){
-    var bg = lv >= 5 ? "#1b8a3a" : lv === 4 ? "#1565c0" : "#e65100", lit = lv >= 5 ? 4 : lv === 4 ? 3 : 2, s = "";
-    for(var i = 1; i <= 4; i++) s += '<i style="display:inline-block;width:3px;height:' + (2 + i * 2) + 'px;margin-right:1px;border-radius:1px;background:#fff;opacity:' + (i <= lit ? 1 : 0.3) + '"></i>';
-    return '<span class="areSig" data-lv="' + lv + '" style="display:inline-flex;align-items:flex-end;gap:3px;background:' + bg + ';color:#fff;border-radius:999px;padding:2px 7px 2px 6px;line-height:1.2"><span style="display:inline-flex;align-items:flex-end;height:10px">' + s + '</span><b style="font:800 11px/1 system-ui,sans-serif;letter-spacing:.2px">' + lv + 'G</b></span>';
+  function sigChip(lv){   // 「4G」の 文字だけ（アイコンは なし）
+    var bg = lv >= 5 ? "#1b8a3a" : lv === 4 ? "#1565c0" : "#e65100";
+    return '<span class="areSig" data-lv="' + lv + '" style="display:inline-flex;align-items:center;background:' + bg + ';color:#fff;border-radius:999px;padding:3px 8px;line-height:1.2"><b style="font:800 11px/1 system-ui,sans-serif;letter-spacing:.2px">' + lv + 'G</b></span>';
   }
   function paint(){
     if(!document.body) return;
@@ -139,8 +138,8 @@
     var msg = "";
     badge.style.padding = ""; badge.style.boxShadow = "0 2px 8px rgba(0,0,0,.35)";
     if(NEED && lv < 5){
-      msg = base === "login.html" ? "📶 ログイン・チャットは Wi-Fi必須" : "📶 Wi-Fi必須";
-      badge.style.background = lv === 3 ? "#c62828" : "#ffb300"; badge.style.color = lv === 3 ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px 3px 4px";
+      msg = base === "login.html" ? "ログイン・チャットは Wi-Fi必須" : "Wi-Fi必須";
+      badge.style.background = lv === 3 ? "#c62828" : "#ffb300"; badge.style.color = lv === 3 ? "#fff" : "#2b1b00"; badge.style.padding = "3px 10px";
     }else{
       badge.style.background = "transparent"; badge.style.boxShadow = "none"; badge.style.padding = "0";
     }
