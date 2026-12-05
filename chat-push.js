@@ -151,6 +151,13 @@ async function pushDiagnose(){
     const perm = typeof Notification !== "undefined" ? Notification.permission : "denied";
     add(perm === "granted", "通知が「許可」されている（いま：" + ({granted:"許可", denied:"ブロック", default:"まだ聞いていない"}[perm] || perm) + "）",
         perm === "denied" ? (ios ? "「設定」アプリ → 通知 → ARE → 「通知を許可」をオンにしてください。" : android ? "Chrome の ⋮ → 設定 → サイトの設定 → 通知 → このサイトを「許可」にしてください。（アプリの場合は、端末の設定 → アプリ → ARE／Chrome → 通知 をオン）" : "アドレスバーの 🔒（または ⓘ）→ 通知 → 「許可」にしてください。") : "下の「通知をオンにする」を押して、出てきた確認で「許可」を選んでください。");
+    // アイコンの右上の数字（バッジ）：端末ごとに、出る条件がちがう
+    try{
+        const hasBadge = typeof navigator.setAppBadge === "function";
+        if(ios) add(stand && perm === "granted", "アイコンの数字：ホーム画面のアプリで、通知が「許可」されている（iPhone は、許可していないと数字が出ません）", "「設定」アプリ → 通知 → ARE で「バッジ」もオンにしてください。ホーム画面のアプリとして開き、通知を許可すると数字が出ます。");
+        else if(android) add(perm === "granted" && !!feat.push.sub, "アイコンの印：通知が届く設定になっている（Android は、数字ではなく「点」で出ます。通知が残っている間だけ点がつきます）", "「通知をオンにする」を押してください。それでも出ないときは、「設定」→ アプリ → ARE → 通知 →「アイコンバッジ（通知ドット）」をオンにしてください。");
+        else add(hasBadge, "アイコンの数字：このブラウザは、アプリの数字表示に対応している", "アプリとしてインストールした Chrome・Edge で表示されます。");
+    }catch(_e){}
     add(!!feat.push.sub, "この端末が、通知の受け取りに登録されている", "「通知をオンにする」を押してください。");
     let saved = false;
     try{

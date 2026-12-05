@@ -138,9 +138,9 @@ function nfLabel(n){ return n > 99 ? "99+" : String(n); }
 function nfTotal(){ return Object.values(feat.unread).reduce((a, b) => a + b, 0); }
 
 /** アプリのアイコンの右上に出す未読件数（アプリとして入れたとき。件数は、閉じている間にも通知で増える） */
-function nfAppBadge(total){
+function nfAppBadge(total, force){
     try{
-        if(nf.lastAppBadge === total) return; nf.lastAppBadge = total;
+        if(nf.lastAppBadge === total && !force) return; nf.lastAppBadge = total;
         if(total > 0 && navigator.setAppBadge) navigator.setAppBadge(Math.min(total,999)).catch(() => {});
         else if(!total && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
         if(window.caches) caches.open("are-prefs").then((c) => c.put(new URL("are-badge.json", location.href).href, new Response(JSON.stringify({n: Math.min(total,999), t: Date.now()}), {headers: {"Content-Type": "application/json"}}))).catch(() => {});
@@ -317,8 +317,11 @@ function initNotify(){
         if(ids !== nf.rooms){ nf.rooms = ids; nfRecount(); }
     };
     addRoomHook((room) => { if(room) nfMarkSeen(room.id); });
+    // スマホは、アプリを離れるとき（ホームへ戻る・切りかえる）に、アイコンの数字をもう一度つけ直す（OS側で消えていることがあるため）
+    const nfReBadge = () => { try{ nfAppBadge(nfTotal(), true); }catch(_e){} };
+    window.addEventListener("pagehide", nfReBadge);
     document.addEventListener("visibilitychange", () => {
-        if(document.hidden) return;
+        if(document.hidden){ nfReBadge(); return; }
         if(state.currentRoom) nfMarkSeen(state.currentRoom.id);
         nfRecount();
     });
