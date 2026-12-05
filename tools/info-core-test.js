@@ -1,0 +1,28 @@
+const vm=require('vm'),fs=require('fs');const ctx={};ctx.self=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..','are-info-core.js'),'utf8'),ctx);
+const C=ctx.AREInfoCore;let ok=0,ng=0;const t=(n,c)=>{c?ok++:(ng++,console.log('NG',n))};
+const ADS='https://script.google.com/macros/s/AKfyc_test-1/exec';
+const now=new Date(2026,11,5,9,0,0);const today=C.ymd(now);
+const W=(p,c,time)=>({ok:true,payload:{name:'東京都',daily:{time:[time||today],precipitation_probability_max:[p],weather_code:[c]}}});
+const fj=(map)=>async(u)=>{for(const k in map) if(u.includes(k)){ if(map[k]==='ERR') throw new Error('x'); return map[k];} return {ok:false}};
+(async()=>{
+ let r=await C.run({weather:true,pref:'13',hour:7,ads:ADS},fj({'kind=weather':W(80,63)}),now);
+ t('雨→通知',r.notes.length===1&&/雨/.test(r.notes[0].title)&&/80%/.test(r.notes[0].body)); t('1日1回の印',r.st.last.w===today);
+ r=await C.run(r.st,fj({'kind=weather':W(80,63)}),now); t('同じ日は出さない',r.notes.length===0);
+ r=await C.run({weather:true,pref:'13',hour:7,ads:ADS},fj({'kind=weather':W(10,1)}),now); t('晴れは出さない',r.notes.length===0&&r.st.last.w===today);
+ r=await C.run({weather:true,pref:'13',hour:7,ads:ADS},fj({'kind=weather':W(30,73)}),now); t('雪',r.notes.length===1&&/雪/.test(r.notes[0].title));
+ r=await C.run({weather:true,pref:'13',hour:10,ads:ADS},fj({'kind=weather':W(90,63)}),now); t('時刻前は出さない',r.notes.length===0&&!r.st.last.w);
+ r=await C.run({weather:true,pref:'13',hour:7,ads:ADS},fj({'kind=weather':W(90,63,'2000-01-01')}),now); t('古いデータは出さない',r.notes.length===0);
+ r=await C.run({weather:true,pref:'13',hour:7,ads:ADS},fj({'kind=weather':'ERR'}),now); t('つながらない→出さず・印もつけない',r.notes.length===0&&!r.st.last.w);
+ r=await C.run({weather:false,transit:false,pref:'13',hour:7,ads:ADS},fj({}),now); t('オフなら何もしない',r.notes.length===0);
+ r=await C.run({weather:true,pref:'13',hour:7,ads:'http://evil.example/'},fj({'kind=weather':W(90,63)}),now); t('GASのURL以外は拒否',r.notes.length===0);
+ r=await C.run({weather:true,pref:'../x',hour:7,ads:ADS},fj({'kind=weather':W(90,63)}),now); t('地域コードが不正は拒否',r.notes.length===0);
+ const TR=(lines)=>({ok:true,payload:{lines}});
+ let st={transit:true,ads:ADS};
+ r=await C.run(st,fj({'kind=transit':TR([{name:'浅草線',text:'平常どおり運転しています。'},{name:'三田線',text:'平常運転'}])}),now); t('平常なら出さない',r.notes.length===0);
+ r=await C.run(st,fj({'kind=transit':TR([{name:'浅草線',text:'人身事故のため、運転を見合わせています。'},{name:'三田線',text:'平常どおり運転しています。'}])}),now); t('遅れ→通知',r.notes.length===1&&/浅草線/.test(r.notes[0].body)&&!/三田線/.test(r.notes[0].body));
+ r=await C.run(r.st,fj({'kind=transit':TR([{name:'浅草線',text:'人身事故のため、運転を見合わせています。'}])}),now); t('同じ内容はくり返さない',r.notes.length===0);
+ r=await C.run(r.st,fj({'kind=transit':TR([{name:'浅草線',text:'平常どおり運転しています。'}])}),now); t('回復で印を消す',r.notes.length===0&&r.st.last.t==='');
+ r=await C.run(r.st,fj({'kind=transit':TR([{name:'浅草線',text:'遅延が発生しています。'}])}),now); t('また乱れたら出す',r.notes.length===1);
+ r=await C.run({transit:true,ads:ADS},fj({'kind=transit':{ok:false}}),now); t('取れないときは何もしない',r.notes.length===0);
+ console.log('OK',ok,'NG',ng);
+})();

@@ -38,6 +38,8 @@ var MAX_AUTH_FAILS = 40;   // 合言葉の まちがいが 1日で これを こ
 
 function doPost(e) {
   try {
+    // ★ アプリ化（PWA）追加分（pwa-extra.gs）：おしらせ板・合言葉セーブ。入れていなくても、AIbot の動きは 変わりません。
+    if (typeof pwaxHandle_ === 'function') { var pw = pwaxHandle_(e); if (pw) return pw; }
     // ★ ハブ追加分（hub-extra.gs）：通知・Office書き出し・テスト結果の受け口。action がついているものだけ、ここで渡す。
     //   hub-extra.gs を入れていなくても、AIbot の動きは 変わりません。
     if (typeof hubxParse_ === 'function') {
@@ -203,6 +205,7 @@ function cleanAd_(t) {
 
 // ブラウザで URL を 開いたときの かんたんな 返事（動作確認用。中身は 何も 見せません）
 function doGet(e) {
+  if (typeof pwaxGet_ === 'function') { var pg = pwaxGet_(e && e.parameter); if (pg) return pg; }   // アプリ化追加分（?action=pwa&op=notice）
   if (typeof hubxGet_ === 'function') { var h = hubxGet_(e && e.parameter); if (h) return h; }   // ハブ追加分（?action=ci など）
   return out_({ ok: true, name: 'AIbot' });
 }
