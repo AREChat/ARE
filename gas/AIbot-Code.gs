@@ -42,6 +42,8 @@ function doPost(e) {
     if (typeof pwaxHandle_ === 'function') { var pw = pwaxHandle_(e); if (pw) return pw; }
     // ★ 意見箱（feedback-extra.gs）：匿名の ご意見の受け口。入れていなくても、AIbot の動きは 変わりません。
     if (typeof fbxHandle_ === 'function') { var fb = fbxHandle_(e); if (fb) return fb; }
+    // ★ 今日のチャレンジ（daily-extra.gs）：ニックネームだけの ランキング。入れていなくても、AIbot の動きは 変わりません。
+    if (typeof dlyxHandle_ === 'function') { var dl = dlyxHandle_(e); if (dl) return dl; }
     // ★ ハブ追加分（hub-extra.gs）：通知・Office書き出し・テスト結果の受け口。action がついているものだけ、ここで渡す。
     //   hub-extra.gs を入れていなくても、AIbot の動きは 変わりません。
     if (typeof hubxParse_ === 'function') {
@@ -208,6 +210,7 @@ function cleanAd_(t) {
 // ブラウザで URL を 開いたときの かんたんな 返事（動作確認用。中身は 何も 見せません）
 function doGet(e) {
   if (typeof pwaxGet_ === 'function') { var pg = pwaxGet_(e && e.parameter); if (pg) return pg; }   // アプリ化追加分（?action=pwa&op=notice）
+  if (typeof dlyxGet_ === 'function') { var dg = dlyxGet_(e && e.parameter); if (dg) return dg; }   // 今日のチャレンジ（?action=daily&op=board）
   if (typeof hubxGet_ === 'function') { var h = hubxGet_(e && e.parameter); if (h) return h; }   // ハブ追加分（?action=ci など）
   return out_({ ok: true, name: 'AIbot' });
 }
