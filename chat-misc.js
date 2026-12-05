@@ -55,7 +55,7 @@ async function loadMoodConfig(){
     feat.mood.cfg = {moodHoldHours:Number(cfg.moodHoldHours) || 3, keywords:cfg.keywords && typeof cfg.keywords === "object" ? cfg.keywords : MOOD_DEFAULT.keywords, time:cfg.time && typeof cfg.time === "object" ? cfg.time : MOOD_DEFAULT.time};
 }
 function moodCfg(){ return feat.mood.cfg || MOOD_DEFAULT; }
-function moodAutoOn(){ return prefGet("are_autotheme", "0") === "1"; }
+function moodAutoOn(){ return prefGet("are_autotheme", "1") === "1"; }   // はじめから オン（自分でオフにした人は そのまま）
 
 function timeSlotTheme(date){
     const h = date.getHours() + date.getMinutes() / 60, slots = moodCfg().time;
