@@ -12,7 +12,7 @@
 // ・新しい版が入ったら、古い控えをすべて消す
 
 importScripts("precache-manifest.js", "sw-core.js");
-const CACHE = "are-v303-20261205";
+const CACHE = "are-v304-20261205";
 // オフライン用: 画面の骨組み（html/js/css/json）を 最初に まとめて保存 / 画像・音楽は「オフライン準備」ボタンで are-media に保存（sw-core.js）
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4)$/i;
@@ -147,13 +147,28 @@ function quietNow(q){
 self.addEventListener("periodicsync", (event) => {
   if(event.tag === "are-bg-refresh") event.waitUntil(self.registration.update().catch(() => {}));
 });
+// ===== アイコンの右上に出す「未読の件数」（アプリとして入れたときに見える。画面が閉じていても、通知が来るたびに増やす） =====
+async function swBadgeRead(){
+    try{ const c = await caches.open("are-prefs"), r = await c.match(new URL("are-badge.json", self.registration.scope).href); if(r){ const j = await r.json(); return Math.max(0, Number(j && j.n) || 0); } }catch(_e){}
+    return 0;
+}
+async function swBadgeSet(n){
+    n = Math.max(0, Math.min(999, Math.floor(Number(n) || 0)));
+    try{ const c = await caches.open("are-prefs"); await c.put(new URL("are-badge.json", self.registration.scope).href, new Response(JSON.stringify({n}), {headers: {"Content-Type": "application/json"}})); }catch(_e){}
+    try{
+        const nav = self.navigator;
+        if(n > 0 && nav && typeof nav.setAppBadge === "function") await nav.setAppBadge(n);
+        else if(nav && typeof nav.clearAppBadge === "function") await nav.clearAppBadge();
+    }catch(_e){}
+}
+
 self.addEventListener("push", (event) => {
     let data = {};
     try{ data = event.data ? event.data.json() : {}; }catch(_e){ data = {body: event.data ? event.data.text() : ""}; }
     // 既読になったとき：ポップアップを出さず、他の端末に出ている同じチャットの通知だけ消す
     if(data.type === "clear"){
         const tag = String(data.tag || (data.room ? "room-" + data.room : ""));
-        if(tag) event.waitUntil(self.registration.getNotifications({tag}).then((list) => list.forEach((n) => n.close())));
+        if(tag) event.waitUntil(self.registration.getNotifications({tag}).then((list) => { list.forEach((n) => n.close()); return self.registration.getNotifications(); }).then((rest) => swBadgeSet(Math.min(rest.length, 999))));
         return;
     }
     // 着信（アプリ・ブラウザを閉じていても、電話のように鳴らす）
@@ -204,6 +219,7 @@ self.addEventListener("push", (event) => {
         if(seen && morning) list.forEach((c) => { try{ c.postMessage({type: "morning-alarm"}); }catch(_e){} });
         if(!apple && seen && data.tag !== "are-test") return;   // テスト通知は、画面を見ていても必ず出す
         await self.registration.showNotification(title, options);
+        if(data.tag !== "are-test") await swBadgeSet((await swBadgeRead()) + 1);
     })());
 });
 
