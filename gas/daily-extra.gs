@@ -96,7 +96,7 @@ function dlyxBoard_() {
 // ニックネーム：1〜12文字。URL・メール・電話番号っぽい並び・きつい言葉は 使えない
 var DLYX_BAD = ['死ね', 'しね', '殺', 'ころす', 'ばか', 'バカ', 'あほ', 'アホ', 'きもい', 'キモ', 'うざ', 'ウザ', 'くず', 'クズ', 'ちんこ', 'まんこ', 'えろ', 'エロ', 'セックス', 'おっぱい', 'fuck', 'shit', 'bitch', 'dick', 'porn', 'sex', 'nazi', 'kill'];
 function dlyxNick_(raw) {
-  var s = String(raw == null ? '' : raw).replace(/[\u0000-\u001F\u007F​-‏‪-‮⁦-⁩﻿]/g, '').replace(/\s+/g, ' ').trim();
+  var s = String(raw == null ? '' : raw).replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
   if (s.length < 1 || s.length > 12) return null;
   var low = s.toLowerCase().replace(/[\s_.\-*]/g, '');
   if (/https?:|www\.|\.com|\.jp|\.net|@|＠/.test(low)) return null;
