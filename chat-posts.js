@@ -5,6 +5,14 @@ feat.posts = []; feat.postProfiles = new Map(); feat.postFiles = []; feat.postLi
 // 投稿リアクション：ふだん出す4種類＋「＋」で全種類（虫は入れない）
 const POST_REACTIONS_DEFAULT = ["👍","❤️","😂","😢"];
 const POST_REACTIONS_ALL = ["👍","👎","👏","🙌","👐","🤲","🙏","✍️","💪","🤝","👋","❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💖","💗","💘","💝","💕","💞","💓","💔","😀","😄","😁","😆","😅","😂","🤣","☺️","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😝","😜","🤪","🤔","🤨","😐","😑","😶","🙄","😏","😒","😞","😔","😟","😕","🙁","☹️","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤭","🤫","🤥","😴","🤤","😪","🎉","🎊","✨","🎈","🎁","🥳","🔥","💯","😮","😲","😯","😎","👀"];
+// ★ サーバー（データベース）が いま うけつける 絵文字だけを ピッカーに 出す（それ以外を 押すと invalid_emoji で 失敗するため）。
+//   ・投稿（post_reactions の CHECK）… 6種 ／ チャット（toggle_reaction）… 8種
+//   ・sql/reaction_emoji_v1.sql を データベースに 流したら、REACTION_WIDE を true にすると 全種類（POST_REACTIONS_ALL）が 使える
+//   ・ずれは node tools/check-reaction-emoji.js で 見つかる
+const REACTION_WIDE = false;
+const POST_REACTIONS_OK = ["👍","❤️","😂","😮","😢","🎉"];
+const MSG_REACTIONS_OK = ["👍","❤️","😂","😮","😢","🙏","🎉","👀"];
+const POST_PICK_LIST = REACTION_WIDE ? POST_REACTIONS_ALL : POST_REACTIONS_OK;
 
 async function loadPosts(reset){
     const client = requireClient();
@@ -101,7 +109,7 @@ function renderPosts(){
             '<div class="post-reactions">' + quickEmojis.map(rxChip).join("") +
             '<button type="button" class="post-reaction post-emoji-more' + (pickerOpen ? ' on' : '') + '" data-emoji-toggle="' + escapeHtml(post.id) + '" aria-expanded="' + pickerOpen + '" aria-label="ほかの絵文字">＋</button>' +
             '<button type="button" class="post-comment-toggle" data-comment-toggle="' + escapeHtml(post.id) + '">💬 ' + comments.length + '</button></div>' +
-            (pickerOpen ? '<div class="post-emoji-picker">' + POST_REACTIONS_ALL.map((emoji) => '<button type="button" class="post-emoji-pick' + (social.mine === emoji ? ' on' : '') + '" data-reaction="' + emoji + '" data-post="' + escapeHtml(post.id) + '">' + emoji + '</button>').join("") + '</div>' : "") +
+            (pickerOpen ? '<div class="post-emoji-picker">' + POST_PICK_LIST.map((emoji) => '<button type="button" class="post-emoji-pick' + (social.mine === emoji ? ' on' : '') + '" data-reaction="' + emoji + '" data-post="' + escapeHtml(post.id) + '">' + emoji + '</button>').join("") + '</div>' : "") +
             (feat.commentOpen.has(post.id) ? '<div class="post-comments">' + visibleComments.map((comment) => '<div class="post-comment">' + miniAvatar(feat.commentProfiles.get(comment.author_id)) + '<div><button class="post-name" type="button" data-comment-author="' + escapeHtml(comment.author_id) + '">' + escapeHtml(profileDisplayName(feat.commentProfiles.get(comment.author_id))) + '</button> <span class="post-time">' + escapeHtml(formatDateTime(comment.created_at)) + '</span><div>' + escapeHtml(comment.body) + '</div></div>' + (comment.author_id === state.user.id ? '<button type="button" class="post-comment-delete" data-comment-delete="' + escapeHtml(comment.id) + '" aria-label="コメントを削除">×</button>' : '') + '</div>').join("") + (comments.length > 3 ? '<div class="meta">新しいコメント3件を表示しています</div>' : '') + '<div class="post-comment-compose"><textarea rows="2" maxlength="500" data-comment-input="' + escapeHtml(post.id) + '" placeholder="コメントを入力（500文字まで）"></textarea><button type="button" class="button-secondary" data-comment-post="' + escapeHtml(post.id) + '">送信</button></div></div>' : '') +
             '<div class="post-actions">' + (post.visibility !== "private" ? '<button type="button" data-postshare="' + escapeHtml(post.id) + '">🔗 共有</button>' : '') + (own ? '<button type="button" data-postedit="' + escapeHtml(post.id) + '">✏ 編集</button><button type="button" data-postdel="' + escapeHtml(post.id) + '">削除</button>' + (Object.values(social.counts).reduce((a,b) => a + b,0) > 0 ? '<button type="button" data-postlikes="' + escapeHtml(post.id) + '">👍 いいね（' + Object.values(social.counts).reduce((a,b) => a + b,0) + '）</button>' : '') : '<button type="button" data-postreport="' + escapeHtml(post.id) + '">🚩 通報</button>' + (feat.isAdmin ? '<label class="post-select"><input type="checkbox" data-post-select="' + escapeHtml(post.id) + '"' + (feat.postSelect.has(post.id) ? " checked" : "") + '> 選択</label><button type="button" data-postadmin="' + escapeHtml(post.id) + '">管理者として削除</button>' : '')) + '</div></article>';
     }).join("");
