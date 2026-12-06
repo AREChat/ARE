@@ -59,19 +59,7 @@
             });
         }});
 
-    // ===== 9. AREカード：しんけいすいじゃく =====
-    G.push({id: "memory", icon: "🃏", n: ["AREカード 〜しんけいすいじゃく〜", "ARE Cards: Memory Match", "ARE卡牌 〜翻牌配对〜", "ARE 카드 〜짝 맞추기〜"],
-        d: ["おなじ 絵の カードを そろえよう。 かいすうに かぎりが あるよ。", "Match all the pairs within the move limit.", "在步数限制内配对所有相同图案。", "횟수 제한 안에 같은 그림을 모두 맞추세요."],
-        how: ["カードを 2まい めくる。 おなじなら そのまま。 ちがえば もどる。", "Flip two cards. Matching pairs stay open.", "翻开两张牌，相同则保持翻开。", "카드를 두 장 뒤집어요. 같으면 그대로 열려 있어요."],
-        start(c){
-            const E = ["🍎", "🍌", "🍇", "🍓", "🍒", "🍑", "🍉", "🍍", "🥝", "🍋", "🥕", "🌽"], pairs = Math.min(12, 3 + c.stage), lim = pairs * 2 + 6 - Math.floor(c.stage / 2) + c.party.length * 2; let moves = 0, first = -1, lock = false, found = 0;
-            const deck = []; for(let i = 0; i < pairs; i++){ deck.push(E[i], E[i]); } for(let i = deck.length - 1; i > 0; i--){ const j = Math.floor(c.rng() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-            const cols = deck.length <= 12 ? 4 : 6, grid = el("div", "display:grid;grid-template-columns:repeat(" + cols + ",1fr);gap:6px;max-width:360px;margin:6px auto"); c.host.appendChild(grid); const B = [];
-            deck.forEach((e, i) => { const b = btn("❓", () => { if(lock || b.dataset.o) return; b.textContent = e; b.dataset.o = "1"; if(first < 0){ first = i; return; } moves++; const a = first; first = -1; c.hud("🔁 " + moves + "/" + lim, "✔ " + found + "/" + pairs);
-                if(deck[a] === e){ found++; c.hud(undefined, "✔ " + found + "/" + pairs); if(found >= pairs) c.end(true, Math.max(0, lim - moves) * 20 + 200); } else { lock = true; c.wait(() => { B[a].textContent = "❓"; B[i].textContent = "❓"; delete B[a].dataset.o; delete b.dataset.o; lock = false; if(moves >= lim) c.end(false); }, 700); } if(moves >= lim && deck[a] === e && found < pairs) c.end(false); }, "font-size:1.7em;padding:10px 0;border-radius:10px"); B.push(b); grid.appendChild(b); });
-            c.hud("🔁 0/" + lim, "✔ 0/" + pairs);
-        }});
-
+    G.push({id: "ranch", icon: "⏳", n: "ranch", d: "", how: "", ph: 1});
     // ===== 10. AREラン：とびこえながら はしる =====
     G.push({id: "runner", icon: "🏃", n: ["AREラン 〜とびこえ ダッシュ〜", "ARE Run: Hurdle Dash", "ARE跑酷 〜跨越冲刺〜", "ARE 런 〜장애물 달리기〜"],
         d: ["タップで ジャンプして ブロックを よけながら ゴールまで はしろう。", "Jump over blocks and run to the goal.", "点击跳跃，躲避方块冲向终点。", "탭으로 점프해 블록을 피하며 골인!"],

@@ -5,21 +5,7 @@
     const el = (tag, css, html) => { const e = document.createElement(tag); if(css) e.style.cssText = css; if(html !== undefined) e.innerHTML = html; return e; };
     const btn = (label, fn, css) => { const b = el("button", css || ""); b.type = "button"; b.innerHTML = label; b.addEventListener("click", fn); return b; };
 
-    // ===== 16. AREスライド：スライドパズル =====
-    G.push({id: "slide", icon: "🧩", n: ["AREスライド 〜ならべかえ〜", "ARE Slide Puzzle", "ARE滑块 〜排列数字〜", "ARE 슬라이드 〜숫자 맞추기〜"],
-        d: ["すうじを 1から じゅんばんに ならべよう。 てかず（うごかした かいすう）に 気をつけて。", "Slide tiles into order 1, 2, 3… within the move limit.", "把数字按1、2、3…顺序排好，注意步数限制。", "숫자를 1부터 순서대로 맞추세요. 이동 횟수 제한이 있어요."],
-        how: ["あきマスの となりの タイルを タップで スライド。 うごかせる かいすうに かぎりが ある。", "Tap a tile next to the gap to slide it. Moves are limited.", "点击空格旁的方块滑动，步数有限。", "빈칸 옆 타일을 탭해 밀어요. 이동 횟수에 제한이 있어요."],
-        start(c){
-            const N = c.stage <= 3 ? 3 : c.stage <= 7 ? 3 : 4, shuffles = 8 + c.stage * 6; const B = []; for(let i = 1; i < N * N; i++) B.push(i); B.push(0);
-            let gap = N * N - 1, last = -1; for(let s = 0; s < shuffles; s++){ const gx = gap % N, gy = (gap / N) | 0, nb = []; if(gx > 0) nb.push(gap - 1); if(gx < N - 1) nb.push(gap + 1); if(gy > 0) nb.push(gap - N); if(gy < N - 1) nb.push(gap + N); const f = nb.filter((q) => q !== last), q = f[Math.floor(c.rng() * f.length)]; B[gap] = B[q]; B[q] = 0; last = gap; gap = q; }
-            let moves = shuffles * 2 + 12, solved = () => B.every((v, i) => i === N * N - 1 ? v === 0 : v === i + 1);
-            if(solved()){ const q = gap - 1 >= 0 && gap % N ? gap - 1 : gap + 1; B[gap] = B[q]; B[q] = 0; gap = q; }
-            const cell = N === 3 ? 90 : 72, grid = el("div", "display:grid;grid-template-columns:repeat(" + N + "," + cell + "px);gap:4px;justify-content:center;margin:8px auto"); c.host.appendChild(grid); const cells = [];
-            const paint = () => { cells.forEach((b, i) => { b.textContent = B[i] || ""; b.style.visibility = B[i] ? "visible" : "hidden"; }); c.hud("👣 " + moves, "🧩 " + N + "×" + N); };
-            for(let i = 0; i < N * N; i++){ const b = btn("", () => { const gx = gap % N, gy = (gap / N) | 0, x = i % N, y = (i / N) | 0; if(Math.abs(gx - x) + Math.abs(gy - y) !== 1) return; B[gap] = B[i]; B[i] = 0; gap = i; moves--; paint(); if(solved()) c.end(true, moves * 10 + 100); else if(moves <= 0) c.end(false); }, "height:" + cell + "px;font-size:2em;font-weight:800;border-radius:12px;padding:0;background:#3a5a9a"); cells.push(b); grid.appendChild(b); }
-            paint();
-        }});
-
+    G.push({id: "mbattle", icon: "⏳", n: "mbattle", d: "", how: "", ph: 1});
     // ===== 17. AREもぐら：でてくる ぬいぐるみを たたく =====
     G.push({id: "mole", icon: "🐹", n: ["AREもぐら 〜ぽこぽこ たたき〜", "ARE Whack-a-Hamster", "ARE打地鼠 〜啪啪啪〜", "ARE 두더지 〜콩콩 잡기〜"],
         d: ["でてきた ハムスターを タップ。 ばくだん💣は さわっちゃ ダメ！", "Tap the hamsters as they pop up. Never touch the bombs 💣!", "点击冒出来的仓鼠。不要碰炸弹💣！", "튀어나온 햄스터를 탭! 폭탄💣은 건드리면 안 돼요."],

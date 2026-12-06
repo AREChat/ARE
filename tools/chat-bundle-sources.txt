@@ -137,6 +137,12 @@ chat-passby-g1.js
 chat-passby-g2.js
 chat-passby-g3.js
 chat-passby-g4.js
+chat-passby-mdata.js
+chat-passby-kassen.js
+chat-passby-legend.js
+chat-passby-piece.js
+chat-passby-maze.js
+chat-passby-mranch.js
 chat-postshare.js
 chat-schedcontent.js
 chat-postplus.js

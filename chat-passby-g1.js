@@ -19,7 +19,7 @@
         {t: ["シカ公園", "Shika Park"], story: ["シカが たくさん いる こうえん。 かかりいんは「おこらせないでね」と いったのに、 ヒーローは シカを おこらせて しまった！", "シカせんべいの はこが ごっそり きえて いる。"], q: ["せんべいを ぬすめるのは？", "Who could steal the crackers?"], c: [["うりばの てんいん", "The shop clerk"], ["シカ", "A deer"], ["ミカ", "Mika"]], a: 0, e: ["てんいん", "Clerk"]},
         {t: ["ヤキモノ町", "Yakimono Town"], story: ["やきものを つくりに きた ふたり。 しゃちょうは「きみたちは だれだ？」と ふしぎそう。 そのとき こうじょうの おくで ものおとが した。", "いちばん たかい つぼが われて いた。"], q: ["つぼを われた ままに して かくしたのは？", "Who hid the broken jar?"], c: [["しゃちょう", "The president"], ["ヒーロー", "Hero"], ["ミカ", "Mika"]], a: 0, e: ["しゃちょう", "The president"]}
     ];
-    G.push({id: "legend", icon: "📜", n: ["ARE伝説 〜ヒーローの ぼうけん〜", "ARE Legend: Hero's Adventure", "ARE传说 〜英雄的冒险〜", "ARE 전설 〜히어로의 모험〜"],
+    PBG.addSub({id: "legend", icon: "📜", n: ["ARE伝説 〜ヒーローの ぼうけん〜", "ARE Legend: Hero's Adventure", "ARE传说 〜英雄的冒险〜", "ARE 전설 〜히어로의 모험〜"],
         d: ["ぜんこくの じけんを かいけつする かんたんRPG。 すれちがった NPCを なかまに できる。", "A simple RPG about solving cases across the land. Take NPC friends along.", "解决各地事件的简易RPG，可带上NPC做伙伴。", "전국의 사건을 해결하는 간단한 RPG. NPC를 동료로 데려갈 수 있어요."],
         how: ["はなしを よんで、「すいり」で なぞを とくか「たたかう」で はんにんに せまろう。 なかまが いると つよいよ。", "Read the story, then use Deduce or Fight. Party members make you stronger.", "读故事后，用“推理”或“战斗”接近真相。有伙伴更强。", "이야기를 읽고 ‘추리’나 ‘싸우기’로 범인을 몰아붙이세요. 동료가 있으면 더 강해요."],
         start(c){
@@ -70,7 +70,7 @@
         ["10011001", "11111111", "11011011", "11111111", "01111110", "01111110", "00100100", "01100110"], ["00011000", "00111100", "01111110", "11111111", "01111110", "00011000", "00011000", "00111100"], ["01100110", "11111111", "11111111", "11111111", "01111110", "00111100", "00011000", "00011000"]
     ];
     const clue = (line) => { const o = []; let n = 0; for(const ch of line){ if(ch === "1") n++; else if(n){ o.push(n); n = 0; } } if(n) o.push(n); return o.length ? o : [0]; };
-    G.push({id: "piece", icon: "🧩", n: ["AREパズル 〜ぬりえ ロジック〜", "ARE Puzzle: Logic Paint", "ARE拼图 〜涂色逻辑〜", "ARE 퍼즐 〜색칠 로직〜"],
+    PBG.addSub({id: "piece", icon: "🧩", n: ["AREパズル 〜ぬりえ ロジック〜", "ARE Puzzle: Logic Paint", "ARE拼图 〜涂色逻辑〜", "ARE 퍼즐 〜색칠 로직〜"],
         d: ["すうじの ヒントから かくれた 絵を ぬりだそう。", "Use the number hints to reveal the hidden picture.", "根据数字提示涂出隐藏的图画。", "숫자 힌트로 숨은 그림을 칠하세요."],
         how: ["すうじ＝つづけて ぬる マスの かず。 マスを タップで ぬる／もういちどで ×。 ぜんぶ あうと クリア。", "Numbers show runs of filled cells. Tap to fill, again for ×.", "数字表示连续涂格数。点击涂色，再点标×。", "숫자는 연속으로 칠할 칸 수. 탭하면 칠, 다시 탭하면 ×."],
         start(c){
@@ -87,45 +87,8 @@
             paint(); c.hud(c.T(["ぬって みよう", "Fill it in", "开始涂色", "칠해 보세요"]), n + "×" + n);
         }});
 
-    // ===== 3. ARE戦国（じゃんけん合戦）：じゃんけんで「かった かずが おおい ほう」が かち =====
-    G.push({id: "sengoku", icon: "⚔️", n: ["ARE戦国 〜じゃんけん合戦〜", "ARE Sengoku: Rock-Paper-Scissors War", "ARE战国 〜猜拳合战〜", "ARE 전국 〜가위바위보 전쟁〜"],
-        d: ["じゃんけんで かった かずが おおい ほうが しょうり！", "Whoever wins more rounds wins the battle!", "猜拳赢得回合多的一方获胜！", "가위바위보에서 이긴 횟수가 많은 쪽이 승리!"],
-        how: ["グー・チョキ・パーを えらぶ。 あいては くせが ある。 NPCの なかまは あいての つぎの 手を よんでくれる。", "Pick rock, scissors or paper. The foe has habits. NPC allies read the enemy's next hand.", "选择石头剪刀布。对手有习惯，NPC伙伴能预测对手下一手。", "가위바위보를 고르세요. 상대에게는 버릇이 있어요. NPC 동료가 다음 수를 읽어 줘요."],
-        start(c){
-            const R = 5 + Math.floor(c.stage / 2) * 2, H = ["✊", "✌️", "🖐"], hp = c.party.length;
-            let me = 0, en = 0, round = 0, last = -1, lastWin = -1, over = false;
-            const names = ["アシガル", "ノブナ", "ヒデヨ", "イエヤ", "ケンシ", "シンゲ", "モトナ", "マサム", "ヨシモ", "テンカ"];
-            const msg = el("div", "", ""); msg.className = "pbg-msg"; const row = el("div", ""); row.className = "pbg-row"; c.host.append(msg, row);
-            const pick = () => { const r = c.rng(); const s = c.stage; if(last >= 0 && r < .12 + s * .05) return (last + 1) % 3; if(lastWin >= 0 && r < .4 + s * .03) return (lastWin + 1) % 3; return Math.floor(c.rng() * 3); };
-            let nextE = pick();
-            const show = () => { c.hud(c.T(["ラウンド", "Round", "回合", "라운드"]) + " " + Math.min(round + 1, R) + "/" + R, "🧑 " + me + " − " + en + " 👹 " + names[c.stage - 1]); const hint = hp && c.rng() < .5 + hp * .15 ? c.T(["（なかまの よみ：あいては " + H[nextE] + " かも）", " (ally hint: " + H[nextE] + "?)", "（伙伴预测：" + H[nextE] + "？）", " (동료 예측: " + H[nextE] + "?)"]) : ""; msg.textContent = c.T(["てを えらんで！", "Choose!", "出拳吧！", "선택하세요!"]) + hint; };
-            H.forEach((h, i) => row.appendChild(btn("<span style='font-size:2em'>" + h + "</span>", () => {
-                if(over) return; const e = nextE; last = e; const d = (i - e + 3) % 3; let tx = H[i] + " vs " + H[e] + "  ";
-                if(d === 1){ me++; tx += c.T(["かち！", "Win!", "赢！", "승리!"]); lastWin = e; } else if(d === 2){ en++; tx += c.T(["まけ…", "Lose…", "输…", "패배…"]); lastWin = e; } else tx += c.T(["あいこ", "Draw", "平局", "무승부"]);
-                if(d === 0){ nextE = pick(); show(); msg.textContent = tx; return; }
-                round++; nextE = pick(); msg.textContent = tx;
-                if(round >= R || me > R / 2 || en > R / 2){ over = true; c.hud("", "🧑 " + me + " − " + en); c.wait(() => c.end(me > en, me * 100 + (me - en) * 50), 700); } else c.wait(show, 700);
-            })));
-            show();
-        }});
-
-    // ===== 4. ARE迷宮：きりの かかった めいろ。 カギを とって デグチへ =====
-    G.push({id: "meikyu", icon: "🗝️", n: ["ARE迷宮 〜きりの めいろ〜", "ARE Labyrinth: Foggy Maze", "ARE迷宫 〜迷雾迷宫〜", "ARE 미궁 〜안개 속 미로〜"],
-        d: ["きりで みえない めいろを すすみ、カギを みつけて ゴールへ。", "Find the key in the foggy maze and reach the goal.", "在迷雾迷宫中找到钥匙并到达终点。", "안개 낀 미로에서 열쇠를 찾아 출구로."],
-        how: ["やじるし キー／ボタン／スワイプで いどう。 🗝を とってから 🚪へ。 じかんぎれに ちゅうい。", "Move with arrow keys, buttons or swipes. Get 🗝 then reach 🚪 before time runs out.", "用方向键/按钮/滑动移动。先拿🗝再去🚪，注意时间。", "방향키/버튼/스와이프로 이동. 🗝을 얻은 뒤 🚪로. 시간 제한 주의."],
-        start(c){
-            const n = 7 + c.stage, cell = Math.floor(360 / (n * 2 + 1)), W = cell * (n * 2 + 1); const cv = c.canvas(W, W), g = cv.getContext("2d");
-            const M = Array.from({length: n * 2 + 1}, () => Array(n * 2 + 1).fill(1)), rr = c.rng;
-            const carve = (x, y) => { M[y][x] = 0; const d = [[2, 0], [-2, 0], [0, 2], [0, -2]].sort(() => rr() - .5); for(const [dx, dy] of d){ const nx = x + dx, ny = y + dy; if(nx > 0 && ny > 0 && nx < n * 2 && ny < n * 2 && M[ny][nx]) { M[y + dy / 2][x + dx / 2] = 0; carve(nx, ny); } } };
-            carve(1, 1); let px = 1, py = 1, key = false, tl = 50 + n * 6; const gx = n * 2 - 1, gy = n * 2 - 1; let kx = 1, ky = 1; for(let k = 0; k < 500; k++){ const x = 1 + Math.floor(rr() * n) * 2, y = 1 + Math.floor(rr() * n) * 2; if(Math.abs(x - 1) + Math.abs(y - 1) > n) { kx = x; ky = y; break; } }
-            const R = 3 + (c.stage < 5 ? 2 : 0) + c.party.length;
-            const draw = () => { g.fillStyle = "#0a0f20"; g.fillRect(0, 0, W, W); for(let y = 0; y < M.length; y++) for(let x = 0; x < M.length; x++){ const d = Math.hypot(x - px, y - py); if(d > R + .5) continue; const a = Math.max(.12, 1 - d / (R + 1)); g.globalAlpha = a; g.fillStyle = M[y][x] ? "#3d4a7a" : "#1d2748"; g.fillRect(x * cell, y * cell, cell, cell); } g.globalAlpha = 1; g.font = Math.floor(cell * .9) + "px serif"; g.textBaseline = "top"; if(!key && Math.hypot(kx - px, ky - py) <= R) g.fillText("🗝", kx * cell, ky * cell); if(Math.hypot(gx - px, gy - py) <= R) g.fillText("🚪", gx * cell, gy * cell); g.fillText("🧑", px * cell, py * cell); c.hud(c.T(["のこり", "Time", "剩余", "남은 시간"]) + " " + Math.ceil(tl) + "s", key ? "🗝" : ""); };
-            const mv = (dx, dy) => { const nx = px + dx, ny = py + dy; if(M[ny] && M[ny][nx] === 0){ px = nx; py = ny; if(px === kx && py === ky) key = true; if(px === gx && py === gy){ if(key) c.end(true, Math.round(tl * 10) + c.stage * 30); else c.hud(undefined, c.T(["カギが ひつよう！", "Need the key!", "需要钥匙！", "열쇠가 필요해요!"])); } } };
-            c.press = (k) => { if(k === "ArrowUp" || k === "w") mv(0, -1); else if(k === "ArrowDown" || k === "s") mv(0, 1); else if(k === "ArrowLeft" || k === "a") mv(-1, 0); else if(k === "ArrowRight" || k === "d") mv(1, 0); };
-            c.pad(); let sx = 0, sy = 0; c.on(cv, "pointerdown", (e) => { sx = e.clientX; sy = e.clientY; }); c.on(cv, "pointerup", (e) => { const dx = e.clientX - sx, dy = e.clientY - sy; if(Math.max(Math.abs(dx), Math.abs(dy)) > 20){ if(Math.abs(dx) > Math.abs(dy)) mv(dx > 0 ? 1 : -1, 0); else mv(0, dy > 0 ? 1 : -1); } });
-            c.loop((dt) => { tl -= dt; draw(); if(tl <= 0) c.end(false); });
-        }});
-
+    // ---- 下の4つは あたらしい ほんたい（chat-passby-kassen / legend / piece / maze .js）が この じゅんばんに はいる ばしょ ----
+    ["legend", "piece", "sengoku", "meikyu"].forEach((id) => G.push({id, icon: "⏳", n: id, d: "", how: "", ph: 1}));
     // ===== 5. AREシューティング：うちゅうの ゴミ（ロボット まとまり）を うちおとせ =====
     G.push({id: "shooting", icon: "🚀", n: ["AREシューティング 〜ほしぞら ぼうえい〜", "ARE Shooting: Star Defense", "ARE射击 〜星空防卫〜", "ARE 슈팅 〜별하늘 방어〜"],
         d: ["ゆびで うごかして じどうで うつ。 てきを たおして ほしを まもろう。", "Drag to move; your ship fires automatically.", "手指拖动飞船，自动射击，守护星球。", "손가락으로 움직이면 자동 발사. 적을 쓰러뜨려 별을 지켜요."],

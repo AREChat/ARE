@@ -27,7 +27,8 @@ with sync_playwright() as p:
     check("4 虫の文字なし", not any(ch in "".join(names) for ch in "🐛🐜🐝🐞🦋🐌🦗🕷"))
     bad = []
     for gi in range(20):
-        page.evaluate("document.querySelector('[data-t=\"pbg:menu\"]')||0")
+        page.evaluate("PBG.openMenu()"); page.wait_for_timeout(60)
+        if page.evaluate("!!PBG.games[%d].open" % gi): continue
         for st in (1, 5, 10):
             page.evaluate("(gi)=>{const b=document.querySelector('.pbg-card[data-i=\"'+gi+'\"]'); if(b) b.click();}", gi)
             page.wait_for_timeout(80)
@@ -52,8 +53,7 @@ with sync_playwright() as p:
     page.keyboard.press("ArrowRight"); page.wait_for_timeout(100)
     check("6 配達1: 右へ1回で クリア画面", "ステージ クリア" in page.inner_text("#profileSheet"), page.inner_text("#profileSheet")[:80])
     check("7 クリアが保存される", page.evaluate("PBG.sv().clear.deliver") == 1)
-    open_game("slide", 1)
-    check("8 スライド: 盤面が出る", page.locator("#pbgHost button").count() == 9)
+    check("8 新しい6本（合戦・伝説・パズル・迷宮・牧場・配合バトル）は ステージ制ではなく 専用の画面（open）", page.evaluate("PBG.games.filter(g=>g.open).length") == 6)
     open_game("farm", 1)
     page.locator("#pbgHost button").first.click(); page.wait_for_timeout(300)
     check("9 農園: たねまきで 🌱", "🌱" in page.locator("#pbgHost button").first.inner_text())
