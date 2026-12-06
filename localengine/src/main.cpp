@@ -1,4 +1,4 @@
-// ARE_Tomopee_Engine ―― AIともぴー Ultimate のローカルエンジン。127.0.0.1 だけで待ち受け、Supabase・有料APIへはつながない。
+// ARE_LocalEngine ―― カスタマイズAI（管理者は AIともぴー）の ローカルエンジン。127.0.0.1 だけで待ち受け、Supabase・有料APIへはつながない。
 #include "api/Api.hpp"
 #include <iostream>
 #include <csignal>
@@ -8,12 +8,12 @@ static httplib::Server* g_srv = nullptr;
 static void onSig(int){ if(g_srv) g_srv->stop(); }
 
 int main(int argc, char** argv){
-    std::string cfgPath = "config/config.json"; bool analyzeOnly = false;
-    for(int i = 1; i < argc; i++){ std::string a = argv[i]; if(a == "--config" && i + 1 < argc) cfgPath = argv[++i]; else if(a == "--analyze") analyzeOnly = true;
-        else if(a == "--help"){ std::cout << "使い方: tomopee_engine [--config config.json] [--analyze]\n  --analyze  QA.json を検査して結果を出して終了\n"; return 0; } }
+    std::string cfgPath = "config/config.json"; bool analyzeOnly = false, remoteFlag = false;
+    for(int i = 1; i < argc; i++){ std::string a = argv[i]; if(a == "--config" && i + 1 < argc) cfgPath = argv[++i]; else if(a == "--analyze") analyzeOnly = true; else if(a == "--remote") remoteFlag = true;
+        else if(a == "--help"){ std::cout << "使い方: localengine [--config config.json] [--analyze] [--remote]\n  --analyze  QA.json を検査して結果を出して終了\n  --remote   スマホ・タブレットから HTTPS トンネル経由で つなぐことを 許す（合いかぎ 必須）\n"; return 0; } }
     try{
         if(!fs::exists(cfgPath) && fs::exists("config/config.example.json")) cfgPath = "config/config.example.json";
-        tp::App app; app.cfg = tp::Config::load(cfgPath);
+        tp::App app; app.cfg = tp::Config::load(cfgPath); if(remoteFlag) app.cfg.remote = true;
         fs::create_directories(fs::path(app.cfg.dataDir) / "backups");
         tp::Database db((fs::path(app.cfg.dataDir) / "tomopee.db").string());
         tp::QARepository qa(db); tp::SearchEngine se(qa);
@@ -34,6 +34,10 @@ int main(int argc, char** argv){
         std::cout << "[LLM] " << (av ? "ローカルLLM: " + model : "ローカルLLMは見つかりません（Ollama未起動でもQA・記憶は使えます）") << "\n";
         std::cout << "[API] http://127.0.0.1:" << app.cfg.port << "   （このPCの中だけで待ち受けています）\n";
         std::cout << "[合いかぎ] 自動で AREに わたされます（はりつけ不要）。 手動で 使う ときは token.txt（人に見せないでください）\n";
+        if(app.cfg.remote){
+            std::cout << "[スマホ・タブレット] リモート接続: オン。 HTTPS の トンネル（例: cloudflared tunnel --url http://127.0.0.1:" << app.cfg.port << " ／ tailscale serve）の URL と、つぎの 接続コードを、スマホの ARE の ローカルエンジン せっていに 入れます\n";
+            std::cout << "[接続コード] LE1." << auth.token() << "   （人に 見せないでください）\n";
+        }
         std::cout << "[停止] Ctrl+C\n" << std::flush;
         if(!svr.bind_to_port("127.0.0.1", app.cfg.port)){ std::cerr << "ポート " << app.cfg.port << " を使えません（すでに起動していませんか？）\n"; return 2; }
         svr.listen_after_bind();

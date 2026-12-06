@@ -165,6 +165,7 @@ chat-copyblock.js
 chat-offlinegame.js
 chat-aibot.js
 chat-aibot-local.js
+chat-aibot-device.js
 chat-aibot-make.js
 chat-aibot-extra.js
 chat-fastboot.js

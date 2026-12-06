@@ -1,7 +1,7 @@
-# ARE_Tomopee_Engine（AIともぴー Ultimate）
+# ARE_LocalEngine（カスタマイズAI）
 
-完全無料・Supabase 負荷ゼロの、**このPCの中だけで動く** AIともぴーのエンジンです。
-設計書：「AIともぴー Ultimate 開発設計書」（2026-12-06）に沿って作っています。
+完全無料・Supabase 負荷ゼロの、**このPCの中だけで動く** カスタマイズAIのエンジンです。
+設計書：「カスタマイズAI 開発設計書」（2026-12-06）に沿って作っています。
 
 * 127.0.0.1 だけで待ち受け（LAN・インターネットへは公開しません）
 * Supabase・GAS・有料API には **一切つながりません**（`ollama.host` もループバックしか設定できません）
@@ -14,7 +14,7 @@
 必要なもの：C++17 コンパイラ、CMake 3.14 以上（Visual Studio 2019 の場合は「C++ による CMake ツール」）。
 
 ```bash
-cd tomopee-engine
+cd localengine
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ctest --test-dir build --output-on-failure      # 単体テスト（QA・記憶・ツール・セキュリティ）
@@ -28,11 +28,11 @@ SQLite がシステムに無いときは、初回だけ公式 amalgamation を�
 
 ```bash
 cp config/config.example.json config/config.json     # 必要なら編集（ポート・許可フォルダ）
-./build/tomopee_engine                               # 起動すると「合いかぎ」が表示されます
-./build/tomopee_engine --analyze                     # QA.json の検査（不正・重複キー）だけして終了
+./build/localengine                               # 起動すると「合いかぎ」が表示されます
+./build/localengine --analyze                     # QA.json の検査（不正・重複キー）だけして終了
 ```
 
-1. ARE を開き、AIともぴー →「⚙ せってい」→「🖥 ローカルエンジン（Ultimate）」
+1. ARE を開き、カスタマイズAI →「⚙ せってい」→「🖥 ローカルエンジン（Ultimate）」
 2. 「つかう」にチェック、ポート（既定 8787）と、エンジンが表示した **合いかぎ** を貼って「保存して 確認」
 3. あとは、いつもどおり話しかけるだけ。「〇〇って覚えて」→「保存する」ボタンで記憶（このPCの中だけ）
 
@@ -79,3 +79,11 @@ third_party    cpp-httplib（MIT）・nlohmann/json（MIT）
 - ARE（許可ずみの サイト）の ブラウザが `GET /api/pair` を よぶと、 エンジンが ひみつの かぎを じどうで わたします。AREに 貼りつける 入力は いりません。
 - `Origin` が `allowedOrigins` に ある ブラウザだけ（curl など Origin なし・ほかの サイトは 403）。
 - エンジンを 作りなおして（`cmake --build build -j`）、 もういちど 起動して ください。
+
+
+## スマホ・タブレットで つかう（2026-12-07）
+1. **PC の エンジンを つかう**：PC で `./build/localengine --remote`（Windows は `build\Release\localengine.exe --remote`）。HTTPS の トンネルで 公開します（例 `cloudflared tunnel --url http://127.0.0.1:8787`、`tailscale serve`、`ngrok http 8787`）。画面に 出る **接続コード**（`LE1.…`）と トンネルの 住所（`https://….trycloudflare.com` など）を、スマホの ARE の「ローカルエンジン」の ⚙ に 入れます（PC の 画面から「スマホ用 接続コード」を コピーも できます）。
+   - 合いかぎ（接続コード）が ないと 何も できません。自動ペアリング（`/api/pair`）は このPCの ブラウザからだけ（トンネル経由は 拒否）。`--remote` を 付けない ときは、トンネルの 住所（Host）からの 通信は すべて 拒否します。
+   - 合いかぎの まちがいが 1分に 30回を こえると 60秒 ことわります。
+   - 対応しているトンネルの 住所：`*.trycloudflare.com` `*.ts.net` `*.ngrok-free.app` `*.ngrok.app`（ARE の CSP で 許可）。
+2. **この端末の中だけ**：エンジンが なくても、ARE の「ローカルエンジン」を 「この端末の 中だけで 動かす」に すると、QA・けいさん・記憶が 端末の 中だけで 動きます（`chat-aibot-device.js`）。スマホ・タブレットでは、クラウドの AI が 使えない とき じどうで こちらに なります。

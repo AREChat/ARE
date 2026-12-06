@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(ARE_Tomopee_Engine LANGUAGES C CXX VERSION 1.0.0)
+project(ARE_LocalEngine LANGUAGES C CXX VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -36,8 +36,8 @@ else()
   target_compile_options(tomopee_core PUBLIC -Wall -Wextra -Wno-unused-parameter)
 endif()
 
-add_executable(tomopee_engine src/main.cpp)
-target_link_libraries(tomopee_engine PRIVATE tomopee_core)
+add_executable(localengine src/main.cpp)
+target_link_libraries(localengine PRIVATE tomopee_core)
 
 # ---- テスト ----
 enable_testing()

@@ -35,6 +35,8 @@ with sync_playwright() as p:
     page.evaluate("segSt.flags={other:null,show_users:true}; feat.isAdmin=false; aibotSyncEntrances()"); page.wait_for_timeout(500)
     page.evaluate("openAiBot()"); page.wait_for_timeout(600)
     check("ボタンの列が 出る", page.evaluate("!!document.getElementById('aibxBar')"))
+    check("＋ボタンが ある（ショートカットは ＋の中）", page.locator('#aibxPlus').count()==1 and not page.is_visible('#aibxBar'))
+    page.click('#aibxPlus'); page.wait_for_timeout(200); check("＋で ひらく", page.is_visible('#aibxBar'))
     t=page.inner_text('#aibxBar'); check("ことばの意味・読み方・相談の ボタン", all(w in t for w in ["ことばの意味","読み方","ちょっと相談","ファイルに","覚えさせる","記憶"]), t[:80])
     check("利用者への 保存の 明記が 出る（管理者以外）", '管理者が 見られるように' in page.inner_text('#aibxNotice'))
     check("はじめての人には 会話の 中にも 明記", '管理者が 見られるように' in page.inner_text('#aibLog'))
@@ -63,7 +65,7 @@ with sync_playwright() as p:
     check("ログに JWT・合言葉・名前が 付く", add and add[-1].get('jwt') and add[-1].get('token')=='sharedtok' and 'name' in add[-1])
     check("写真・ファイルの 中身は 含まない（文字の 項目だけ）", add and set(add[-1]['entries'][-1].keys())<={'t','u','a','path'})
     # ほかの 形式（ツールバーから）
-    page.click('[data-t="aibot:x-file"]'); page.wait_for_timeout(200)
+    page.click('#aibxPlus'); page.click('[data-t="aibot:x-file"]'); page.wait_for_timeout(200)
     for fmt,ext in [("txt","txt"),("docx","docx"),("pptx","pptx"),("pdf","pdf"),("png","png"),("jpeg","jpg"),("webp","webp"),("mp3","mp3")]:
         page.select_option('#aibxFmt', fmt)
         with page.expect_download(timeout=60000) as dl:
@@ -90,7 +92,7 @@ with sync_playwright() as p:
     check("覚えさせたことが system に そえられる", '好きな色は青' in chats[-1]['system'], chats[-1]['system'][-160:])
     check("system は 800文字 以内（記憶つき）", len(chats[-1]['system'])<=800)
     check("覚えるだけの 会話は GAS(AI) を 呼ばない", len([c for c in chats])==n_chat+1)
-    page.click('[data-t="aibot:x-memlist"]'); page.wait_for_timeout(300)
+    page.click('#aibxPlus'); page.click('[data-t="aibot:x-memlist"]'); page.wait_for_timeout(300)
     check("記憶の 画面に 出る", '好きな色は青' in page.inner_text('body'))
     page.click('[data-t="aibot:x-memdel"]'); page.wait_for_timeout(300)
     check("消せる", page.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('are_aibot_mem_'))||'null')||'[]').length")==0)
@@ -100,7 +102,7 @@ with sync_playwright() as p:
     page.fill('#aibIn','管理者のひとりごと'); page.click('#aibSend'); page.wait_for_timeout(1200)
     check("管理者の会話は ログを 送らない", len([b for b in logcalls if b.get('op')=='add'])==before)
     check("管理者には 保存の 明記が 出ない", page.evaluate("!document.getElementById('aibxNotice')"))
-    check("管理者には 会話ログの ボタンが 出る", '会話ログ' in page.inner_text('#aibxBar'))
+    page.click('#aibxPlus'); check("管理者には 会話ログの ボタンが 出る", '会話ログ' in page.inner_text('#aibxBar'))
     page.click('[data-t="aibot:x-logs"]'); page.wait_for_timeout(800)
     check("会話ログの 一覧", LOGFILE in page.inner_text('body'))
     page.click('[data-t="aibot:x-logread"]'); page.wait_for_timeout(600)

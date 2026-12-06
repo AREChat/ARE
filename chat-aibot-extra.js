@@ -4,9 +4,9 @@
 // ・ファイル：答えを txt / Word / Excel / PowerPoint / PDF / 画像 / MP3 / MP4 に（chat-aibot-make.js。この端末の中だけで 作る）。
 // ・覚えさせる：自作エンジン使用中は エンジンの 記憶（このPC）。ふつうの AI のときは この端末の ブラウザにだけ。「保存する」を押したことだけ。
 // ・会話ログ：管理者「以外」の人の会話（文字だけ）を GAS が ドライブに txt で保存し、管理者だけが アプリの「🗂 会話ログ」から 読める。利用者には 画面で 明記する。
-//   ふつうの AI（GAS 経由）の会話は 保存する。自作エンジン（このPCだけで 処理）の会話は、AIBX_LOG_LOCAL が true のときだけ 保存する（既定は false）。
+//   ふつうの AI（GAS 経由）の会話は 保存する。ローカルエンジンの会話も 保存する（AIBX_LOG_LOCAL。既定は true。 管理者の会話だけは 保存しない）。
 (function(){
-    const AIBX_LOG_LOCAL = false;
+    const AIBX_LOG_LOCAL = true;       // ローカルエンジン（このPC／別端末／この端末の中）の会話も 保存する（2026-12-07：既定を true に）。 保存したくない ときは false
     const MEM_MAX = 50, MEM_LEN = 200;
     const NOTICE = "📝 この会話は、安全と品質のため、管理者が 見られるように 文字だけ 保存されます（写真・ファイルの 中身は 保存しません）。";
     const ADDON = "\n【日常の相談】ことばの 意味・読み方を 聞かれたら、まず 読み（ひらがな）と 意味を 1〜2行で 答える。表は | 区切り、曲は C4 D4 E4:2 の 音名で 書くと ファイルにできる。";
@@ -34,7 +34,7 @@
         max = max || 800; const base = String(persona || ""); let mem = "";
         if(!engineOn()){ const r = memRelevant(text); if(r.length) mem = "\n【この人が 覚えさせたこと】" + r.map((x) => "・" + x).join(""); }
         const room = Math.max(120, max - ADDON.length - mem.length);
-        return base.slice(0, room) + ADDON + mem;
+        return (typeof aibWho === "function" ? aibWho(base.slice(0, room)) : base.slice(0, room)) + ADDON + mem;
     };
     async function memAdd(text){
         text = String(text || "").trim().slice(0, MEM_LEN); if(!text) return {ok: false, error: "空です"};
@@ -102,7 +102,7 @@
     }
     function logAdd(u, a, path){
         if(isAdmin()) return;                                   // 管理者の会話は 保存しない
-        if(path === "local" && !AIBX_LOG_LOCAL) return;          // 自作エンジンの会話は 既定では 保存しない（このPCの中だけ）
+        if(path === "local" && !AIBX_LOG_LOCAL) return;          // ローカルエンジンの会話は AIBX_LOG_LOCAL が false のときだけ 保存しない
         const l = logQ(); l.push({t: Date.now(), u: String(u || "").slice(0, 4000), a: String(a || "").slice(0, 4000), path: path}); logQSave(l); logFlush();
     }
 
@@ -123,20 +123,24 @@
     };
 
     // ---------- 画面（ボタン群）----------
+    // 「＋」ボタン：ことばの意味・読み方・相談・ファイル・記憶・会話ログ は すべて この中（2026-12-07）
     window.aibxPaint = function(){
         const log = q("aibLog"); if(!log || q("aibxBar")) return;
-        const bar = document.createElement("div"); bar.id = "aibxBar"; bar.style.cssText = "display:grid;gap:6px;margin:6px 0";
-        const chip = (act, label, extra) => '<button type="button" class="button-secondary" data-t="aibot:' + act + '" style="padding:4px 10px;font-size:.9em"' + (extra || "") + ">" + label + "</button>";
-        bar.innerHTML = '<div class="row" style="gap:6px;flex-wrap:wrap">' + chip("x-q", "📖 ことばの意味", ' data-k="mean"') + chip("x-q", "🔤 読み方", ' data-k="read"') + chip("x-q", "💬 ちょっと相談", ' data-k="talk"') + "</div>" +
-            '<div class="row" style="gap:6px;flex-wrap:wrap">' + chip("x-file", "📎 直前の答えを ファイルに") + chip("x-mem", "🧠 覚えさせる") + chip("x-memlist", "📒 記憶") + (isAdmin() ? chip("x-logs", "🗂 会話ログ（管理者）") : "") + "</div>" +
-            '<div id="aibxMk" style="display:none;gap:6px;flex-wrap:wrap;align-items:center"></div>' +
-            (isAdmin() ? "" : '<div class="meta" id="aibxNotice" style="font-size:.8em;opacity:.85">' + esc(NOTICE) + "</div>");
-        log.insertAdjacentElement("afterend", bar);
+        const chip = (act, label, extra) => '<button type="button" class="button-secondary" data-t="aibot:' + act + '" style="padding:6px 12px;font-size:.92em;text-align:left"' + (extra || "") + ">" + label + "</button>";
+        const bar = document.createElement("div"); bar.id = "aibxBar"; bar.hidden = true; bar.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0;padding:8px;border:1px solid rgba(255,255,255,.18);border-radius:12px";
+        bar.hidden = true; bar.style.display = "none";
+        bar.innerHTML = chip("x-q", "📖 ことばの意味", ' data-k="mean"') + chip("x-q", "🔤 読み方", ' data-k="read"') + chip("x-q", "💬 ちょっと相談", ' data-k="talk"') + chip("x-file", "📎 直前の答えを ファイルに") + chip("x-mem", "🧠 覚えさせる") + chip("x-memlist", "📒 記憶") + (isAdmin() ? chip("x-logs", "🗂 会話ログ（管理者）") : "");
+        const mk = document.createElement("div"); mk.id = "aibxMk"; mk.style.cssText = "display:none;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0";
+        log.insertAdjacentElement("afterend", bar); bar.insertAdjacentElement("afterend", mk);
+        if(!isAdmin()){ const nt = document.createElement("div"); nt.className = "meta"; nt.id = "aibxNotice"; nt.style.cssText = "font-size:.8em;opacity:.85"; nt.textContent = NOTICE; mk.insertAdjacentElement("afterend", nt); }
+        const send = q("aibSend");
+        if(send && !q("aibxPlus")){ const pb = document.createElement("button"); pb.type = "button"; pb.id = "aibxPlus"; pb.className = "button-secondary"; pb.setAttribute("data-t", "aibot:x-plus"); pb.setAttribute("aria-label", "ひらく（ことばの意味・読み方・相談・ファイル・記憶）"); pb.style.cssText = "font-size:1.25em;font-weight:700;padding:6px 16px"; pb.textContent = "＋"; send.insertAdjacentElement("afterend", pb); }
         if(!isAdmin()){
             try{ if(!localStorage.getItem("are_aibot_logok_" + uid())) aibAppend("note", NOTICE); }catch(_e){}      // はじめて つかう人には 会話の 中にも 明記（さいしょの 送信まで）
         }
         logFlush();
     };
+    function plusToggle(force){ const bar = q("aibxBar"); if(!bar) return; const show = force === undefined ? bar.style.display === "none" : !!force; bar.hidden = !show; bar.style.display = show ? "grid" : "none"; const pb = q("aibxPlus"); if(pb){ pb.textContent = show ? "×" : "＋"; pb.setAttribute("aria-expanded", show ? "true" : "false"); } }
 
     function pickFormat(node){
         const box = q("aibxMk"); if(!box) return;
@@ -195,6 +199,8 @@
     }
 
     window.aibxAction = async function(act, node){
+        if(act === "x-plus"){ plusToggle(); return; }
+        if(act !== "x-mk") plusToggle(false);
         if(act === "x-q"){
             const k = node.getAttribute("data-k"), inp = q("aibIn"); if(!inp) return;
             const tpl = k === "mean" ? ["「", "」の 意味を 教えて"] : k === "read" ? ["「", "」の 読み方を 教えて"] : ["ちょっと 相談したいことが あるんだ。", ""];

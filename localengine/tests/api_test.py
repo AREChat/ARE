@@ -3,7 +3,7 @@
 import json, os, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, HTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "tomopee_engine")
+EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "build", "localengine")
 QA = os.path.abspath(os.path.join(ROOT, "..", "QA.json"))
 PORT, OPORT = 18787, 11555
 tmp = tempfile.mkdtemp(prefix="tp_api_"); os.makedirs(tmp + "/docs/sub"); os.makedirs(tmp + "/outside")

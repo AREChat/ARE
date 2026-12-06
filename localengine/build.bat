@@ -3,7 +3,7 @@ rem Visual Studio 2019 用：ソリューションを作って Release ビルド
 cmake -S . -B build -G "Visual Studio 16 2019" -A x64 || goto :err
 cmake --build build --config Release || goto :err
 echo.
-echo できました： build\Release\tomopee_engine.exe
+echo できました： build\Release\localengine.exe
 echo 起動すると「合いかぎ」が表示されます。
 goto :eof
 :err

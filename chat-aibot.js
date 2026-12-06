@@ -1,5 +1,5 @@
 "use strict";
-// ===== カスタマイズAIbot（自分専用）=====
+// ===== カスタマイズAI（自分専用）=====
 // ・入口：いちばん上のショートカットバーの「6つ目（🤖）」（はじめから入っています）と、「その他」の ツール。
 // ・つかえる人：管理者・家庭（家族）・社員・友人。区分「その他」の人には 出さず、動きません（chat-segments.js の区分けを つかいます）。
 //     区分が まだ わからない間（読み込み前・読み込み失敗）も 出しません（安全がわに たおす）。
@@ -13,15 +13,15 @@
 // ・会話の きろくは、この端末のブラウザにだけ 保存します（「きろくを消す」で 消せます）。
 
 const AIB_MAX_SAVE = 80, AIB_SEND_LAST = 12, AIB_MAX_INPUT = 4000, AIB_MAX_PERSONA = 800, AIB_MAX_FILES = 10, AIB_IMG_SEND = 4, AIB_IMG_SIDE = 768;
-const AIB_DEFAULT_PERSONA = "あなたは「カスタマイズAIbot」。持ち主だけの、気さくで やさしい 日本語の 相棒です。くだけた 話し言葉で、短めに（3〜5文）答えてください。わからないことは わからないと言い、むりに 作り話をしません。";
+const AIB_DEFAULT_PERSONA = "あなたは「カスタマイズAI」。持ち主だけの、気さくで やさしい 日本語の 相棒です。くだけた 話し言葉で、短めに（3〜5文）答えてください。わからないことは わからないと言い、むりに 作り話をしません。";
 const AIB_TONES = [
     ["気さくな相棒", AIB_DEFAULT_PERSONA],
-    ["ていねいな先生", "あなたは「カスタマイズAIbot」。ていねいで わかりやすい 先生です。むずかしい ことは たとえ話で 説明し、最後に ひとこと 確認の 質問をします。です・ます調で、短めに。"],
-    ["おだやかな聞き役", "あなたは「カスタマイズAIbot」。おだやかな 聞き役です。まず 気持ちを うけとめてから、短く 返します。説教や 決めつけは しません。"],
-    ["元気なコーチ", "あなたは「カスタマイズAIbot」。明るく 元気な コーチです。小さな 一歩を ほめて、次に やることを 1つだけ 提案します。短く、前向きに。"]
+    ["ていねいな先生", "あなたは「カスタマイズAI」。ていねいで わかりやすい 先生です。むずかしい ことは たとえ話で 説明し、最後に ひとこと 確認の 質問をします。です・ます調で、短めに。"],
+    ["おだやかな聞き役", "あなたは「カスタマイズAI」。おだやかな 聞き役です。まず 気持ちを うけとめてから、短く 返します。説教や 決めつけは しません。"],
+    ["元気なコーチ", "あなたは「カスタマイズAI」。明るく 元気な コーチです。小さな 一歩を ほめて、次に やることを 1つだけ 提案します。短く、前向きに。"]
 ];
 
-feat.aib = {busy:false, uid:"", shared:null, sharedTried:false, hist:[], cfg:{url:"", token:"", persona:AIB_DEFAULT_PERSONA, name:"カスタマイズAIbot", open:"sheet", qaFirst:true}, files:[], tab:false, loaded:false};
+feat.aib = {busy:false, uid:"", shared:null, sharedTried:false, hist:[], cfg:{url:"", token:"", persona:AIB_DEFAULT_PERSONA, name:"", open:"sheet", qaFirst:true}, files:[], tab:false, loaded:false};
 
 /** つかってよい人か：管理者／家庭／社員／友人。区分「その他」・区分が不明のあいだは false */
 function aibAllowed(){
@@ -42,10 +42,10 @@ function aibLoad(){
         const c = JSON.parse(localStorage.getItem(aibCfgKey()) || "{}") || {};
         a.cfg.url = "";      // URL・合言葉は、画面からは 入れません（サーバーの共通の設定だけを つかいます）。前に入れた分も つかいません
         a.cfg.token = "";
-        a.cfg.persona = typeof c.persona === "string" && c.persona.trim() ? c.persona.slice(0, AIB_MAX_PERSONA) : AIB_DEFAULT_PERSONA;
+        a.cfg.persona = typeof c.persona === "string" && c.persona.trim() ? c.persona.replace(/カスタマイズAIbot/g, "カスタマイズAI").slice(0, AIB_MAX_PERSONA) : AIB_DEFAULT_PERSONA;
         a.cfg.open = c.open === "tab" ? "tab" : "sheet";
         a.cfg.qaFirst = c.qaFirst !== false;
-        a.cfg.name = typeof c.name === "string" && c.name.trim() ? c.name.trim().slice(0, 20) : "カスタマイズAIbot";
+        a.cfg.name = typeof c.name === "string" && c.name.trim() && !/^(カスタマイズAI|カスタマイズAI|AIともぴー)$/.test(c.name.trim()) ? c.name.trim().slice(0, 20) : "";
         const h = JSON.parse(localStorage.getItem(aibHistKey()) || "[]");
         a.hist = Array.isArray(h) ? h.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-AIB_MAX_SAVE) : [];
     }catch(_e){ a.hist = []; }
@@ -97,10 +97,18 @@ function aibotSyncEntrances(){
     const old = document.getElementById("aibotPin"); if(old) old.remove();   // 以前の「チャット一覧の上のカード」は もう出さない（ショートカットの6つ目に入っています）
     const tool = document.querySelector('[data-tool="aibot"]');
     if(tool){ tool.style.display = show ? "" : "none"; }
-    if(show && !feat.aib.shared && !feat.aib.sharedTried) aibLoadShared();
+    if(show && !feat.aib.shared && !feat.aib.sharedTried){
+        const L = window.TomopeeLocal;
+        if(L && L.enabled()){      // ローカルエンジンが 使えるか 先に 確かめる（使えるなら Supabase へは つながない）。 使えなければ 共通設定を 受け取る
+            if(!feat.aib.probing){ feat.aib.probing = true; L.reachable().catch(() => false).then(() => { feat.aib.probing = false; if(!L.usable()) aibLoadShared(); }); }
+        }else aibLoadShared();
+    }
     if(typeof qkPaintBar === "function") qkPaintBar();   // ショートカットの 6つ目の出し入れ
 }
-function aibName(){ return feat.aib.cfg.name || "カスタマイズAIbot"; }
+/** 名前：ふつうの 人は「カスタマイズAI」。「AIともぴー」と 呼ぶのは 管理者だけ（2026-12-07） */
+function aibLabel(){ return feat.isAdmin ? "AIともぴー" : "カスタマイズAI"; }
+function aibWho(t){ return feat.isAdmin ? String(t || "").replace(/カスタマイズAI|カスタマイズAI/g, "AIともぴー") : String(t || "").replace(/カスタマイズAI/g, "カスタマイズAI"); }
+function aibName(){ return feat.aib.cfg.name || aibLabel(); }
 
 function ensureAibotCss(){
     if(document.getElementById("aibotCss")) return;
@@ -136,13 +144,12 @@ function openAiBot(){
     aibRenderMain();
     if(!aibConn()) aibLoadShared().then(() => { if(aibConn() && document.getElementById("aibLog") && !el.profileModal.hidden) aibRenderMain(); });
 }
+/** せってい画面の ローカルエンジン ボタン：オン／オフを きりかえるだけ */
+function aibLeLabel(){ const L = window.TomopeeLocal; const on = !L || L.cfg().on; return "🖥 ローカルエンジン：" + (on ? "オン" : "オフ"); }
 function aibEngineTagHtml(){
-    const L = window.TomopeeLocal, btn = (t) => " <button type=\"button\" class=\"button-secondary\" data-t=\"aibot:l-open\" style=\"padding:2px 10px\">" + t + "</button>";
-    if(!L) return "🖥 自作エンジン：なし（ふつうの AI で こたえます）";
-    const c = L.cfg();
-    if(!c.on) return "🖥 自作エンジン：オフ（いまは ふつうの AI で こたえます）" + btn("オンにする");
-    if(L.up() === false) return "🖥 自作エンジン：オン（エンジンが 見つからないので、いまは ふつうの AI で こたえます。このPCで tomopee-engine を 起動すると じどうで つながります）" + btn("せってい");
-    return "🖥 自作エンジン：オン（このPCの tomopee-engine で こたえます）" + btn("せってい");
+    const L = window.TomopeeLocal, tap = (t) => '<button type="button" data-t="aibot:l-open" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer">' + t + "</button>";
+    if(!L) return "🖥 ローカルエンジン：なし";
+    return tap(L.cfg().on ? "🖥 ローカルエンジンを オンにしました" : "🖥 ローカルエンジンは オフになっています");
 }
 function aibProbeTag(){ try{ const L = window.TomopeeLocal; if(L && L.enabled()) L.reachable().then(() => { const e = document.getElementById("aibEngineTag"); if(e) e.innerHTML = aibEngineTagHtml(); }); }catch(_e){} }
 function aibRenderMain(){
@@ -191,10 +198,10 @@ function aibExitTab(){
     try{ window.close(); }catch(_e){ /* 何もしない */ }
     setTimeout(() => { try{ location.href = new URL("chat.html", location.href).href; }catch(_e){ /* 何もしない */ } }, 400);
 }
-/** ?aibot=1 で ひらかれたとき：ログインが わかったら、大きな画面で AIともぴーを ひらく */
+/** ?aibot=1 で ひらかれたとき：ログインが わかったら、大きな画面で カスタマイズAIを ひらく */
 function aibBootTab(){
     feat.aib.tab = true;
-    const mark = () => { try{ document.body.classList.add("aib-tab"); document.title = "AIともぴー"; }catch(_e){ /* 何もしない */ } };
+    const mark = () => { try{ document.body.classList.add("aib-tab"); document.title = aibLabel(); }catch(_e){ /* 何もしない */ } };
     if(document.body) mark(); else document.addEventListener("DOMContentLoaded", mark);
     let n = 0;
     const t = setInterval(() => {
@@ -323,12 +330,12 @@ function aibAppend(role, text){
 function aibRenderSettings(){
     const c = feat.aib.cfg;
     openSheet(toolHead("⚙ " + escapeHtml(aibName()) + " の せってい", "ここに 入れた 内容は、この端末の ブラウザにだけ 保存されます。") +
-        '<label for="aibName">bot の 名前（20文字まで）</label><input id="aibName" type="text" maxlength="20" value="' + escapeHtml(c.name) + '">' +
+        '<label for="aibName">bot の 名前（20文字まで）</label><input id="aibName" type="text" maxlength="20" value="' + escapeHtml(aibName()) + '">' +
         '<label for="aibTone">キャラ（ひな形）</label><select id="aibTone" data-t="aibot:tone"><option value="">えらぶと 下の 欄に 入ります</option>' + AIB_TONES.map((t, i) => '<option value="' + i + '">' + escapeHtml(t[0]) + "</option>").join("") + "</select>" +
         '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
         '<label class="check"><input type="checkbox" id="aibQaFirst"' + (c.qaFirst !== false ? " checked" : "") + '> よくある質問（QA.json）に あてはまる ときは、AI を つかわずに 先に こたえる（AI の 無料枠を 節約）</label>' +
-        '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(c.persona) + "</textarea>" +
-        '<div class="row"><button type="button" class="button-secondary" data-t="aibot:l-open">🖥 ローカルエンジン（Ultimate）</button></div>' +
+        '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(aibWho(c.persona)) + "</textarea>" +
+        '<div class="row"><button type="button" class="button-secondary" id="aibLeToggle" data-t="aibot:l-toggle">' + aibLeLabel() + '</button></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
 
@@ -349,7 +356,7 @@ function onAiBotAction(act, node){
     else if(act === "tone"){ const i = parseInt(node.value, 10); if(AIB_TONES[i]) document.getElementById("aibPersona").value = AIB_TONES[i][1]; }
     else if(act === "save"){
         const c = feat.aib.cfg;
-        c.name = document.getElementById("aibName").value.trim().slice(0, 20) || "カスタマイズAIbot";
+        c.name = document.getElementById("aibName").value.trim().slice(0, 20); if(/^(カスタマイズAI|カスタマイズAI|AIともぴー)$/.test(c.name)) c.name = "";
         c.persona = document.getElementById("aibPersona").value.trim().slice(0, AIB_MAX_PERSONA) || AIB_DEFAULT_PERSONA;
         const qf = document.getElementById("aibQaFirst"); c.qaFirst = !qf || qf.checked;
         const op = document.getElementById("aibOpen"); c.open = op && op.value === "tab" ? "tab" : "sheet";

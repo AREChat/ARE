@@ -4,7 +4,7 @@
 namespace tp {
 std::vector<ChatMsg> PromptBuilder::build(const std::string& persona, const std::vector<ChatMsg>& history, const std::string& question,
         const std::vector<QAHit>& qa, const std::vector<std::pair<MemoryRow, double>>& mem, const std::vector<Attachment>& att){
-    std::string sys = persona.empty() ? "あなたは「AIともぴー」です。やさしく、わかりやすい日本語で答えます。" : cpSlice(persona, 0, 1500);
+    std::string sys = persona.empty() ? "あなたは「カスタマイズAI」です。やさしく、わかりやすい日本語で答えます。" : cpSlice(persona, 0, 1500);
     sys += "\n\n【ルール】\n・下の「参考情報」に答えがあるときは、それをもとに答える。\n・参考情報にも自分の知識にも確信がないときは、知ったかぶりをせず「わかりません」と正直に言い、確認の質問をする。\n"
            "・ユーザーが保存を許可していない個人情報を、勝手に記憶したと言わない。\n・短く、やさしく。";
     std::string ref;
