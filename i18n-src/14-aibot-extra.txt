@@ -1,0 +1,56 @@
+# ===== カスタマイズAI：日常の相談・ファイル作成・記憶・会話ログ（2026-12-06）=====
+ことばの意味 || Word meaning || 词语意思 || 단어 뜻
+読み方 || How to read it || 读音 || 읽는 법
+ちょっと相談 || Quick chat || 随便聊聊 || 간단한 상담
+直前の答えを ファイルに || Save the last answer as a file || 把上一条回答做成文件 || 직전 답변을 파일로
+覚えさせる || Teach it || 让它记住 || 기억시키기
+記憶 || Memory || 记忆 || 기억
+会話ログ（管理者） || Conversation logs (admin) || 对话记录（管理员） || 대화 로그(관리자)
+この会話は、安全と品質のため、管理者が 見られるように 文字だけ 保存されます（写真・ファイルの 中身は 保存しません）。 || For safety and quality, this conversation is saved as text only so the administrator can review it (photos and file contents are not saved). || 为了安全与质量，本对话仅以文字形式保存，管理员可以查看（不保存照片和文件内容）。 || 안전과 품질을 위해 이 대화는 관리자가 볼 수 있도록 글자만 저장됩니다(사진·파일 내용은 저장하지 않습니다).
+ファイルの 種類 || File type || 文件类型 || 파일 종류
+つくる || Create || 生成 || 만들기
+つくっています… || Creating… || 正在生成… || 만드는 중…
+できました || Done || 完成了 || 완료
+できました：{n} || Done: {n} || 完成：{n} || 완료: {n}
+{f}を つくる || Create {f} || 生成{f} || {f} 만들기
+テキスト（.txt） || Text (.txt) || 文本（.txt） || 텍스트(.txt)
+画像（PNG） || Image (PNG) || 图片（PNG） || 이미지(PNG)
+画像（JPEG） || Image (JPEG) || 图片（JPEG） || 이미지(JPEG)
+画像（WebP） || Image (WebP) || 图片（WebP） || 이미지(WebP)
+音楽（MP3） || Music (MP3) || 音乐（MP3） || 음악(MP3)
+動画（MP4） || Video (MP4) || 视频（MP4） || 동영상(MP4)
+まだ 答えが ありません。さきに 話しかけてね。 || There is no answer yet. Talk to me first. || 还没有回答，请先和我说话。 || 아직 답변이 없어요. 먼저 말을 걸어 주세요.
+もとに する 答えが ありません。 || There is no answer to use. || 没有可用的回答。 || 사용할 답변이 없어요.
+ファイル作成の 部品が 読みこめていません。 || The file-creation parts have not loaded. || 文件生成组件尚未加载。 || 파일 생성 부품을 불러오지 못했어요.
+動画は 録画するので 数十秒 かかります。このまま おまちください。 || Video is recorded in real time and takes tens of seconds. Please wait. || 视频需要实时录制，要几十秒，请稍等。 || 동영상은 녹화하므로 수십 초 걸립니다. 잠시 기다려 주세요.
+MP3 の 部品が 読みこめませんでした。ネットワークを 確かめて もういちど。 || The MP3 encoder could not be loaded. Check your network and try again. || 无法加载 MP3 组件，请检查网络后重试。 || MP3 부품을 불러오지 못했어요. 네트워크를 확인하고 다시 해 주세요.
+この ブラウザでは 動画の 録画が できません。 || This browser cannot record video. || 此浏览器无法录制视频。 || 이 브라우저에서는 동영상을 녹화할 수 없어요.
+この ブラウザは WebP に できません。PNG か JPEG を ためしてください。 || This browser cannot make WebP. Try PNG or JPEG. || 此浏览器无法生成 WebP，请试试 PNG 或 JPEG。 || 이 브라우저는 WebP를 만들 수 없어요. PNG나 JPEG를 써 보세요.
+答えの 音名から メロディを つくりました。 || Made a melody from the note names in the answer. || 已根据回答中的音名生成旋律。 || 답변 속 음이름으로 멜로디를 만들었어요.
+答えに 音名が なかったので、文字から メロディを つくりました。（音名の 例：C4 D4 E4:2 R G4 ／ ドレミ） || The answer had no note names, so a melody was made from the text. (Example notes: C4 D4 E4:2 R G4 / do re mi) || 回答中没有音名，所以根据文字生成了旋律。（音名示例：C4 D4 E4:2 R G4 ／ 哆来咪） || 답변에 음이름이 없어서 글자로 멜로디를 만들었어요.(음이름 예: C4 D4 E4:2 R G4 / 도레미)
+このブラウザは mp4 で 直接 録画できないため、webm（動画）で 保存しました。Chrome の 新しい版や Safari では mp4 になります。 || This browser cannot record mp4 directly, so it was saved as webm video. Newer Chrome and Safari produce mp4. || 此浏览器无法直接录制 mp4，已保存为 webm 视频。较新的 Chrome 和 Safari 会生成 mp4。 || 이 브라우저는 mp4로 직접 녹화할 수 없어 webm 동영상으로 저장했어요. 최신 Chrome이나 Safari에서는 mp4가 됩니다.
+💾 保存する || Save || 保存 || 저장
+やめる || Cancel || 取消 || 취소
+保存しませんでした || Not saved || 未保存 || 저장하지 않았어요
+覚えさせたいことを 書いてください || Write what you want it to remember || 请写下想让它记住的内容 || 기억시키고 싶은 내용을 적어 주세요
+覚えました（{n}） || Saved ({n}) || 已记住（{n}） || 기억했어요({n})
+保存できませんでした || Could not save || 无法保存 || 저장하지 못했어요
+📒 覚えさせたこと（この端末の ブラウザだけ） || Things you taught it (this browser only) || 已让它记住的内容（仅此设备的浏览器） || 기억시킨 내용(이 기기의 브라우저에만)
+「保存する」を 押したことだけが ここに あります。AI に 聞くとき、関係しそうな ものが 少しだけ 添えられます。 || Only what you pressed "Save" on is here. When you ask the AI, a few related items are attached. || 这里只有你点了“保存”的内容。向 AI 提问时，会附上少量相关内容。 || '저장'을 누른 것만 여기에 있어요. AI에게 물을 때 관련 있어 보이는 것이 조금 함께 전달돼요.
+まだ ありません。「🧠 覚えさせる」や「〇〇って覚えて」で 追加できます。 || None yet. Add with "Teach it" or by saying "remember …". || 还没有。可通过“让它记住”或说“记住……”来添加。 || 아직 없어요. '기억시키기'나 '〇〇 기억해'로 추가할 수 있어요.
+消す || Delete || 删除 || 지우기
+もどる || Back || 返回 || 뒤로
+🗂 会話ログ（管理者だけ） || 🗂 Conversation logs (admin only) || 🗂 对话记录（仅管理员） || 🗂 대화 로그(관리자 전용)
+管理者「以外」の人との 会話（文字だけ）が、1日 1人 1ファイルで ドライブに 保存されています。古い ものは 自動で ごみ箱へ 行きます。 || Conversations with everyone except the administrator (text only) are saved to Drive, one file per person per day. Old ones go to the trash automatically. || 管理员以外的人的对话（仅文字）按每人每天一个文件保存在云端硬盘中，旧的会自动移到回收站。 || 관리자를 제외한 사람과의 대화(글자만)가 하루 한 사람당 한 파일로 드라이브에 저장돼요. 오래된 것은 자동으로 휴지통으로 가요.
+さがす || Search || 搜索 || 검색
+名前・日付で さがす（例：20261206） || Search by name or date (e.g. 20261206) || 按名称或日期搜索（例：20261206） || 이름·날짜로 검색(예: 20261206)
+まだ ありません。 || None yet. || 还没有。 || 아직 없어요.
+管理者だけが 見られます。 || Only the administrator can view this. || 仅管理员可以查看。 || 관리자만 볼 수 있어요.
+← 一覧 || ← List || ← 列表 || ← 목록
+⬇ txt で 保存 || ⬇ Save as txt || ⬇ 保存为 txt || ⬇ txt로 저장
+🗑 ごみ箱へ || 🗑 Move to trash || 🗑 移到回收站 || 🗑 휴지통으로
+ごみ箱へ 入れました || Moved to trash || 已移到回收站 || 휴지통으로 옮겼어요
+できませんでした || Could not do it || 未能完成 || 하지 못했어요
+会話ログを よんでいます… || Loading conversation logs… || 正在读取对话记录… || 대화 로그를 읽는 중…
+よめませんでした。 || Could not read it. || 无法读取。 || 읽지 못했어요.
+GAS に つながりません。しばらくして もういちど。 || Cannot reach GAS. Please try again shortly. || 无法连接 GAS，请稍后再试。 || GAS에 연결되지 않아요. 잠시 후 다시 해 주세요.

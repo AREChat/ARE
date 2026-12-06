@@ -74,7 +74,7 @@
         a.hist.push({role: "user", content: userText}); aibSaveHist(); a.files = []; aibPaintTray();
         const wait = aibAppend("assistant", "…考え中（このPCの中で）…");
         let extra = ""; try{ extra = await aibReadTexts(files); }catch(_e){ extra = ""; }
-        const body = {message: (text || "つけたものを 見てください").slice(0, 2000), session: "web" + String(typeof aibUid === "function" ? aibUid() : "").replace(/[^A-Za-z0-9]/g, "").slice(0, 16), persona: a.cfg.persona};
+        const body = {message: (text || "つけたものを 見てください").slice(0, 2000), session: "web" + String(typeof aibUid === "function" ? aibUid() : "").replace(/[^A-Za-z0-9]/g, "").slice(0, 16), persona: (typeof aibxPersona === "function" ? aibxPersona(a.cfg.persona, text, 1400) : a.cfg.persona)};
         if(extra) body.attachments = [{name: "添付", text: extra.slice(0, 8000)}];
         const r = await api("POST", "/api/chat", body);
         a.busy = false; const b2 = document.getElementById("aibSend"); if(b2) b2.disabled = false;
@@ -98,7 +98,7 @@
                 row.append(yes, no); wait.appendChild(row);
             }
         }
-        a.hist.push({role: "assistant", content: reply.slice(0, 4000)}); aibSaveHist();
+        a.hist.push({role: "assistant", content: reply.slice(0, 4000)}); aibSaveHist(); try{ if(typeof aibxReply === "function") aibxReply(wait, text, reply, "local"); }catch(_e){}
         const log = document.getElementById("aibLog"); if(log) log.scrollTop = log.scrollHeight;
     };
 

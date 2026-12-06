@@ -147,7 +147,7 @@ function aibEngineTagHtml(){
 function aibProbeTag(){ try{ const L = window.TomopeeLocal; if(L && L.enabled()) L.reachable().then(() => { const e = document.getElementById("aibEngineTag"); if(e) e.innerHTML = aibEngineTagHtml(); }); }catch(_e){} }
 function aibRenderMain(){
     const a = feat.aib, ready = !!aibConn() || !!(window.TomopeeLocal && window.TomopeeLocal.enabled());
-    openSheet(toolHead("🤖 " + escapeHtml(aibName()), "自分専用。ここで 打った 文章と、つけた 写真（小さくして 4まいまで）・文字のファイルの はじめの部分だけが AI に 送られます。動画・PDF など そのほかは 名前と 種類だけです（ほかの人の 会話・情報は 送りません）。") +
+    openSheet(toolHead("🤖 " + escapeHtml(aibName()), "ここで 打った 文章と、つけた 写真（小さくして 4まいまで）・文字のファイルの はじめの部分だけが AI に 送られます。動画・PDF など そのほかは 名前と 種類だけです（ほかの人の 会話・情報は 送りません）。") +
         '<div class="meta" id="aibEngineTag">' + aibEngineTagHtml() + '</div>' +
         (ready ? "" : '<div class="meta" style="color:#ff9a4a">⚠ じゅんび中です。少し まってから もういちど ひらいてください。ずっと このままのときは、管理者に 伝えてください。</div>') +
         '<div class="aib-log" id="aibLog" aria-live="polite"></div>' +
@@ -172,6 +172,7 @@ function aibRenderMain(){
     const fi = document.getElementById("aibFiles");
     if(fi) fi.addEventListener("change", () => { aibAddFiles(fi.files); fi.value = ""; });
     aibPaintTray(); aibCount();
+    try{ if(typeof aibxPaint === "function") aibxPaint(); }catch(_e){ /* ボタンが 出ないだけ */ }
     log.scrollTop = log.scrollHeight;
 }
 // ===== 新しいタブ（大きな画面）=====
@@ -335,6 +336,7 @@ function aibRenderSettings(){
 function onAiBotAction(act, node){
     if(!aibAllowed()) return;
     if(act.indexOf("l-") === 0 && typeof aibLocalAction === "function"){ aibLocalAction(act, node); return; }
+    if(act.indexOf("x-") === 0 && typeof aibxAction === "function"){ aibxAction(act, node); return; }   // 日常の相談・ファイル・記憶・会話ログ（chat-aibot-extra.js）
     aibEnsure();
     if(act === "open") openAiBot();
     else if(act === "send") aibSend();
@@ -392,13 +394,14 @@ async function aibSend(){
     const a = feat.aib, inp = document.getElementById("aibIn"); if(!inp || a.busy) return;
     const text = inp.value.trim(), files = a.files.slice(); if(!text && !files.length) return;
     let useLocal = false; try{ useLocal = !!(window.TomopeeLocal && window.TomopeeLocal.enabled() && await window.TomopeeLocal.reachable()); }catch(_e){ useLocal = false; }   // エンジンが ひらいて いなければ ふつうの AI（QA.json→Gemini）
+    if(!useLocal && typeof aibxIntercept === "function"){ try{ if(await aibxIntercept(text, files)) return; }catch(_e){ /* そのまま AI へ */ } }   // 「〇〇って覚えて」は ここで 受ける
     // AI の 無料枠を 守るため、QA.json に あてはまる 質問は、AI を つかわずに 先に こたえる（写真・ファイルが ある ときと、長い 文章は AI へ）
     if(!files.length && text.length <= 120 && a.cfg.qaFirst !== false && !useLocal){      // ローカルエンジン使用中は、エンジンが（記憶・計算の見きわめのあとで）QAを引く
         let hit = ""; try{ hit = await aibQaAnswer(text, true); }catch(_e){ hit = ""; }
         if(hit){
             inp.value = ""; aibCount();
             aibAppend("user", text); a.hist.push({role:"user", content:text});
-            const rb = aibAppend("assistant", hit); a.hist.push({role:"assistant", content:hit.slice(0, 4000)}); aibSaveHist();
+            const rb = aibAppend("assistant", hit); a.hist.push({role:"assistant", content:hit.slice(0, 4000)}); aibSaveHist(); try{ if(typeof aibxReply === "function") aibxReply(rb, text, hit, "cloud"); }catch(_e){}
             if(rb && feat.isAdmin){ try{ const d = document.createElement("div"); d.className = "aib-why"; d.style.cssText = "margin-top:4px;font-size:10px;opacity:.6"; d.textContent = "🔧 こたえた AI：QA.json（API は つかっていません）"; rb.appendChild(d); }catch(_e){} }
             return;
         }
@@ -417,7 +420,7 @@ async function aibSend(){
     const wait = aibAppend("assistant", "…考え中…");
     let imgs = [], extra = ""; try{ imgs = await aibMakeImages(files); }catch(_e){ imgs = []; } try{ extra = await aibReadTexts(files); }catch(_e){ extra = ""; }
     // 送るのは「このbotの画面の会話（さいごの数件）」と「キャラ設定」だけ。チャットの部屋・ほかの人の情報は 一切 入れない。
-    const body = {token:conn.token, system:a.cfg.persona, messages:a.hist.slice(-AIB_SEND_LAST).map((m) => ({role:m.role, content:m.content.slice(0, AIB_MAX_INPUT + 700)}))};
+    const body = {token:conn.token, system:(typeof aibxPersona === "function" ? aibxPersona(a.cfg.persona, text) : a.cfg.persona), messages:a.hist.slice(-AIB_SEND_LAST).map((m) => ({role:m.role, content:m.content.slice(0, AIB_MAX_INPUT + 700)}))};
     if(imgs.length) body.images = imgs;
     if(extra){ const L = body.messages[body.messages.length - 1]; if(L && L.role === "user") L.content = (L.content + "\n" + extra).slice(0, AIB_MAX_INPUT + 8200); }
     let reply = "", failed = "", failCode = "", via = "";
@@ -443,6 +446,7 @@ async function aibSend(){
     if(failed){ if(wait){ wait.className = "aib-msg note"; wait.textContent = "⚠ " + failed; } a.hist.pop(); aibSaveHist(); return; }
     if(wait){ wait.textContent = reply; if(via && feat.isAdmin){ try{ const d = document.createElement("div"); d.className = "aib-why"; d.style.cssText = "margin-top:4px;font-size:10px;opacity:.6"; d.textContent = "🔧 こたえた AI：" + via; wait.appendChild(d); }catch(_e){} } }
     a.hist.push({role:"assistant", content:reply.slice(0, 4000)}); aibSaveHist();
+    try{ if(typeof aibxReply === "function") aibxReply(wait, text, reply, "cloud"); }catch(_e){ /* ボタン・ログだけ */ }
     const log = document.getElementById("aibLog"); if(log) log.scrollTop = log.scrollHeight;
 }
 /** 管理者にだけ、「おやすみ中」になった本当の原因を 小さく 見せる（ほかの人には 今までどおり） */

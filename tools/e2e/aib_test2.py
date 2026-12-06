@@ -12,7 +12,9 @@ with sync_playwright() as p:
     def gas(r):
         if r.request.method=='OPTIONS': return r.fulfill(status=204,headers=CORS,body='')
         if not r.request.post_data: return r.fulfill(status=200,headers=CORS,content_type='application/json',body='{}')
-        body=json.loads(r.request.post_data); calls.append((r.request.headers.get('content-type'),body))
+        body=json.loads(r.request.post_data)
+        if body.get('action')=='aiblog': return r.fulfill(status=200,headers=CORS,content_type='application/json',body='{"ok":true}')   # 会話ログの保存は別あつかい
+        calls.append((r.request.headers.get('content-type'),body))
         out={'ok':False,'code':'auth'} if body.get('token')!='good' else {'ok':True,'reply':'こんにちは！'}
         r.fulfill(status=200,headers=CORS,content_type='application/json',body=json.dumps(out))
     ctx.route("https://script.google.com/**", gas)
