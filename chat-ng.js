@@ -78,6 +78,14 @@ function virusNeverFor(){
     }catch(_e){ /* 判断できなくても、下の呼び出し側で止まらないよう false */ }
     return false;
 }
+/** 管理者・家族かどうかを、この端末に書いておく（protect.js が、F12・検証・開発者ツールで ウイルス画面へ飛ばす／飛ばさないを決めるのに使う。ゲームなど ほかの画面も 同じサイトなので 読める）。
+ *  管理者・家族＝"1"（飛ばさない）／それ以外・ログアウト＝消す（飛ばす） */
+function ngSyncExempt(){
+    try{
+        if(virusNeverFor()) localStorage.setItem("are_dev_exempt", "1");
+        else if(typeof segSt !== "undefined" && segSt.flags && !segSt.flags.provisional) localStorage.removeItem("are_dev_exempt");
+    }catch(_e){ /* 書けなくても続ける */ }
+}
 /** ウイルス画面へ移動する（管理者・家族のときは、何もせずに false） */
 function ngGoVirus(url){
     if(virusNeverFor()) return false;

@@ -115,8 +115,20 @@ public class AreBridge {
     @JavascriptInterface
     public void setTone(String tone) {
         if (!ok()) return;
-        String v = "alarm".equals(tone) || "normal".equals(tone) ? tone : "";
+        String v = "alarm".equals(tone) || "normal".equals(tone) || "mute".equals(tone) ? tone : "";
         ctx().getSharedPreferences("are_notif", Context.MODE_PRIVATE).edit().putString("tone", v).apply();
+    }
+
+    /** マナーモード・消音を 一時的に解除できる状態か（おやすみモードの 許可が あるか）。ない人には、画面が 許可の 案内を 出す */
+    @JavascriptInterface
+    public boolean canForceUnmute() { return ok() && Notifier.dndGranted(ctx()); }
+
+    /** いますぐ 一時的に マナーモードを 解除して 音量を 最大にする（「更新する」を押した瞬間・テスト用）。許可が なければ false */
+    @JavascriptInterface
+    public boolean forceUnmuteNow() {
+        if (!ok() || !Notifier.dndGranted(ctx())) return false;
+        Notifier.forceUnmute(ctx(), 8000L, true);
+        return true;
     }
 
     @JavascriptInterface

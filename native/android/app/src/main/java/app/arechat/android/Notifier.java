@@ -27,12 +27,13 @@ import java.util.Map;
  *  ・「おやすみモード」の許可をもらえたときは、着信と朝のお知らせは、おやすみモード中でも鳴らす
  */
 public final class Notifier {
-    public static final String CH_MSG_ALARM = "msg_alarm_v1";   // 友達：アラームの音で鳴らす
-    public static final String CH_MSG = "msg_v2", CH_CALL = "call_v2", CH_MORNING = "morning_v2", CH_QUIET = "quiet_v2";
-    public static final String CH_CALL_DND = "call_dnd_v2", CH_MORNING_DND = "morning_dnd_v2";
-    private static final long[] VIB_MSG = {0, 200, 100, 200, 100, 200};
-    private static final long[] VIB_CALL = {0, 500, 150, 500, 150, 500, 150, 500, 150, 500, 150, 500};
-    private static final long[] VIB_MORNING = {0, 400, 150, 400, 150, 400, 150, 400};
+    // バイブを「強」にした版（2026-12-06）。チャンネルの設定は あとから かえられないので、名前を v3 に あたらしく した（古い v1・v2 は createChannels で 消す）
+    public static final String CH_MSG_ALARM = "msg_alarm_v3";   // 友達・お試し：アラームの音で鳴らす
+    public static final String CH_MSG = "msg_v3", CH_CALL = "call_v3", CH_MORNING = "morning_v3", CH_QUIET = "quiet_v2";
+    public static final String CH_CALL_DND = "call_dnd_v3", CH_MORNING_DND = "morning_dnd_v3";
+    private static final long[] VIB_MSG = {0, 700, 150, 700, 150, 700};
+    private static final long[] VIB_CALL = {0, 800, 150, 800, 150, 800, 150, 800, 150, 800, 150, 800};
+    private static final long[] VIB_MORNING = {0, 800, 200, 800, 200, 800, 200, 800, 200, 800};
     private static final int MAX_LINES = 5;
 
     private Notifier() {}
@@ -53,6 +54,7 @@ public final class Notifier {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
+        for (String old : new String[]{"msg_v2", "call_v2", "morning_v2", "call_dnd_v2", "morning_dnd_v2", "msg_alarm_v1"}) { try { nm.deleteNotificationChannel(old); } catch (RuntimeException e) { /* 消せなくても続ける */ } }
         AudioAttributes note = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
         AudioAttributes ring = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
         AudioAttributes alarm = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
@@ -105,6 +107,7 @@ public final class Notifier {
             return;
         }
         boolean silent = truthy(d.get("silent"));
+        if ("mute".equals(sp.getString("tone", ""))) silent = true;   // 管理者・家族：ミュート通知（音もバイブもなし。マナーモードも 触らない）
         boolean call = "call".equals(type) || "emergency".equals(type);
         boolean morning = "morning".equals(type);
         String title = trim(get(d, "title", "ARE"), 80);
@@ -121,6 +124,8 @@ public final class Notifier {
         String ch = silent ? CH_QUIET : call ? (dnd ? CH_CALL_DND : CH_CALL) : morning ? (dnd ? CH_MORNING_DND : CH_MORNING) : alarmTone ? CH_MSG_ALARM : CH_MSG;
         if (alarmTone) setVolume(c, AudioManager.STREAM_ALARM, 1.0f, 1.0f);
         else if (normalTone) setVolume(c, AudioManager.STREAM_NOTIFICATION, 0.4f, 0.6f);
+        // マナーモード・消音を、鳴っている間だけ 解除する（「おやすみモード」の 許可が あるとき）。友達・お試し＝音を最大／社員＝ふつうの音量／着信・朝＝最大
+        if (!silent) forceUnmute(c, call ? 62000L : morning ? 25000L : 9000L, call || morning || alarmTone || !normalTone);
 
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -190,6 +195,52 @@ public final class Notifier {
         } catch (RuntimeException e) {
             // 音量を変える許可がない・おやすみモード中：そのまま鳴らす
         }
+    }
+
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static Runnable restoreTask = null;
+
+    /**
+     * マナーモード・消音を「いったん」解除して、音量を上げる。holdMs たったら、もとの（マナーモードの）状態にもどす。
+     * ・「おやすみモード（通知ポリシー）」の アクセス許可が ないと、OS が ゆるさないので 何もしない（許可の画面は AreBridge.requestDndAccess）
+     * ・もとの状態は SharedPreferences にも のこし、アプリが とちゅうで 終わっても、次に 通知／起動したときに もどす
+     * @param maxVol true＝着信音・通知音・アラームの音量を 最大に／false＝マナーモードだけ 解除（音量は そのまま）
+     */
+    public static synchronized void forceUnmute(Context c, long holdMs, boolean maxVol) {
+        try {
+            if (!dndGranted(c)) return;
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            SharedPreferences sp = c.getSharedPreferences("are_notif", Context.MODE_PRIVATE);
+            int mode = am.getRingerMode();
+            if (!sp.contains("prevRinger")) sp.edit().putInt("prevRinger", mode).apply();   // 重ねて呼ばれても、いちばん最初の状態を おぼえておく
+            if (mode != AudioManager.RINGER_MODE_NORMAL) am.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+            if (maxVol) {
+                int[] streams = {AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_ALARM};
+                for (int st : streams) { try { am.setStreamVolume(st, am.getStreamMaxVolume(st), 0); } catch (RuntimeException e) { /* その音は かえられない */ } }
+            } else {
+                try { int mx = am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION); if (am.getStreamVolume(AudioManager.STREAM_NOTIFICATION) == 0) am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, Math.max(1, Math.round(mx * 0.5f)), 0); } catch (RuntimeException e) { /* 何もしない */ }
+            }
+            final Context app = c.getApplicationContext();
+            if (restoreTask != null) MAIN.removeCallbacks(restoreTask);
+            restoreTask = new Runnable() { public void run() { restoreRinger(app); } };
+            MAIN.postDelayed(restoreTask, holdMs);
+        } catch (RuntimeException e) {
+            // 許可が取り消された・端末が ゆるさない：そのまま鳴らす
+        }
+    }
+
+    /** forceUnmute で かえた マナーモードを、もとに もどす（鳴りおわったあと／次に アプリが 動いたとき） */
+    public static synchronized void restoreRinger(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("are_notif", Context.MODE_PRIVATE);
+            if (!sp.contains("prevRinger")) return;
+            int prev = sp.getInt("prevRinger", AudioManager.RINGER_MODE_NORMAL);
+            sp.edit().remove("prevRinger").apply();
+            if (!dndGranted(c)) return;
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && am.getRingerMode() != prev) am.setRingerMode(prev);
+        } catch (RuntimeException e) { /* もどせなくても つづける */ }
     }
 
     public static void cancelAll(Context c, String tag) {

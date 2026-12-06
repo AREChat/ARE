@@ -255,6 +255,7 @@ try { if (window.top !== window.self) { window.top.location = window.self.locati
 
     async function logout(options) {
         const client = getClient();
+        try { localStorage.removeItem("are_dev_exempt"); } catch (_e) { /* 何もしない */ }   // ログアウトしたら、管理者・家族の「ウイルス画面を飛ばす」印は 消す
 
         // お試しアカウントは、どの経路のログアウト（ボタン・「登録する」・自動ログアウト）でも その場で完全に消す
         // （同じ人が何度も作り直して管理者への通知が増えるのを防ぐ。2026-11-22 ご指示：ログアウトしたら強制削除）。

@@ -18,7 +18,7 @@
 // ・新しい版が入ったら、古い控えをすべて消す
 
 importScripts("precache-manifest.js", "sw-core.js", "sw-pwa.js");
-const CACHE = "are-v329-20261206";
+const CACHE = "are-v330-20261206";
 // オフライン用: 画面の骨組み（html/js/css/json）を 最初に まとめて保存 / 画像・音楽は「オフライン準備」ボタンで are-media に保存（sw-core.js）
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4)$/i;
@@ -180,10 +180,10 @@ self.addEventListener("push", (event) => {
     // 着信（アプリ・ブラウザを閉じていても、電話のように鳴らす）
     if(data.type === "call"){
         event.waitUntil((async () => {
-            let muted = !!data.silent;   // 管理者は「ミュートの着信」（音もバイブもなし）
+            let muted = !!data.silent, noVib = false;   // 管理者・家庭は「ミュートの着信」（音もバイブもなし）
             try{
                 const c = await caches.open("are-prefs"), r = await c.match(new URL("are-prefs.json", self.registration.scope).href);
-                if(r){ const j = await r.json(); if(j && j.muted) muted = true; }
+                if(r){ const j = await r.json(); if(j && j.muted) muted = true; if(j && j.vib === false) noVib = true; }
             }catch(_e){}
             const list = await self.clients.matchAll({type: "window", includeUncontrolled: true});
             const apple = /iPhone|iPad|iPod|Macintosh/i.test(self.navigator.userAgent || "");
@@ -194,7 +194,7 @@ self.addEventListener("push", (event) => {
                 tag: "are-call", renotify: true, requireInteraction: true,
                 data: {room: typeof data.room === "string" ? data.room : "", call: true}
             };
-            if(muted) o.silent = true; else o.vibrate = [500, 150, 500, 150, 500, 150, 500, 150, 500];
+            if(muted) o.silent = true; else if(!noVib) o.vibrate = [800, 150, 800, 150, 800, 150, 800, 150, 800];
             await self.registration.showNotification(String(data.title || "📞 着信").slice(0, 80), o);
         })());
         return;
@@ -209,14 +209,14 @@ self.addEventListener("push", (event) => {
     };
     event.waitUntil((async () => {
         // 管理者・家庭の人は ミュート（音もバイブもなし）。そのほかの人は、アラームのようなバイブ。（画面側が are-prefs に書いている）
-        let muted = false, quiet = false;
+        let muted = false, quiet = false, noVib = false;
         try{
             const c = await caches.open("are-prefs"), r = await c.match(new URL("are-prefs.json", self.registration.scope).href);
-            if(r){ const j = await r.json(); muted = !!(j && j.muted); quiet = quietNow(j && j.quiet); }
+            if(r){ const j = await r.json(); muted = !!(j && j.muted); noVib = !!(j && j.vib === false); quiet = quietNow(j && j.quiet); }
         }catch(_e){ muted = false; }
         if(quiet) muted = true;      // しずかモード中は、音もバイブもなしの通知にする（通知そのものは出す）
         if(muted){ options.silent = true; }
-        else{ options.vibrate = morning ? [400, 150, 400, 150, 400, 150, 400] : [200, 100, 200, 100, 200]; }
+        else if(!noVib){ options.vibrate = morning ? [800, 200, 800, 200, 800, 200, 800, 200, 800] : [700, 150, 700, 150, 700]; }
         if(morning) options.requireInteraction = !muted;
         const list = await self.clients.matchAll({type: "window", includeUncontrolled: true});
         const apple = /iPhone|iPad|iPod|Macintosh/i.test(self.navigator.userAgent || "");

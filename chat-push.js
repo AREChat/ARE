@@ -323,6 +323,7 @@ function openPushSettings(){
             ? '<button type="button" data-t="push:off">通知をオフにする</button><button type="button" class="button-secondary" data-t="push:test">テスト通知</button>'
             : '<button type="button" data-t="push:on"' + (st === "unsupported" || st === "denied" ? " disabled" : "") + '>通知をオンにする</button>') + '</div>' +
         '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:body"' + (feat.push.showBody ? " checked" : "") + '> 通知に本文を表示する（オフだと「新しいメッセージ」とだけ表示）</label>' +
+        (typeof alMuted === "function" && alMuted() ? '' : '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:vib"' + (typeof alVibOn === "function" && alVibOn() ? " checked" : "") + '> 通知・着信で バイブ（強）を 鳴らす（はじめから オン）</label>') +
         '<h4 style="margin:12px 0 4px">おやすみ時間</h4><label class="row" style="gap:8px"><input type="checkbox" data-t="push:quiet"' + (feat.push.quiet.enabled ? " checked" : "") + '> この時間はプッシュ通知を送らない</label>' +
         '<div class="tp-box">' + tpHtml("quiet-start", "開始", feat.push.quiet.start, "22:00") + tpHtml("quiet-end", "終了", feat.push.quiet.end, "08:00") +
         '<div class="meta tp-note" data-quiet-note></div><button type="button" class="button tp-ok" data-t="push:quiet-save">決定</button></div>' +
@@ -346,6 +347,7 @@ async function onPushAction(action, node){
     if(action === "on"){ await pushEnable(); showToast("通知をオンにしました。"); pushBarPaint(); openPushSettings(); }
     else if(action === "off"){ try{ localStorage.setItem("are_push_optout_" + state.user.id, "1"); }catch(_e){} await pushDisable(); showToast("通知をオフにしました。"); openPushSettings(); }
     else if(action === "body"){ await pushSetBody(node.checked); showToast(node.checked ? "本文を表示します。" : "本文を隠します。"); }
+    else if(action === "vib"){ if(typeof alVibSet === "function") alVibSet(node.checked); showToast(node.checked ? "バイブ（強）をオンにしました。" : "バイブをオフにしました。"); if(node.checked){ try{ navigator.vibrate && navigator.vibrate([300, 100, 300]); }catch(_e){} } }
     else if(action === "quiet-save"){ await pushSaveQuiet(node); }
     else if(action === "quiet"){ feat.push.quiet.enabled = node.checked; }
     else if(action === "unmute"){ await muteSet(node.dataset.room, false); openPushSettings(); }

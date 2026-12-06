@@ -26,6 +26,27 @@
         notice();
     }, true);
 
+    // ===== 開発者モード対策：管理者・家族「以外」は、F12・検証（Ctrl+Shift+I/J/C）・開発者ツールを開いた瞬間に ウイルス画面（virus-dev.html）へ =====
+    //  管理者・家族かどうかは、チャット画面が この端末に書く are_dev_exempt（"1"）で見分けます（同じ サイトの ほかの画面・ゲームでも 同じ）。
+    //  ログインしていない・区分が わからない人は「それ以外」として あつかいます。
+    (function () {
+        var KEY = "are_dev_exempt", gone = false, me = document.currentScript && document.currentScript.src;
+        function exempt() { try { return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        function go(why) {
+            if (gone || exempt()) return;
+            if (/virus-dev\.html$/.test(location.pathname)) return;
+            gone = true;
+            try { sessionStorage.setItem("are_dev_back", location.href); } catch (_e) { /* 何もしない */ }
+            var u; try { u = new URL("virus-dev.html", me || location.href).href; } catch (_e) { u = "virus-dev.html"; }
+            try { location.replace(u + "?why=" + encodeURIComponent(why)); } catch (_e) { location.href = u; }
+        }
+        window.__areDevVirus = go;
+        window.addEventListener("keydown", function (e) {
+            var k = String(e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+            if (e.key === "F12" || (c && e.shiftKey && (k === "i" || k === "j" || k === "c")) || (c && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u")) || (c && !e.shiftKey && !e.altKey && k === "u")) go("key");
+        }, true);
+    })();
+
     // 右クリック（長押しメニュー含む）：全画面で禁止。メニューは一切出さない
     function stopMenu(event) { event.preventDefault(); /* 標準メニューだけ止める。アプリ独自メニュー(長押し・コピー)は伝播させて動かす */ }
     document.addEventListener("contextmenu", stopMenu, true);
@@ -224,6 +245,7 @@
         function lock() {
             if (locked) return;
             locked = true;
+            try { if (typeof window.__areDevVirus === "function") window.__areDevVirus("tools"); } catch (_e) { /* 何もしない */ }
             try {
                 veil = document.createElement("div");
                 veil.id = "dtVeil";
@@ -299,42 +321,7 @@
         try { Object.defineProperty(window, "AREProtectAlive", { writable: false, configurable: false }); } catch (_e) { /* 何もしない */ }
     })();
 
-    // ===== 8) 全画面（初期設定でオン）：最初のタップ・キー操作で、全画面にする（ブラウザのタブ・⋮メニューが見えなくなる）=====
-    // ・ブラウザの決まりで、ユーザーの操作なしには、全画面にできません。なので「最初の1回の操作」で入ります。
-    // ・Esc でやめたら、そのタブでは、もう自動では入りません。チャットの「全画面にする」ツールで、もう一度オン／オフを選べます。
-    // ・ゲームの画面は、ゲーム側の全画面と ぶつからないよう、対象外です。アプリ（Android）・ホーム画面に追加した状態では、もともと全画面なので何もしません。
-    (function () {
-        var path = location.pathname;
-        var isGame2 = (/\/(game|game2|game3|game4|game6|game7|dream-frontier|daifugo)\//.test(path) && !/\/game2\/manual/.test(path)) || /\/game5\/play\//.test(path);
-        if (isGame2 || window.AREAndroid) return;
-        try { if (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches) return; } catch (_e) { /* 何もしない */ }
-        var d = document.documentElement;
-        var req = d.requestFullscreen || d.webkitRequestFullscreen;
-        if (!req) return;
-        function active() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-        function wantOn() { try { return localStorage.getItem("are_fs_off") !== "1"; } catch (_e) { return true; } }
-        function leftByUser() { try { return sessionStorage.getItem("are_fs_left") === "1"; } catch (_e) { return false; } }
-        var leaving = false, entered = false;
-        window.addEventListener("pagehide", function () { leaving = true; });
-        window.addEventListener("beforeunload", function () { leaving = true; });
-        function onChange() {
-            if (active()) { entered = true; try { sessionStorage.removeItem("are_fs_left"); } catch (_e) { /* 何もしない */ } stop(); }
-            else if (entered && !leaving) { entered = false; try { sessionStorage.setItem("are_fs_left", "1"); } catch (_e) { /* 何もしない */ } }
-        }
-        document.addEventListener("fullscreenchange", onChange);
-        document.addEventListener("webkitfullscreenchange", onChange);
-        function go(e) {
-            if (e && e.type === "keydown" && (e.key === "Escape" || e.key === "F11" || e.key === "F12")) return;
-            if (active() || !wantOn() || leftByUser()) return;
-            try {
-                var p = req.call(d, { navigationUI: "hide" });
-                if (p && typeof p.catch === "function") p.catch(function () { /* もう一度の操作で、またためす */ });
-            } catch (_e) { /* 何もしない */ }
-        }
-        var evs = ["pointerup", "touchend", "click", "keydown"];
-        function stop() { evs.forEach(function (n) { document.removeEventListener(n, go, true); }); }
-        evs.forEach(function (n) { document.addEventListener(n, go, true); });
-    })();
+    // （8) 自動で全画面にする処理は、やめました（2026-12-06）。全画面は、チャットの「その他」→「全画面にする」で、自分で入ります）
 
     window.AREProtect = { setExempt: function () { /* 管理者も含め、全員が対象です（何もしません） */ } };
 })();

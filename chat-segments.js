@@ -33,6 +33,7 @@ async function segLoadFlags(){
         const r = await requireClient().rpc("my_ui_flags");
         if(!r.error && r.data && typeof r.data === "object"){
             segSt.flags = r.data;
+            try{ if(typeof ngSyncExempt === "function") ngSyncExempt(); }catch(_e){}
             try{ localStorage.setItem(segCacheKey(), JSON.stringify({ show_users:r.data.show_users, show_posts:r.data.show_posts, request_room:r.data.request_room, is_admin:r.data.is_admin, restricted:r.data.restricted, quick:r.data.quick, admin_alias:r.data.admin_alias || null, virus:r.data.virus === true, other:r.data.other || null })); }catch(_e){}
             return;
         }

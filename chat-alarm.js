@@ -24,10 +24,28 @@ function alMuted(){
     return false;
 }
 
+/** お試し（ゲスト）アカウントか（chat-guest.js が 判定したあと window.__areGuest に入れる） */
+function alIsGuest(){
+    try{ if(window.__areGuest === true) return true; if(window.__areGuest === false) return false; return !!state.user && localStorage.getItem("are_guest_" + state.user.id) === "1"; }catch(_e){ return false; }
+}
+// ===== バイブ（強）：デフォルトは オン。管理者・家庭は、なにがあっても オフ（ミュート通知）=====
+//  友達＝バイブ（強）＋通知音（最大）／社員＝バイブ（強）＋通知音（ふつう）／お試し＝バイブ（強）＋通知音（最大）
+function alVibOn(){ try{ return localStorage.getItem("are_vib_off") !== "1"; }catch(_e){ return true; } }
+function alVibSet(on){ try{ if(on) localStorage.removeItem("are_vib_off"); else localStorage.setItem("are_vib_off", "1"); }catch(_e){} alSavePrefs(); }
+const AL_VIB = {msg: [700, 150, 700, 150, 700], morning: [800, 200, 800, 200, 800, 200, 800, 200, 800], call: [800, 150, 800, 150, 800, 150, 800]};
+function alVibrate(kind){
+    if(alMuted() || !alVibOn()) return;
+    try{ if(navigator.vibrate) navigator.vibrate(AL_VIB[kind] || AL_VIB.msg); }catch(_e){ /* バイブのない端末 */ }
+}
+/** 端末が マナーモード／ミュートでも、アプリの音が 出るように（Safari：audioSession を「再生」に。音量は 最大）。ブラウザの しくみ上、OSの設定を 直接 かえることは できません */
+function alMaximize(){
+    try{ if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; }catch(_e){}
+}
 /** 通知音の種類：alarm＝友達 / normal＝社員 / keep＝いままでどおり（管理者・家庭・その他） */
 function alTone(){
     try{
         if(alMuted()) return "keep";
+        if(alIsGuest()) return "alarm";                  // お試しアカウント＝バイブ（強）＋通知音（最大）
         const f = typeof segSt !== "undefined" && segSt.flags;
         if(f && f.quick === "q3") return "alarm";
         if(f && f.quick === "q2") return "normal";
@@ -45,6 +63,7 @@ function alVoice(){
 function alCtx(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
+    alMaximize();
     if(!al.ctx){ try{ al.ctx = new AC(); }catch(_e){ return null; } }
     return al.ctx;
 }
@@ -52,6 +71,7 @@ function alCtx(){
 function alPlay(kind){
     if(alMuted()) return;
     if(typeof quietActive === "function" && quietActive()) return;   // しずかモード中は、鳴らさない・出さない
+    alVibrate(kind === "morning" ? "morning" : "msg");
     try{
         const ctx = alCtx(); if(!ctx) return;
         if(ctx.state === "suspended") ctx.resume().catch(() => {});
@@ -135,8 +155,8 @@ function alMorningCheck(force){
 function alSavePrefs(){
     try{
         if(!("caches" in window) || !state.user) return;
-        const body = JSON.stringify({muted: alMuted(), tone: alTone(), at: Date.now(), quiet: (typeof quietCfg === "function" ? quietCfg() : null)});
-        try{ if(window.AREAndroid && window.AREAndroid.setTone) window.AREAndroid.setTone(alTone() === "keep" ? "" : alTone()); }catch(_e){ /* アプリでなければ 何もしない */ }
+        const body = JSON.stringify({muted: alMuted(), vib: alVibOn(), tone: alTone(), at: Date.now(), quiet: (typeof quietCfg === "function" ? quietCfg() : null)});
+        try{ if(window.AREAndroid && window.AREAndroid.setTone) window.AREAndroid.setTone(alMuted() ? "mute" : (alTone() === "keep" ? "" : alTone())); }catch(_e){ /* アプリでなければ 何もしない */ }
         caches.open("are-prefs").then((c) => c.put(new Request(new URL("are-prefs.json", location.href).href), new Response(body, {headers:{"Content-Type":"application/json"}}))).catch(() => {});
     }catch(_e){ /* 保存できなくても続ける */ }
 }
