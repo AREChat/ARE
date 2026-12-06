@@ -1,3 +1,7 @@
+-- ⚠ 消さないでください（DO NOT DELETE）
+-- このファイルは GitHub から削除・移動・名前変更をしないでください。
+-- 理由：Supabase に実行した SQL の記録（正本）です。データベースを作りなおす・確認するときに必要です。
+-- 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
 -- other_privacy_v1.sql
 -- 区分「その他」（新規登録の既定）だけを厳重に隔離する。家庭・社員・友人どうしの動きは変えない。
 -- Supabase には migration 名 other_privacy_v1_core / other_privacy_v1_guards / other_privacy_v1_fixes として適用済み。

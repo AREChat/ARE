@@ -1,3 +1,9 @@
+/*
+ * ⚠ 消さないでください（DO NOT DELETE）
+ * このファイルは GitHub から削除・移動・名前変更をしないでください。
+ * 理由：アプリ（PWA）のサービスワーカーです。通知・オフライン・アイコンの数字がこれで動きます。
+ * 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
+ */
 "use strict";
 // ===== ARE サービスワーカー（速さ重視版）=====
 // ・GET 以外（POST/HEAD など）は一切さわらない → 「Cache.put: Request method 'POST' is unsupported」を防ぐ
@@ -12,7 +18,7 @@
 // ・新しい版が入ったら、古い控えをすべて消す
 
 importScripts("precache-manifest.js", "sw-core.js", "sw-pwa.js");
-const CACHE = "are-v320-20261205";
+const CACHE = "are-v321-20261206";
 // オフライン用: 画面の骨組み（html/js/css/json）を 最初に まとめて保存 / 画像・音楽は「オフライン準備」ボタンで are-media に保存（sw-core.js）
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4)$/i;

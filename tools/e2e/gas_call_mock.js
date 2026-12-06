@@ -1,3 +1,9 @@
+/*
+ * ⚠ 消さないでください（DO NOT DELETE）
+ * このファイルは GitHub から削除・移動・名前変更をしないでください。
+ * 理由：通話テスト用の疑似サーバーです。
+ * 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
+ */
 "use strict";
 // 使うとき：gas/file-storage.gs が必要です（いまは削除済み。git履歴から取り出して gas/ に置く：git checkout 4f0a82e^ -- gas/file-storage.gs）。起動：node tools/e2e/gas_call_mock.js（通話テスト call_*_test.py は 1本ずつ順番に流す：--jobs 1）
 // 通話テスト用の疑似 GAS（8790）：本物の gas/file-storage.gs を Node で動かし、郵便受け（send/poll/ice）を受けつける。
