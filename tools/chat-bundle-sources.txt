@@ -132,6 +132,11 @@ chat-videolink.js
 chat-passby.js
 chat-passby-key.js
 chat-passby-town.js
+chat-passby-play.js
+chat-passby-g1.js
+chat-passby-g2.js
+chat-passby-g3.js
+chat-passby-g4.js
 chat-postshare.js
 chat-schedcontent.js
 chat-postplus.js

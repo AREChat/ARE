@@ -1,0 +1,160 @@
+"use strict";
+// ===== すれ違いタウン：NPC 1万人 ＆ ミニゲーム20本（2026-12-06）=====
+// ・NPC（ゲームの中の住人）は 全部で 10000人。 1日100人ずつ 町に あらわれる（2026-12-06 から。100日で 全員）。 すれ違わなくても あいさつして あそべます。
+// ・ミニゲームは 20本 × 各10ステージ（まずは お試し）。 すすみぐあい・ベストは この端末にだけ ほぞん（サーバーは つかいません）。
+// ・名前・絵・せりふは ぜんぶ このアプリの オリジナル。 虫は 出ません。 日本語／English／中文／한국어。
+// ・ゲームの本体は chat-passby-g1〜g4.js（window.PBG.games に ならべる）。 ここは 土台（NPC・メニュー・ステージえらび・けっか表示）。
+(function(){
+    const PBG = window.PBG = window.PBG || {games: []};
+    const LS = "are_pbg_v1";
+    const lang = () => { let l = "ja"; try{ l = localStorage.getItem("are_lang") || "ja"; }catch(_e){} return ["ja", "en", "zh", "ko"].indexOf(l) >= 0 ? l : "ja"; };
+    const LI = () => ["ja", "en", "zh", "ko"].indexOf(lang());
+    // T(["日本語","English","中文","한국어"]) → いまの 言語の 文字（なければ 日本語）
+    const T = (a) => (typeof a === "string") ? a : (a[LI()] || (LI() > 0 && a[1]) || a[0]);
+    PBG.T = T;
+    const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({"<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;"}[c]));
+    PBG.esc = esc;
+    const load = () => { try{ const j = JSON.parse(localStorage.getItem(LS) || "null"); if(j && j.met) return j; }catch(_e){} return {met: {}, clear: {}, best: {}, party: [], pieces: 0}; };
+    let SV = null; const sv = () => SV || (SV = load());
+    const save = () => { try{ localStorage.setItem(LS, JSON.stringify(sv())); }catch(_e){} };
+    PBG.sv = sv; PBG.save = save;
+    const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    PBG.rngOf = rngOf;
+
+    // ---------- NPC 10000人（番号から いつも おなじ 人が できる）----------
+    const NPC_N = 10000, DAY0 = Date.UTC(2026, 11, 5, 15, 0, 0);   // 2026-12-06 0:00（日本時間）
+    const SYL = ["ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ", "サ", "シ", "ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト", "ナ", "ニ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ユ", "ヨ", "ラ", "リ", "ル", "レ", "ロ", "ワ", "ダ", "ジ", "ブ", "ベ", "ボ", "ガ", "ゴ", "ザ", "ゾ", "パ", "ピ", "ポ", "ン", "ー"];
+    const EMO = ["🧑", "👩", "👨", "🧓", "👴", "👵", "🧑‍🍳", "🧑‍🎤", "🧑‍🚀", "🧑‍🌾", "🧑‍🏫", "🧑‍🎨", "🧙", "🧚", "🦸", "🥷", "🤴", "👸", "🧑‍✈️", "🧑‍🔧", "🧑‍🔬", "🧑‍🎓", "🤖", "👻", "🐱", "🐶", "🐰", "🐻", "🦊", "🐼", "🐧", "🐯"];
+    const JOB = [["たびびと", "Traveler", "旅人", "여행자"], ["パンやさん", "Baker", "面包师", "제빵사"], ["せんせい", "Teacher", "老师", "선생님"], ["ぼうけんか", "Adventurer", "冒险家", "모험가"], ["かじや", "Blacksmith", "铁匠", "대장장이"], ["えかき", "Painter", "画家", "화가"], ["つりびと", "Angler", "钓鱼人", "낚시꾼"], ["はたけの人", "Farmer", "农夫", "농부"], ["うたうたい", "Singer", "歌手", "가수"], ["はかせ", "Professor", "博士", "박사"], ["けいさつかん", "Officer", "警察", "경찰"], ["ゆうびんやさん", "Mail carrier", "邮递员", "집배원"], ["きしゃ", "Reporter", "记者", "기자"], ["コックさん", "Cook", "厨师", "요리사"], ["まほうつかい", "Magician", "魔法师", "마법사"], ["かんばんむすめ", "Shop star", "招牌娘", "간판 소녀"]];
+    const TW1 = ["ひかり", "つき", "やま", "うみ", "はな", "かぜ", "ほし", "くも", "もり", "かわ", "そら", "ゆき", "あさひ", "ゆうひ", "にじ", "いずみ"], TW2 = ["がおか", "の町", "ムラ", "だい", "はま", "ざか", "ヶ原", "しま", "の里", "みなと"];
+    const GRT = [
+        ["こんにちは！ ぼくは {n}。 {g}が すきなんだ。", "Hi! I'm {n}. I love {g}.", "你好！我是{n}，最喜欢{g}。", "안녕! 나는 {n}. {g}을(를) 좋아해."],
+        ["{h}から きたよ。 {n}です。 よろしくね！", "I'm {n} from {h}. Nice to meet you!", "我是来自{h}的{n}，请多关照！", "{h}에서 온 {n}이야. 잘 부탁해!"],
+        ["やあ、{n}だよ。 いっしょに {g}、あそばない？", "Hey, {n} here. Want to play {g} together?", "嗨，我是{n}。要不要一起玩{g}？", "안녕, {n}야. 같이 {g} 할래?"],
+        ["{n}と いいます。 きょうも いい てんき ですね。", "My name is {n}. Nice weather today.", "我叫{n}。今天天气真好。", "저는 {n}예요. 오늘 날씨 좋네요."],
+        ["{n}、さんじょう！ {g}なら まけないよ！", "{n} has arrived! I won't lose at {g}!", "{n}登场！玩{g}我可不会输！", "{n} 등장! {g}라면 지지 않아!"],
+        ["はじめまして、{n}です。 {h}で {j}を して います。", "Nice to meet you, I'm {n}, a {j} from {h}.", "初次见面，我是{n}，在{h}当{j}。", "처음 뵙겠습니다, {h}에서 {j}로 일하는 {n}입니다."]
+    ];
+    const npcCache = {};
+    function npc(i){
+        if(npcCache[i]) return npcCache[i];
+        const r = rngOf(i * 7919 + 17), n = 3 + (r() < .55 ? 1 : 0); let name = "";
+        for(let k = 0; k < n; k++){ let s = SYL[Math.floor(r() * (SYL.length - 2))]; if(k === 0 && (s === "ン" || s === "ー")) s = "ア"; name += s; }
+        if(r() < .2) name += "ン";
+        const emo = EMO[Math.floor(r() * EMO.length)], job = JOB[Math.floor(r() * JOB.length)], hue = Math.floor(r() * 360), home = TW1[Math.floor(r() * TW1.length)] + TW2[Math.floor(r() * TW2.length)], gi = Math.floor(r() * 20), gt = Math.floor(r() * GRT.length);
+        return npcCache[i] = {id: i, name, emo, job, hue, home, gi, gt, pow: 1 + Math.floor(r() * 5)};
+    }
+    PBG.npc = npc; PBG.NPC_N = NPC_N;
+    const jstDays = () => Math.max(0, Math.floor((Date.now() - DAY0) / 86400000));
+    const todayFirst = () => Math.min(NPC_N - 100, jstDays() * 100);          // きょう あらわれる 100人の はじめの 番号
+    const availN = () => Math.min(NPC_N, (jstDays() + 1) * 100);               // これまでに あらわれた 人数
+    PBG.availN = availN;
+    const gname = (gi) => { const g = PBG.games[gi]; return g ? T(g.n) : ""; };
+    const greet = (p) => T(GRT[p.gt]).replace("{n}", p.name).replace("{g}", gname(p.gi)).replace("{h}", p.home).replace("{j}", T(p.job));
+    const metN = () => Object.keys(sv().met).length;
+    function meet(i){
+        const s = sv(); if(s.met[i]) return false; s.met[i] = Date.now(); s.pieces = (s.pieces || 0) + 1; save(); return true;
+    }
+    const card = (p, big) => '<div class="pbg-npc" style="--h:' + p.hue + '"><span class="pbg-av">' + p.emo + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(T(p.job)) + ' ／ ' + esc(p.home) + '</small>' + (big ? '<small>' + esc(greet(p)) + '</small>' : "") + '</span></div>';
+
+    // ---------- 見た目（ふつうの スタイルシートを 1回だけ 足す）----------
+    function css(){
+        if(document.getElementById("pbgCss")) return;
+        const st = document.createElement("style"); st.id = "pbgCss";
+        st.textContent = ".pbg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.pbg-card{display:block;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;background:rgba(120,140,255,.12);color:inherit;cursor:pointer;font:inherit}.pbg-card b{display:block}.pbg-card small{opacity:.8;display:block;font-size:.78em}"
+            + ".pbg-npc{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:hsla(var(--h),70%,60%,.16);border:1px solid hsla(var(--h),70%,70%,.4);margin:4px 0}.pbg-npc small{display:block;opacity:.85;font-size:.78em}.pbg-av{font-size:1.8em}"
+            + ".pbg-st{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.pbg-st button{padding:10px 0;border-radius:10px;font:inherit;font-weight:800}.pbg-st button[disabled]{opacity:.35}"
+            + ".pbg-play{touch-action:none;user-select:none;-webkit-user-select:none}.pbg-play canvas{width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#10182c;touch-action:none}"
+            + ".pbg-hud{display:flex;justify-content:space-between;gap:8px;font-size:.9em;margin:2px 2px}.pbg-pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center;margin:6px 0}.pbg-pad button{font-size:1.4em;border-radius:12px}.pbg-pad .u{grid-column:2;grid-row:1}.pbg-pad .l{grid-column:1;grid-row:2}.pbg-pad .d{grid-column:2;grid-row:2}.pbg-pad .r{grid-column:3;grid-row:2}"
+            + ".pbg-res{text-align:center;padding:10px}.pbg-res h3{margin:6px 0}.pbg-cells{display:grid;gap:2px;margin:6px auto;justify-content:center}.pbg-cells button{padding:0;border-radius:4px;font:inherit;min-width:0}.pbg-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}.pbg-row button{padding:8px 12px;border-radius:10px;font:inherit}.pbg-msg{min-height:3em;background:rgba(255,255,255,.07);border-radius:10px;padding:8px;margin:6px 0;line-height:1.6}";
+        document.head.appendChild(st);
+    }
+
+    // ---------- 画面 ----------
+    const sheet = (h) => { css(); openSheet(h); };
+    const head = (a, sub) => toolHead(a, sub || "");
+    const back = (to, label) => '<div class="row"><button type="button" class="button-secondary" data-t="pbg:' + to + '">' + (label || T(["← もどる", "← Back", "← 返回", "← 뒤로"])) + '</button><button type="button" class="button-secondary" data-pm="close">' + T(["閉じる", "Close", "关闭", "닫기"]) + '</button></div>';
+    let cleanup = null; const stop = () => { if(cleanup){ try{ cleanup(); }catch(_e){} cleanup = null; } };
+
+    function openMenu(){
+        stop(); const s = sv(), tot = Object.values(s.clear).reduce((a, b) => a + (b || 0), 0);
+        sheet(head("🎮 " + T(["すれちがい ミニゲーム", "Passing Mini-games", "擦肩小游戏", "스쳐가는 미니게임"]), T(["20本 × 10ステージ。すれ違わなくても あそべます。", "20 games × 10 stages. Play anytime, even without passing anyone.", "20款×10关。不用擦肩也能玩。", "20개 × 10단계. 스쳐가지 않아도 즐길 수 있어요."])) +
+            '<div class="meta">' + T(["クリア", "Cleared", "已通关", "클리어"]) + " " + tot + " / 200　👥 NPC " + metN() + " / " + NPC_N + '</div>' +
+            '<div class="pbg-grid">' + PBG.games.map((g, i) => '<button type="button" class="pbg-card" data-t="pbg:game" data-i="' + i + '"><b>' + g.icon + " " + esc(T(g.n)) + '</b><small>' + (s.clear[g.id] || 0) + " / 10</small></button>").join("") + '</div>' +
+            '<div class="row"><button type="button" data-t="pbg:npc">👥 ' + T(["NPCの ひと", "Townsfolk (NPC)", "镇上的居民", "마을 사람들"]) + '</button><button type="button" class="button-secondary" data-t="pbg:main">← ' + T(["すれ違いタウンへ", "Back to Passing Town", "返回擦肩小镇", "스쳐가는 마을로"]) + '</button></div>');
+    }
+    function openGame(i){
+        stop(); const g = PBG.games[i], s = sv(), c = s.clear[g.id] || 0;
+        sheet(head(g.icon + " " + esc(T(g.n)), esc(T(g.d))) + '<div class="pbg-st">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + n + '"' + (n > c + 1 ? " disabled" : "") + '>' + (n <= c ? "⭐" : "") + n + '</button>').join("") + '</div>' +
+            '<div class="meta">' + esc(T(g.how)) + '</div>' + back("menu"));
+    }
+    function playStage(i, st){
+        stop(); const g = PBG.games[i], s = sv(); let ended = false;
+        sheet(head(g.icon + " " + esc(T(g.n)) + "  " + T(["ステージ", "Stage", "第", "스테이지"]) + " " + st + (LI() === 2 ? "关" : "")) + '<div class="pbg-play"><div class="pbg-hud"><span id="pbgH1"></span><span id="pbgH2"></span></div><div id="pbgHost"></div><div id="pbgPad"></div></div><div class="row"><button type="button" class="button-secondary" data-t="pbg:game" data-i="' + i + '">' + T(["やめる", "Quit", "退出", "그만두기"]) + '</button></div>');
+        const host = document.getElementById("pbgHost"), offs = [];
+        const ctx = {
+            host, stage: st, party: (s.party || []).map(npc), T, esc, rng: rngOf(Date.now() & 0xffffff), rngOf, sv: s,
+            hud(a, b){ const e1 = document.getElementById("pbgH1"), e2 = document.getElementById("pbgH2"); if(e1 && a !== undefined) e1.textContent = a; if(e2 && b !== undefined) e2.textContent = b; },
+            canvas(w, h){ const cv = document.createElement("canvas"); cv.width = w; cv.height = h; host.appendChild(cv); return cv; },
+            on(t, ev, fn, o){ t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); },
+            loop(fn){ let last = performance.now(), id = 0, alive = true; const f = (n) => { if(!alive) return; const dt = Math.min(.05, (n - last) / 1000); last = n; fn(dt); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); offs.push(() => { alive = false; cancelAnimationFrame(id); }); },
+            timer(fn, ms){ const id = setInterval(fn, ms); offs.push(() => clearInterval(id)); return id; },
+            wait(fn, ms){ const id = setTimeout(fn, ms); offs.push(() => clearTimeout(id)); return id; },
+            keys: {}, ptr: {x: 0, y: 0, down: false},
+            pad(){ const el = document.getElementById("pbgPad"); el.innerHTML = '<div class="pbg-pad"><button type="button" class="u" data-k="ArrowUp">▲</button><button type="button" class="l" data-k="ArrowLeft">◀</button><button type="button" class="d" data-k="ArrowDown">▼</button><button type="button" class="r" data-k="ArrowRight">▶</button></div>';
+                el.querySelectorAll("[data-k]").forEach((b) => { const k = b.dataset.k; const dn = (e) => { ctx.keys[k] = true; ctx.press && ctx.press(k); e.preventDefault(); }, up = () => { ctx.keys[k] = false; }; b.addEventListener("pointerdown", dn); b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up); }); },
+            end(win, score){
+                if(ended) return; ended = true; stop();
+                const best = s.best[g.id] || (s.best[g.id] = {}), isBest = score !== undefined && score > (best[st] || 0); if(isBest) best[st] = score;
+                if(win && (s.clear[g.id] || 0) < st) s.clear[g.id] = st; save();
+                const nx = win && st < 10;
+                sheet(head(g.icon + " " + esc(T(g.n))) + '<div class="pbg-res"><div style="font-size:3em">' + (win ? "🎉" : "💦") + '</div><h3>' + (win ? T(["ステージ クリア！", "Stage clear!", "过关！", "스테이지 클리어!"]) : T(["ざんねん…", "Too bad…", "可惜……", "아쉽다…"])) + '</h3>' + (score !== undefined ? '<div>' + T(["スコア", "Score", "得分", "점수"]) + ' <b>' + score + '</b>' + (isBest ? " 🏆 " + T(["ベスト！", "Best!", "最佳！", "최고 기록!"]) : "") + '</div>' : "") + '</div>' +
+                    '<div class="row">' + (nx ? '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + (st + 1) + '">' + T(["つぎへ ▶", "Next ▶", "下一关 ▶", "다음 ▶"]) + '</button>' : "") + '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + st + '">' + T(["もういちど", "Retry", "再来一次", "다시 하기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:game" data-i="' + i + '">' + T(["ステージえらび", "Stages", "选关", "스테이지 선택"]) + '</button></div>');
+            }
+        };
+        cleanup = () => { offs.forEach((f) => { try{ f(); }catch(_e){} }); offs.length = 0; };
+        const kd = (e) => { ctx.keys[e.key] = true; if(ctx.press) ctx.press(e.key); if(e.key.indexOf("Arrow") === 0 || e.key === " ") e.preventDefault(); }, ku = (e) => { ctx.keys[e.key] = false; };
+        ctx.on(window, "keydown", kd); ctx.on(window, "keyup", ku);
+        ctx.on(host, "pointermove", (e) => { const cv = host.querySelector("canvas"); if(!cv) return; const r = cv.getBoundingClientRect(); ctx.ptr.x = (e.clientX - r.left) * cv.width / r.width; ctx.ptr.y = (e.clientY - r.top) * cv.height / r.height; });
+        ctx.on(host, "pointerdown", (e) => { ctx.ptr.down = true; const cv = host.querySelector("canvas"); if(cv){ const r = cv.getBoundingClientRect(); ctx.ptr.x = (e.clientX - r.left) * cv.width / r.width; ctx.ptr.y = (e.clientY - r.top) * cv.height / r.height; } });
+        ctx.on(window, "pointerup", () => { ctx.ptr.down = false; });
+        try{ g.start(ctx); }catch(err){ host.textContent = "error: " + (err && err.message); }
+    }
+    // ---------- NPC 一覧 ----------
+    let npcTab = "today", npcPage = 0;
+    function openNpc(tab, page){
+        stop(); if(tab) npcTab = tab; if(page !== undefined) npcPage = page;
+        const first = todayFirst(), s = sv(), PER = 20;
+        let ids = [];
+        if(npcTab === "today"){ for(let k = 0; k < 100; k++) ids.push(first + k); }
+        else if(npcTab === "met"){ ids = Object.keys(s.met).map(Number).sort((a, b) => s.met[b] - s.met[a]); }
+        else { for(let k = first - 1; k >= 0; k--) ids.push(k); }
+        const pages = Math.max(1, Math.ceil(ids.length / PER)); npcPage = Math.min(npcPage, pages - 1);
+        const list = ids.slice(npcPage * PER, npcPage * PER + PER).map((i) => { const p = npc(i), m = !!s.met[i]; return '<div class="row" style="align-items:center;justify-content:space-between;gap:6px">' + card(p, m) + (m ? '<button type="button" class="button-secondary" data-t="pbg:party" data-i="' + i + '">' + ((s.party || []).indexOf(i) >= 0 ? "✅" : "➕") + " " + T(["なかま", "Party", "伙伴", "동료"]) + '</button>' : '<button type="button" data-t="pbg:hello" data-i="' + i + '">👋 ' + T(["あいさつ", "Say hi", "打招呼", "인사"]) + '</button>') + '</div>'; }).join("");
+        const tb = (k, a) => '<button type="button" class="' + (npcTab === k ? "" : "button-secondary") + '" data-t="pbg:ntab" data-k="' + k + '">' + a + '</button>';
+        sheet(head("👥 " + T(["NPCの ひと（1万人）", "Townsfolk (10,000 NPCs)", "镇上的居民（1万人）", "마을 사람들 (1만 명)"]), T(["1日 100人ずつ 町に あらわれます。あいさつすると「ピース」が もらえます。", "100 new townsfolk arrive each day. Say hi to get a Piece.", "每天会有100位居民来到小镇。打招呼可获得“碎片”。", "하루 100명씩 마을에 나타나요. 인사하면 ‘조각’을 받아요."])) +
+            '<div class="meta">' + T(["あらわれた人", "Arrived", "已到访", "도착"]) + " " + availN() + " / " + NPC_N + "　" + T(["あいさつずみ", "Met", "已问候", "인사함"]) + " " + metN() + "　🧩 " + T(["ピース", "Pieces", "碎片", "조각"]) + " " + (s.pieces || 0) + '</div>' +
+            '<div class="row">' + tb("today", T(["きょうの100人", "Today's 100", "今日100人", "오늘의 100명"])) + tb("past", T(["これまでの人", "Earlier", "以前的人", "지난 사람들"])) + tb("met", T(["あいさつずみ", "Met", "已问候", "인사함"])) + '</div>' +
+            (npcTab === "today" ? '<div class="row"><button type="button" data-t="pbg:hellos">👋 ' + T(["このページの みんなに あいさつ", "Greet everyone on this page", "向本页所有人打招呼", "이 페이지 모두에게 인사"]) + '</button></div>' : "") +
+            (list || '<div class="meta">' + T(["まだ いません。", "None yet.", "还没有。", "아직 없어요."]) + '</div>') +
+            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:npage" data-p="' + Math.max(0, npcPage - 1) + '">◀</button><span class="meta">' + (npcPage + 1) + " / " + pages + '</span><button type="button" class="button-secondary" data-t="pbg:npage" data-p="' + Math.min(pages - 1, npcPage + 1) + '">▶</button></div>' + back("menu"));
+    }
+    function hello(i){ const p = npc(i), got = meet(i); showToast(got ? "👋 " + p.name + "：" + greet(p) + "  +🧩1" : p.name + "：" + greet(p)); }
+    async function onAction(action, node){
+        const d = node && node.dataset || {};
+        if(action === "menu") openMenu();
+        else if(action === "main"){ stop(); if(typeof openPassby === "function") await openPassby(); else closeSheet(); }
+        else if(action === "game") openGame(+d.i);
+        else if(action === "play") playStage(+d.i, +d.s);
+        else if(action === "npc") openNpc("today", 0);
+        else if(action === "ntab") openNpc(d.k, 0);
+        else if(action === "npage") openNpc(null, +d.p);
+        else if(action === "hello"){ hello(+d.i); openNpc(); }
+        else if(action === "hellos"){ const first = todayFirst(); let n = 0; for(let k = npcPage * 20; k < Math.min(100, npcPage * 20 + 20); k++) if(meet(first + k)) n++; showToast("👋 " + n + " " + T(["人に あいさつ！ 🧩+" + n, " greeted! 🧩+" + n, "人已问候！🧩+" + n, "명에게 인사! 🧩+" + n])); openNpc(); }
+        else if(action === "party"){ const s = sv(), i = +d.i, p = s.party || (s.party = []), at = p.indexOf(i); if(at >= 0) p.splice(at, 1); else if(p.length < 3) p.push(i); else showToast(T(["なかまは 3人まで", "Up to 3 party members", "伙伴最多3人", "동료는 최대 3명"])); save(); openNpc(); }
+    }
+    PBG.menuHtml = () => '<button type="button" data-t="pbg:menu">🎮 ' + T(["ミニゲーム（20）", "Mini-games (20)", "小游戏（20）", "미니게임 (20)"]) + '</button><button type="button" data-t="pbg:npc">👥 ' + T(["NPC 1万人", "10,000 NPCs", "1万居民", "NPC 1만 명"]) + '</button>';
+    window.pbgMenuHtml = PBG.menuHtml;
+    window.initPassbyPlay = function(){ registerTool("pbg", onAction); };
+    window.openPbgMenu = openMenu;
+})();

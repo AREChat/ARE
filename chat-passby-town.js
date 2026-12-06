@@ -11,7 +11,7 @@ const PBT_MIS = {
     l_u1:     ["👋", "はじめて すれ違う", "はじめの一歩"],
     l_u5:     ["🏠", "5人と すれ違う", "顔見知り"],
     l_u15:    ["🛍️", "15人と すれ違う", "まちの人気者"],
-    l_u30:    ["⛲", "30人と すれ違う", "広場の名人"],
+    l_u30:    ["⛲", "30人と すれ違う", "中庭の名人"],
     l_u60:    ["🗼", "60人と すれ違う", "町のレジェンド"],
     l_u120:   ["🏰", "120人と すれ違う", "伝説の旅人"],
     l_s3:     ["🔥", "3日 れんぞくで すれ違う", "3日れんぞく"],
@@ -23,10 +23,10 @@ const PBT_MIS = {
 };
 const PBT_DAILY = ["d_meet1", "d_meet3", "d_new1"];
 const PBT_LIFE = ["l_u1", "l_u5", "l_u15", "l_u30", "l_u60", "l_u120", "l_s3", "l_s7", "l_s30", "l_friend", "l_qr", "l_rep5"];
-const PBT_STAGE_NOTE = ["草原に 立て札が ひとつ", "はじめての おうちが たちました", "おうちが ふえて 町らしくなりました", "お店と 公園が できました", "広場に 噴水が わきました", "時計塔と 川に 橋が かかりました", "お城と にじの かかる 伝説の町！"];
+const PBT_STAGE_NOTE = ["草原に 立て札が ひとつ", "はじめての おうちが たちました", "おうちが ふえて 町らしくなりました", "お店と 公園が できました", "中庭に 噴水が わきました", "時計塔と 川に 橋が かかりました", "お城と にじの かかる 伝説の町！"];
 
 /** すれ違いタウンの いちばん上の画面に 足す ボタン */
-const pbTownMenu = (hasMis, claimable) => '<button type="button" data-t="pbt:town">🏘 町のようす</button>' + (hasMis ? '<button type="button" data-t="pbt:mis">🎯 ミッション' + (claimable ? "（うけとれる " + claimable + "）" : "") + '</button>' : "");
+const pbTownMenu = (hasMis, claimable) => '<button type="button" data-t="pbt:town">🏘 町のようす</button>' + (hasMis ? '<button type="button" data-t="pbt:mis">🎯 ミッション' + (claimable ? "（うけとれる " + claimable + "）" : "") + '</button>' : "") + (typeof pbgMenuHtml === "function" ? pbgMenuHtml() : "");
 
 const pbtStage = (n) => { let s = 0; PB_LEVELS.forEach((l, i) => { if(n >= l[0]) s = i; }); return s; };
 
