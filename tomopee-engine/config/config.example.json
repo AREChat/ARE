@@ -1,0 +1,11 @@
+{
+  "port": 8787,
+  "allowedOrigins": ["https://arechat.github.io", "http://127.0.0.1:8765", "http://localhost:8765"],
+  "qaJson": "../QA.json",
+  "dataDir": "data",
+  "allowedFolders": [],
+  "ollama": { "host": "127.0.0.1", "port": 11434, "model": "" },
+  "llmTimeoutSec": 120,
+  "maxBodyBytes": 1048576,
+  "maxHistory": 12
+}

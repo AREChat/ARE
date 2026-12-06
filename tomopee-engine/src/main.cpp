@@ -1,0 +1,42 @@
+// ARE_Tomopee_Engine ―― AIともぴー Ultimate のローカルエンジン。127.0.0.1 だけで待ち受け、Supabase・有料APIへはつながない。
+#include "api/Api.hpp"
+#include <iostream>
+#include <csignal>
+#include <filesystem>
+namespace fs = std::filesystem;
+static httplib::Server* g_srv = nullptr;
+static void onSig(int){ if(g_srv) g_srv->stop(); }
+
+int main(int argc, char** argv){
+    std::string cfgPath = "config/config.json"; bool analyzeOnly = false;
+    for(int i = 1; i < argc; i++){ std::string a = argv[i]; if(a == "--config" && i + 1 < argc) cfgPath = argv[++i]; else if(a == "--analyze") analyzeOnly = true;
+        else if(a == "--help"){ std::cout << "使い方: tomopee_engine [--config config.json] [--analyze]\n  --analyze  QA.json を検査して結果を出して終了\n"; return 0; } }
+    try{
+        if(!fs::exists(cfgPath) && fs::exists("config/config.example.json")) cfgPath = "config/config.example.json";
+        tp::App app; app.cfg = tp::Config::load(cfgPath);
+        fs::create_directories(fs::path(app.cfg.dataDir) / "backups");
+        tp::Database db((fs::path(app.cfg.dataDir) / "tomopee.db").string());
+        tp::QARepository qa(db); tp::SearchEngine se(qa);
+        auto rep = qa.load(app.cfg.qaJson); se.rebuild();
+        std::cout << "[QA] " << rep.total << "件（使える " << rep.valid << " / 不正 " << rep.invalid << " / キー重複 " << rep.duplicateKeys << "）\n";
+        if(analyzeOnly){ std::cout << rep.toJson().dump(2) << "\n"; return 0; }
+        tp::MemoryRepository mem(db); tp::ContextManager ctx(db, app.cfg.maxHistory); tp::LocalLLMProvider llm(app.cfg); tp::PathGuard pg(app.cfg.allowedFolders);
+        tp::LocalAuth auth((fs::path(app.cfg.dataDir) / "token.txt").string(), app.cfg.allowedOrigins);
+        tp::AIManager ai(app.cfg, db, qa, se, mem, ctx, llm, pg);
+        app.db = &db; app.qa = &qa; app.se = &se; app.mem = &mem; app.ctx = &ctx; app.llm = &llm; app.pg = &pg; app.ai = &ai; app.auth = &auth;
+
+        httplib::Server svr; g_srv = &svr; std::signal(SIGINT, onSig); std::signal(SIGTERM, onSig);
+        svr.set_payload_max_length((size_t)app.cfg.maxBodyBytes); svr.set_read_timeout(15, 0); svr.set_write_timeout(15, 0);
+        svr.new_task_queue = []{ return new httplib::ThreadPool(8); };
+        tp::installSecurity(svr, app); tp::registerHealth(svr, app); tp::registerChat(svr, app); tp::registerQA(svr, app); tp::registerMemory(svr, app); tp::registerFiles(svr, app);
+
+        std::string model; bool av = llm.available(&model);
+        std::cout << "[LLM] " << (av ? "ローカルLLM: " + model : "ローカルLLMは見つかりません（Ollama未起動でもQA・記憶は使えます）") << "\n";
+        std::cout << "[API] http://127.0.0.1:" << app.cfg.port << "   （このPCの中だけで待ち受けています）\n";
+        std::cout << "[合いかぎ] " << auth.token() << "   ← AREの AIともぴー設定に貼りつけてください（人に見せないでください）\n";
+        std::cout << "[停止] Ctrl+C\n" << std::flush;
+        if(!svr.bind_to_port("127.0.0.1", app.cfg.port)){ std::cerr << "ポート " << app.cfg.port << " を使えません（すでに起動していませんか？）\n"; return 2; }
+        svr.listen_after_bind();
+    }catch(const std::exception& e){ std::cerr << "起動に失敗：" << e.what() << "\n"; return 1; }
+    return 0;
+}

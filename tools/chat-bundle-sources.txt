@@ -155,6 +155,7 @@ chat-longtext.js
 chat-copyblock.js
 chat-offlinegame.js
 chat-aibot.js
+chat-aibot-local.js
 chat-fastboot.js
 chat-frequent.js
 chat-suggest.js

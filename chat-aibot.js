@@ -58,6 +58,7 @@ function aibSaveHist(){ try{ localStorage.setItem(aibHistKey(), JSON.stringify(f
 
 /** 共通の設定（URL・合言葉）を サーバーから受け取る。区分「その他」には サーバーが渡さない。メモリにだけ置き、端末には 保存しない */
 async function aibLoadShared(){
+    if(window.TomopeeLocal && window.TomopeeLocal.enabled()) return;      // ローカルエンジン使用中は Supabase（my_aibot_config）に つながない
     const a = feat.aib;
     if(a.shared || a.sharedTried && a.sharedUid === aibUid()) return;
     if(a.sharedBusy) return;
@@ -136,7 +137,7 @@ function openAiBot(){
     if(!aibConn()) aibLoadShared().then(() => { if(aibConn() && document.getElementById("aibLog") && !el.profileModal.hidden) aibRenderMain(); });
 }
 function aibRenderMain(){
-    const a = feat.aib, ready = !!aibConn();
+    const a = feat.aib, ready = !!aibConn() || !!(window.TomopeeLocal && window.TomopeeLocal.enabled());
     openSheet(toolHead("🤖 " + escapeHtml(aibName()), "自分専用。ここで 打った 文章と、つけた 写真（小さくして 4まいまで）・文字のファイルの はじめの部分だけが AI に 送られます。動画・PDF など そのほかは 名前と 種類だけです（ほかの人の 会話・情報は 送りません）。") +
         (ready ? "" : '<div class="meta" style="color:#ff9a4a">⚠ じゅんび中です。少し まってから もういちど ひらいてください。ずっと このままのときは、管理者に 伝えてください。</div>') +
         '<div class="aib-log" id="aibLog" aria-live="polite"></div>' +
@@ -315,12 +316,14 @@ function aibRenderSettings(){
         '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
         '<label class="check"><input type="checkbox" id="aibQaFirst"' + (c.qaFirst !== false ? " checked" : "") + '> よくある質問（QA.json）に あてはまる ときは、AI を つかわずに 先に こたえる（AI の 無料枠を 節約）</label>' +
         '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(c.persona) + "</textarea>" +
+        '<div class="row"><button type="button" class="button-secondary" data-t="aibot:l-open">🖥 ローカルエンジン（Ultimate）</button></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
 
 // ---------- 動作 ----------
 function onAiBotAction(act, node){
     if(!aibAllowed()) return;
+    if(act.indexOf("l-") === 0 && typeof aibLocalAction === "function"){ aibLocalAction(act, node); return; }
     aibEnsure();
     if(act === "open") openAiBot();
     else if(act === "send") aibSend();
@@ -378,7 +381,7 @@ async function aibSend(){
     const a = feat.aib, inp = document.getElementById("aibIn"); if(!inp || a.busy) return;
     const text = inp.value.trim(), files = a.files.slice(); if(!text && !files.length) return;
     // AI の 無料枠を 守るため、QA.json に あてはまる 質問は、AI を つかわずに 先に こたえる（写真・ファイルが ある ときと、長い 文章は AI へ）
-    if(!files.length && text.length <= 120 && a.cfg.qaFirst !== false){
+    if(!files.length && text.length <= 120 && a.cfg.qaFirst !== false && !(window.TomopeeLocal && window.TomopeeLocal.enabled())){      // ローカルエンジン使用中は、エンジンが（記憶・計算の見きわめのあとで）QAを引く
         let hit = ""; try{ hit = await aibQaAnswer(text, true); }catch(_e){ hit = ""; }
         if(hit){
             inp.value = ""; aibCount();
@@ -388,6 +391,7 @@ async function aibSend(){
             return;
         }
     }
+    if(window.TomopeeLocal && window.TomopeeLocal.enabled() && typeof aibSendLocal === "function"){ await aibSendLocal(text, files); return; }   // このPCのエンジン。サーバー・GAS・有料APIへは 行かない
     let conn = aibConn();
     if(!conn){ await aibLoadShared(); conn = aibConn(); }
     if(!conn){ showToast("まだ じゅんびが できていません。少し まってから もういちど ためしてください。"); return; }
