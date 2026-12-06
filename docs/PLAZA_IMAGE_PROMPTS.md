@@ -84,5 +84,5 @@ Grand festival night, every lantern lit at once, everyone dancing in a circle ar
 ## つかいかた
 
 1. 共通の ぶんを ChatGPT に おくり、つづけて 各章の ぶんを おくります。
-2. できた 絵を `chNN.webp`（例 `ch01.webp`）に して `vendor/lazy/plaza-img/` に おくと、アプリの ものがたり画面に 自動で 出ます（なければ 文字だけ）。
+2. できた 絵を `chNN.webp`（例 `ch01.webp`）に して `vendor/lazy/plaza-img/` に おくと、アプリの ものがたり画面に 自動で 出ます（なければ 文字だけ）。 （2026-12-07：ch01〜ch12 を 入れました）
 3. 画像は 1280x720 くらい・300KB 以下が おすすめ。
