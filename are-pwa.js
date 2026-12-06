@@ -150,13 +150,17 @@
 
   function updatePill(msg){
     if(!SHOW || !document.body) return;
+    var old2 = document.getElementById("swUpdBar"); if(old2) old2.remove();
     var b = bar("arePwaUpd");
     b.style.cssText += "top:max(10px,env(safe-area-inset-top));background:#10162e;color:#fff;border:1px solid #6b7cff;padding:8px 10px;display:flex;align-items:center;gap:4px;";
     b.appendChild(el("span", "", msg || T.upd));
     b.appendChild(mkbtn(T.updGo, doUpdate));
     b.appendChild(mkbtn(T.later, function(){ b.remove(); }, "#37405f"));
   }
+  // sw-update.js（「新しい版があります」の下の帯）は、この上の帯が ある ページでは 出さず、こちらに まとめる（2つ出ないように）
+  if(SHOW) window.arePwaUpdate = function(){ updatePill(T.upd); };
   function doUpdate(){
+    try{ var w = window.__swWaitingReg && window.__swWaitingReg.waiting; if(w) w.postMessage({type: "SKIP_WAITING"}); }catch(_e){}
     var go = function(){ try{ location.reload(); }catch(_e){} };
     try{
       if("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update() : null; }).catch(function(){}).then(function(){ setTimeout(go, 600); });
