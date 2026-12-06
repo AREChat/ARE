@@ -1,7 +1,7 @@
 "use strict";
 // ===== AREパズル 〜ピースあつめ〜（すれ違いで ピースが あつまる）=====
 // ・10まいの え（パネル）。 1まいは 16こ（4×4）の ピース。 ピースが ぜんぶ そろうと え が うごきだす！
-// ・ピースは あいさつ（はじめての人）・まいにちの ひろいもの・ぬりえロジックの クリアで あつまる。 ぜんぶ ARE オリジナルの え（コードで かいています）。
+// ・ピースは あいさつ（はじめての人）・まいにちの ひろいもの・ぬりえロジック（ノノグラム。 この ゲームの 中の 1つの あそび方）の クリアで あつまる。 ひろばの ほんもの すれちがいの「かけらパズル」も ここから ひらける（ピース あつめは 1つの ゲームに まとめました）。 ぜんぶ ARE オリジナルの え（コードで かいています）。
 (function(){
     const PBG = window.PBG; if(!PBG || !PBG.T) return;
     const T = PBG.T, esc = PBG.esc;
@@ -44,17 +44,19 @@
     }
     function gallery(){
         PBG.stop(); const s = P(), done = Object.keys(s.pzDone).length;
-        const day = PBG.dayNo(), got = s.pzDay === day;
+        const day = PBG.dayNo(), got = s.pzDay === day, lc = (s.clear && s.clear.piece) || 0;
         PBG.sheet(PBG.head("🧩 " + T(["AREパズル 〜ピースあつめ〜", "ARE Puzzle: Piece Hunt", "ARE拼图 〜收集碎片〜", "ARE 퍼즐 〜조각 모으기〜"]), T(["ピースを あつめて え を かんせいさせよう！ そろうと え が うごきだします。", "Collect pieces to finish each picture. Complete ones start to move!", "收集碎片完成画作！完成后画面会动起来。", "조각을 모아 그림을 완성해요! 완성하면 그림이 움직여요."])) +
             '<div class="meta">🧩 ' + T(["ピース", "Pieces", "碎片", "조각"]) + ' <b>' + (s.pieces || 0) + '</b>　🖼 ' + done + ' / 10</div>' +
-            '<div class="row"><button type="button" data-t="pbg:z_daily"' + (got ? " disabled" : "") + '>🎁 ' + T(["きょうの ひろいもの（3こ）", "Daily pieces (3)", "今日的碎片（3个）", "오늘의 조각(3개)"]) + '</button><button type="button" class="button-secondary" data-t="pbg:z_logic">🎨 ' + T(["ぬりえロジックで ピースを ゲット", "Logic Paint → pieces", "涂色逻辑赚碎片", "그림 로직으로 조각 얻기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:npc">👥 ' + T(["あいさつで ゲット", "Greet for pieces", "打招呼获得", "인사로 얻기"]) + '</button></div>' +
-            '<div class="pbg-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">' + SC.map((_, p) => '<button type="button" class="pbg-card" data-t="pbg:z_open" data-p="' + p + '"><canvas data-pz="' + p + '" width="160" height="120" style="width:100%;border-radius:8px;display:block"></canvas><b>' + esc(T(NAME[p])) + '</b><small>' + cnt(s, p) + ' / 16' + (s.pzDone[p] ? " ✨" : "") + '</small></button>').join("") + '</div>' + PBG.back("menu"));
+            '<div class="row"><button type="button" data-t="pbg:z_daily"' + (got ? " disabled" : "") + '>🎁 ' + T(["きょうの ひろいもの（3こ）", "Daily pieces (3)", "今日的碎片（3个）", "오늘의 조각(3개)"]) + '</button><button type="button" class="button-secondary" data-t="pbg:z_logic">🎨 ' + T(["ぬりえロジックを とく（ピース+2）", "Solve Logic Paint (+2 pieces)", "解涂色逻辑（碎片+2）", "그림 로직 풀기(조각+2)"]) + '</button><button type="button" class="button-secondary" data-t="pbg:npc">👥 ' + T(["あいさつで ゲット", "Greet for pieces", "打招呼获得", "인사로 얻기"]) + '</button></div>' +
+            '<div class="pbg-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">' + SC.map((_, p) => '<button type="button" class="pbg-card" data-t="pbg:z_open" data-p="' + p + '"><canvas data-pz="' + p + '" width="160" height="120" style="width:100%;border-radius:8px;display:block"></canvas><b>' + esc(T(NAME[p])) + '</b><small>' + cnt(s, p) + ' / 16' + (s.pzDone[p] ? " ✨" : "") + '</small></button>').join("") + '</div>' +
+            '<div class="meta" style="margin-top:6px">🎨 ' + T(["ぬりえロジック ステージ（クリアで ピース+2）", "Logic Paint stages (clear = +2 pieces)", "涂色逻辑关卡（通关得碎片+2）", "그림 로직 스테이지(클리어 시 조각+2)"]) + '</div><div class="pbg-st">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => '<button type="button" data-t="pbg:play" data-i="piece" data-s="' + n + '"' + (n > lc + 1 ? " disabled" : "") + '>' + (n <= lc ? "⭐" : "") + n + '</button>').join("") + '</div>' +
+            (typeof pb !== "undefined" && pb.avail === true ? '<div class="row"><button type="button" class="button-secondary" data-t="pb:puzzle">🌍 ' + T(["ほんものの すれちがいの かけらパズル", "Real passing piece puzzle", "真人擦肩的碎片拼图", "실제 스침 조각 퍼즐"]) + '</button></div>' : "") + PBG.back("menu"));
         document.querySelectorAll("canvas[data-pz]").forEach((cv) => paint(cv, +cv.dataset.pz, 0, s));
     }
     function openPanel(p, msg){
         PBG.stop(); const s = P(); curP = p; const n = cnt(s, p), done = n === 16;
         PBG.sheet(PBG.head("🖼 " + esc(T(NAME[p])), n + " / 16") + '<canvas id="pzBig" width="320" height="240" style="width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px"></canvas>' + (msg ? '<div class="pbg-msg">' + msg + '</div>' : "") +
-            '<div class="row">' + (done ? '<span class="meta">✨ ' + T(["かんせい！ え が うごいています。", "Complete! The picture is alive.", "完成！画面动起来了。", "완성! 그림이 움직여요."]) + '</span>' : '<button type="button" data-t="pbg:z_use" data-p="' + p + '"' + ((s.pieces || 0) < 1 ? " disabled" : "") + '>🧩 ' + T(["ピースを 1こ はめる", "Place 1 piece", "放入1个碎片", "조각 1개 끼우기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:z_use" data-p="' + p + '" data-all="1"' + ((s.pieces || 0) < 1 ? " disabled" : "") + '>🧩×' + T(["ぜんぶ", "All", "全部", "전부"]) + '</button>') + '</div><div class="row"><button type="button" class="button-secondary" data-t="pbg:z_home">← ' + T(["もどる", "Back", "返回", "뒤로"]) + '</button></div>');
+            '<div class="row">' + (done ? '<span class="meta">✨ ' + T(["かんせい！ え が うごいています。", "Complete! The picture is alive.", "完成！画面动起来了。", "완성! 그림이 움직여요."]) + '</span>' : '<button type="button" data-t="pbg:z_use" data-p="' + p + '"' + ((s.pieces || 0) < 1 ? " disabled" : "") + '>🧩 ' + T(["ピースを 1こ はめる", "Place 1 piece", "放入1个碎片", "조각 1개 끼우기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:z_logic">🎨 ' + T(["ロジックで ピース+2", "Logic → +2", "逻辑 +2", "로직 +2"]) + '</button><button type="button" class="button-secondary" data-t="pbg:z_use" data-p="' + p + '" data-all="1"' + ((s.pieces || 0) < 1 ? " disabled" : "") + '>🧩×' + T(["ぜんぶ", "All", "全部", "전부"]) + '</button>') + '</div><div class="row"><button type="button" class="button-secondary" data-t="pbg:z_home">← ' + T(["もどる", "Back", "返回", "뒤로"]) + '</button></div>');
         const cv = document.getElementById("pzBig"); if(!cv) return; let t0 = performance.now(), id = 0, alive = true;
         const f = (now) => { if(!alive) return; paint(cv, p, done ? (now - t0) / 1000 : 0, s); id = requestAnimationFrame(f); if(!done && now - t0 > 100){ cancelAnimationFrame(id); } };
         if(done) id = requestAnimationFrame(f); else paint(cv, p, 0, s);
@@ -71,8 +73,9 @@
         PBG.save(); openPanel(p, msg);
     };
     A.z_daily = () => { const s = P(); if(s.pzDay === PBG.dayNo()) return; s.pzDay = PBG.dayNo(); s.pieces = (s.pieces || 0) + 3; PBG.save(); PBG.toast("🧩 +3"); gallery(); };
-    A.z_logic = () => PBG.openGame("piece");
+    A.z_logic = () => { const s = P(); PBG.play("piece", Math.min(10, ((s.clear && s.clear.piece) || 0) + 1)); };
+    PBG.openPuzzle = gallery;
     // ぬりえロジック（むかしの 1ほんめ）は ここから あそぶ。 クリアすると ピース+2
-    if(PBG.subs.piece){ PBG.subs.piece.onWin = () => { const s = P(); s.pieces = (s.pieces || 0) + 2; PBG.save(); PBG.toast("🧩 +2"); }; PBG.subs.piece.n = ["ぬりえ ロジック（ピースを かせぐ）", "Logic Paint (earn pieces)", "涂色逻辑（赚碎片）", "그림 로직(조각 얻기)"]; }
-    PBG.put({id: "piece", icon: "🧩", n: ["AREパズル 〜ピースあつめ〜", "ARE Puzzle: Piece Hunt", "ARE拼图 〜收集碎片〜", "ARE 퍼즐 〜조각 모으기〜"], d: ["ピースを あつめて え を かんせい → うごきだす！", "Collect pieces to finish pictures that come alive", "收集碎片完成画作，画面会动！", "조각을 모아 그림을 완성하면 움직여요!"], how: ["あいさつ・まいにちの ひろいもの・ぬりえロジックで ピースを あつめ、10まいの え を かんせいさせよう。", "Collect pieces from greetings, daily picks and Logic Paint and finish all 10 pictures.", "通过打招呼、每日拾取和涂色逻辑收集碎片，完成10幅画。", "인사, 매일 줍기, 그림 로직으로 조각을 모아 10장을 완성해요."], prog: (s) => "🖼 " + Object.keys(s.pzDone || {}).length + " / 10 ／ 🧩" + (s.pieces || 0), open: gallery});
+    if(PBG.subs.piece){ PBG.subs.piece.onWin = () => { const s = P(); s.pieces = (s.pieces || 0) + 2; PBG.save(); PBG.toast("🧩 +2"); }; PBG.subs.piece.n = ["ぬりえ ロジック（ピースを かせぐ）", "Logic Paint (earn pieces)", "涂色逻辑（赚碎片）", "그림 로직(조각 얻기)"]; PBG.subs.piece.open = () => gallery(); }
+    PBG.put({id: "piece", icon: "🧩", n: ["AREパズル 〜ピースあつめ〜", "ARE Puzzle: Piece Hunt", "ARE拼图 〜收集碎片〜", "ARE 퍼즐 〜조각 모으기〜"], d: ["ピースあつめ ＋ ぬりえロジック。 そろうと え が うごきだす！", "Piece hunt + Logic Paint. Finished pictures come alive!", "收集碎片 + 涂色逻辑。完成后画面会动！", "조각 모으기 + 그림 로직. 완성하면 그림이 움직여요!"], how: ["あいさつ・まいにちの ひろいもの・ぬりえロジックで ピースを あつめ、10まいの え を かんせいさせよう。", "Collect pieces from greetings, daily picks and Logic Paint and finish all 10 pictures.", "通过打招呼、每日拾取和涂色逻辑收集碎片，完成10幅画。", "인사, 매일 줍기, 그림 로직으로 조각을 모아 10장을 완성해요."], prog: (s) => "🖼 " + Object.keys(s.pzDone || {}).length + " / 10 ／ 🧩" + (s.pieces || 0), open: gallery});
 })();

@@ -55,15 +55,16 @@ async function pbBoot(){
 // 準備ができていない／お試し（ゲスト）のときは、「その他」の入口を出さない。できているときは、新しいすれ違いの数を出す
 function pbPaintCard(){
     document.querySelectorAll('[data-tool="passby"]').forEach((b) => {
-        b.hidden = pb.avail !== true;
+        b.hidden = false;
         let tag = b.querySelector(".pb-badge");
-        if(pb.avail && pb.unseen > 0){
+        const nUnseen = (pb.avail ? pb.unseen : 0) + ((typeof PBG !== "undefined" && PBG.plazaNew) || 0);
+        if(nUnseen > 0){
             if(!tag){ tag = document.createElement("span"); tag.className = "pb-badge"; b.appendChild(tag); }
             if(b.classList.contains("pb-pin-icon")){   // アイコンだけの入口：赤い丸に 数字だけ
-                tag.textContent = String(pb.unseen > 99 ? "99+" : pb.unseen);
+                tag.textContent = String(nUnseen > 99 ? "99+" : nUnseen);
                 tag.style.cssText = "position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700";
-                tag.title = "新しいすれ違い " + pb.unseen;
-            }else tag.textContent = "新しいすれ違い " + pb.unseen;
+                tag.title = "新しいすれ違い " + nUnseen;
+            }else tag.textContent = "新しいすれ違い " + nUnseen;
         }else if(tag) tag.remove();
     });
 }
@@ -172,6 +173,7 @@ function pbPop(html, ms){
     if(ms) pb.popTimer = setTimeout(pbPopRemove, ms);
 }
 function pbCelebrate(list){
+    if(typeof PBG !== "undefined" && PBG.onReal){ try{ PBG.onReal(list); }catch(_e){ /* ひろばに 出せなくても 知らせは出す */ } }
     const names = list.map((c) => escapeHtml(c.name || "ユーザー"));
     const head = list.length === 1 ? "<b>" + names[0] + "</b> さんとすれ違いました！"
         : "<b>" + names.slice(0, 2).join("さん・") + "</b> さん" + (list.length > 2 ? " ほか" + (list.length - 2) + "人" : "") + "と すれ違いました！";
@@ -263,18 +265,23 @@ function pbStatusHtml(){
         '<div class="meta">' + geo + '</div>' + (pbOuting() ? '<div class="meta">🎒 おでかけモード中（画面をつけたままにします）</div>' : "") +
         (on && pb.perm !== "granted" && pb.perm !== "none" ? '<div class="row"><button type="button" data-t="pb:intro">📍 位置を許可して はじめる</button></div>' : "") + '</div>';
 }
+// すれちがいタウンの入口：いまは「ひろば」（歩く人たち・ゲーム）。 くわしい記録・設定は openPassbyHome
 async function openPassby(){
+    if(typeof PBG !== "undefined" && PBG.openPlaza){ await PBG.openPlaza(); return; }
+    await openPassbyHome();
+}
+async function openPassbyHome(){
     if(pb.avail !== true){ showToast(pb.avail === false ? "すれ違いタウンは、いまは使えません（準備中か、お試しアカウントです）。" : "つながっていません。少し待ってからもう一度どうぞ。"); return; }
     openSheet(toolHead("📡 すれ違いタウン", "近くにいた人と、自動で「すれ違い」。かけらを集めよう") + '<div class="meta">読み込み中…</div>');
     const [stats, inbox, mis] = await Promise.all([pbRpc("passby_stats_v1"), pbRpc("passby_inbox_v1", {p_limit:4}), typeof pbtMissions === "function" ? pbtMissions() : Promise.resolve(null)]);
     if(!stats || stats.ok === false){ closeSheet(); showToast("すれ違いタウンは、いまは使えません。"); return; }
     pb.stats = stats;
     const have = new Set((stats.pieces || []).map((p) => p.piece)), done = [0, 1, 2, 3, 4, 5].filter((s) => [0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => have.has(s * 9 + k))).length;
-    const nx = pbNextLevel(stats.unique), claimable = typeof pbtClaimable === "function" ? pbtClaimable(mis) : 0;
+    const nx = pbNextLevel(pbtAll(stats.unique)), claimable = typeof pbtClaimable === "function" ? pbtClaimable(mis) : 0;
     openSheet(toolHead("📡 すれ違いタウン", "近くにいた人と、自動で「すれ違い」。かけらを集めよう") + pbStatusHtml() +
         '<div class="pb-stats"><div><b>' + stats.today_meets + '</b><small>きょう</small></div><div><b>' + stats.unique + '</b><small>すれ違った人</small></div><div><b>' + stats.meets + '</b><small>ぜんぶで</small></div><div><b>' + stats.streak + '</b><small>れんぞく日</small></div></div>' +
-        '<div class="meta" style="text-align:center">称号：<b>' + pbLevel(stats.unique) + '</b>' + (nx ? "（あと " + (nx[0] - stats.unique) + " 人で「" + nx[1] + "」）" : "") + ' ・ 🧩 かけら ' + have.size + ' / 54（完成 ' + done + ' / 6）</div>' +
-        '<div class="row pb-menu"><button type="button" data-t="pb:inbox">📖 すれ違った人' + (pb.unseen ? "（新しい " + pb.unseen + "）" : "") + '</button><button type="button" data-t="pb:puzzle">🧩 かけらパズル</button><button type="button" data-t="pb:qr">📷 かざし合い</button><button type="button" data-t="pb:settings">⚙️ 設定</button>' +
+        '<div class="meta" style="text-align:center">称号：<b>' + pbLevel(pbtAll(stats.unique)) + '</b>' + (nx ? "（あと " + (nx[0] - pbtAll(stats.unique)) + " 人で「" + nx[1] + "」）" : "") + ' ・ 🧩 かけら ' + have.size + ' / 54（完成 ' + done + ' / 6）</div>' +
+        '<div class="row pb-menu"><button type="button" data-t="pb:inbox">📖 すれ違った人' + (pb.unseen ? "（新しい " + pb.unseen + "）" : "") + '</button><button type="button" data-t="pbg:z_home">🧩 AREパズル</button><button type="button" data-t="pb:qr">📷 かざし合い</button><button type="button" data-t="pb:settings">⚙️ 設定</button>' +
             (typeof pbTownMenu === "function" ? pbTownMenu(!!mis, claimable) : "") + '</div>' +
         ((inbox || []).length ? '<div class="meta" style="margin-top:6px">さいきんの すれ違い</div>' + inbox.map((c) => pbCardHtml(c)).join("") : '<div class="admin-card"><div class="meta">まだ すれ違いはありません。AREを開いたまま お出かけしてみよう。友だちとは「かざし合い」で すぐ試せます。</div></div>') +
         '<div class="meta">・位置は、ざっくりの区画を暗号のような文字にして送るだけです（正確な場所は送りません・保存しません）。<br>・同じ場所に20分以内にいた人と すれ違えます（少しあとに来た人とも）。<br>・すれ違いポイントは 1日30までです。</div>' + toolClose());
@@ -330,7 +337,7 @@ async function pbAsk(){
         pbSet("geo", "1"); pb.perm = "granted";
         showToast("すれ違いを はじめました。AREを開いたまま お出かけしてみよう。");
         pbSchedule(1000);
-        await openPassby();
+        await openPassbyHome();
     }catch(e){
         if(e && e.code === 1){ pb.perm = "denied"; openPbIntro(); }
         else showToast("位置を取得できませんでした。電波のよいところで もういちど どうぞ。");
@@ -359,7 +366,7 @@ async function pbSave(){
     pb.st = {enabled, scope, greeting_id:greet, mood_id:mood};
     showToast("保存しました。");
     if(enabled) pbSchedule(1000);
-    if(enabled && pb.perm === "prompt") openPbIntro(); else await openPassby();
+    if(enabled && pb.perm === "prompt") openPbIntro(); else await openPassbyHome();
 }
 async function pbWipe(){
     if(!confirm("すれ違いの記録・かけら・設定を、ぜんぶ消します。すれ違いは オフになります。よろしいですか？")) return;
@@ -368,7 +375,7 @@ async function pbWipe(){
     if(pb.st) pb.st.enabled = false;
     pb.unseen = 0; pb.toasted.clear(); pbPaintCard(); pbSet("out", null); pbWakeSync();
     showToast("ぜんぶ消しました。すれ違いは オフです（設定で、またオンにできます）。");
-    await openPassby();
+    await openPassbyHome();
 }
 
 // ---------- おでかけモード（画面をつけたまま） ----------
@@ -492,6 +499,7 @@ async function pbHandleScan(raw){
 // ---------- ボタンの振り分け ----------
 async function onPassbyAction(action, node){
     if(action === "main") await openPassby();
+    else if(action === "home") await openPassbyHome();
     else if(action === "inbox") await openPbInbox();
     else if(action === "puzzle") await openPbPuzzle();
     else if(action === "settings") openPbSettings();
