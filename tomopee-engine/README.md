@@ -74,3 +74,8 @@ src/security   LocalAuth・PathGuard
 tests          QATest・MemoryTest・ToolsTest・SecurityTest（C++）、api_test.py（HTTP総合）
 third_party    cpp-httplib（MIT）・nlohmann/json（MIT）
 ```
+
+## 自動ペアリング（2026-12-06）
+- ARE（許可ずみの サイト）の ブラウザが `GET /api/pair` を よぶと、 エンジンが ひみつの かぎを じどうで わたします。AREに 貼りつける 入力は いりません。
+- `Origin` が `allowedOrigins` に ある ブラウザだけ（curl など Origin なし・ほかの サイトは 403）。
+- エンジンを 作りなおして（`cmake --build build -j`）、 もういちど 起動して ください。

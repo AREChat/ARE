@@ -23,6 +23,7 @@ void installSecurity(httplib::Server& svr, App& app){
         if(req.method == "OPTIONS"){ res.status = 204; return httplib::Server::HandlerResponse::Handled; }
         res.set_header("Cache-Control", "no-store"); res.set_header("X-Content-Type-Options", "nosniff");
         if(req.method == "GET" && req.path == "/api/health") return httplib::Server::HandlerResponse::Unhandled;   // 稼働確認だけは合いかぎ不要（中身は最小）
+        if(req.method == "GET" && req.path == "/api/pair") return httplib::Server::HandlerResponse::Unhandled;   // 自動ペアリング：許可ずみの サイト（Origin）の ブラウザにだけ 合いかぎを わたす（下の handler で Origin を かならず 確認）
         if(!app.auth->tokenOk(req.get_header_value("X-Tomopee-Token"))){ sendError(res, 401, "合いかぎ（トークン）が違います"); return httplib::Server::HandlerResponse::Handled; }
         return httplib::Server::HandlerResponse::Unhandled;
     });
@@ -38,6 +39,12 @@ void installSecurity(httplib::Server& svr, App& app){
 
 void registerHealth(httplib::Server& svr, App& app){
     svr.Get("/api/health", [](const httplib::Request&, httplib::Response& res){ sendJson(res, 200, {{"ok", true}, {"name", "ARE_Tomopee_Engine"}, {"version", VERSION}}); });
+    // 自動ペアリング（合いかぎを ARE に 貼らなくて よい）。 Origin が ある（＝ブラウザ）＋ allowedOrigins に ある サイト だけ。 ほかの サイトは pre-routing で 403、 Origin なし（curl など）も 403
+    svr.Get("/api/pair", [&app](const httplib::Request& req, httplib::Response& res){
+        std::string origin = req.get_header_value("Origin");
+        if(origin.empty() || !app.auth->originAllowed(origin)){ sendError(res, 403, "ブラウザ（許可ずみの サイト）からだけ つかえます"); return; }
+        sendJson(res, 200, {{"ok", true}, {"token", app.auth->token()}});
+    });
     svr.Get("/api/engine/status", [&app](const httplib::Request&, httplib::Response& res){
         std::string model; bool av = app.llm->available(&model); auto rep = app.qa->report();
         sendJson(res, 200, {{"ok", true}, {"version", VERSION},

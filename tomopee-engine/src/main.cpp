@@ -33,7 +33,7 @@ int main(int argc, char** argv){
         std::string model; bool av = llm.available(&model);
         std::cout << "[LLM] " << (av ? "ローカルLLM: " + model : "ローカルLLMは見つかりません（Ollama未起動でもQA・記憶は使えます）") << "\n";
         std::cout << "[API] http://127.0.0.1:" << app.cfg.port << "   （このPCの中だけで待ち受けています）\n";
-        std::cout << "[合いかぎ] " << auth.token() << "   ← AREの AIともぴー設定に貼りつけてください（人に見せないでください）\n";
+        std::cout << "[合いかぎ] 自動で AREに わたされます（はりつけ不要）。 手動で 使う ときは token.txt（人に見せないでください）\n";
         std::cout << "[停止] Ctrl+C\n" << std::flush;
         if(!svr.bind_to_port("127.0.0.1", app.cfg.port)){ std::cerr << "ポート " << app.cfg.port << " を使えません（すでに起動していませんか？）\n"; return 2; }
         svr.listen_after_bind();

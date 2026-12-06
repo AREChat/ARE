@@ -141,8 +141,7 @@ function aibEngineTagHtml(){
     if(!L) return "🖥 自作エンジン：なし（ふつうの AI で こたえます）";
     const c = L.cfg();
     if(!c.on) return "🖥 自作エンジン：オフ（いまは ふつうの AI で こたえます）" + btn("オンにする");
-    if(!(c.token || "").trim()) return "🖥 自作エンジン：オン（合いかぎが まだ なので、いまは ふつうの AI で こたえます）" + btn("合いかぎを いれる");
-    if(L.up() === false) return "🖥 自作エンジン：オン（エンジンが 見つからないので、いまは ふつうの AI で こたえます）" + btn("せってい");
+    if(L.up() === false) return "🖥 自作エンジン：オン（エンジンが 見つからないので、いまは ふつうの AI で こたえます。このPCで tomopee-engine を 起動すると じどうで つながります）" + btn("せってい");
     return "🖥 自作エンジン：オン（このPCの tomopee-engine で こたえます）" + btn("せってい");
 }
 function aibProbeTag(){ try{ const L = window.TomopeeLocal; if(L && L.enabled()) L.reachable().then(() => { const e = document.getElementById("aibEngineTag"); if(e) e.innerHTML = aibEngineTagHtml(); }); }catch(_e){} }

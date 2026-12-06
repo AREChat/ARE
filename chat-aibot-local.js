@@ -3,7 +3,7 @@
 // ・このPCで動かす ARE_Tomopee_Engine（tomopee-engine/）へ、http://127.0.0.1:<ポート>/api/… で つなぐ。
 // ・この経路では Supabase（my_aibot_config など）にも、GAS・有料API にも つながない。会話・記憶は このPCの SQLite だけ。
 // ・エンジンが止まっている ときは、案内を出し、ブラウザ内の QA.json（静的ファイル）で 答えられる ものだけ 答える。勝手に ほかへ 切りかえない。
-// ・合いかぎ（トークン）は この ブラウザの localStorage にだけ 置く（GitHub・HTML・ログには 書かない）。
+// ・ひみつの かぎ（トークン）は エンジンが じどうで わたす（/api/pair・許可ずみの サイトの ブラウザだけ）。 この ブラウザの localStorage にだけ 置く（GitHub・HTML・ログには 書かない）。
 (function(){
     const LS = "are_tomopee_local_v1";
     const DEF = {on: true, port: 8787, token: ""};
@@ -13,17 +13,33 @@
     const base = () => "http://127.0.0.1:" + (parseInt(load().port, 10) || 8787);
     const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({"<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;"}[c]));
     const T = {
-        down: "ローカルエンジン（このPCで動かす AIともぴー）が 見つかりません。\n① tomopee-engine を 起動する　② ⚙せってい →「🖥 ローカルエンジン」で ポートと 合いかぎを 確認する。\n（クラウドの AI や サーバーへは、勝手に つなぎません。QA.json の よくある質問には 答えられます）",
-        auth: "合いかぎ（トークン）が 違います。エンジンを 起動した 画面に 出る「合いかぎ」を、⚙せってい →「🖥 ローカルエンジン」に 貼りつけてください。",
+        down: "ローカルエンジン（このPCで動かす AIともぴー）が 見つかりません。\n① tomopee-engine を 起動する　② ⚙せってい →「🖥 ローカルエンジン」で ポートを 確認する。（つなぐ ための 入力は いりません。じどうで つながります）\n（クラウドの AI や サーバーへは、勝手に つなぎません。QA.json の よくある質問には 答えられます）",
+        auth: "エンジンと じどうで つなげませんでした。エンジンを いちど とじて、もういちど 起動して ください。",
         origin: "このサイトの 住所（Origin）が、エンジンの config の allowedOrigins に 入っていません。"
     };
 
-    async function api(method, path, body, ms){
+    // じどうの ペアリング：エンジンが 「このサイト（許可ずみ）」の ブラウザに だけ ひみつの かぎを わたす。 入力は いらない
+    let pairing = null;
+    async function pair(){
+        if(pairing) return pairing;
+        pairing = (async () => {
+            try{
+                const r = await fetch(base() + "/api/pair", {method: "GET", credentials: "omit", referrerPolicy: "no-referrer"});
+                if(r.status === 403) return {ok: false, code: "origin", error: T.origin};
+                const j = await r.json(); if(j && j.ok && typeof j.token === "string" && j.token.length >= 16){ load().token = j.token.slice(0, 100); save(); return {ok: true}; }
+                return {ok: false, code: "auth", error: T.auth};
+            }catch(_e){ return {ok: false, code: "down", error: T.down}; }
+            finally{ setTimeout(() => { pairing = null; }, 1500); }
+        })();
+        return pairing;
+    }
+    async function api(method, path, body, ms, again){
+        if(!(load().token || "").trim() && path !== "/api/health"){ const pr = await pair(); if(!pr.ok) return pr; }
         const c = load(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms || 130000);
         try{
             const r = await fetch(base() + path, {method, headers: Object.assign({"X-Tomopee-Token": c.token || ""}, body !== undefined ? {"Content-Type": "application/json"} : {}), body: body !== undefined ? JSON.stringify(body) : undefined, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal});
             let j = {}; try{ j = await r.json(); }catch(_e){}
-            if(r.status === 401) return {ok: false, status: 401, code: "auth", error: T.auth};
+            if(r.status === 401){ if(!again){ const pr = await pair(); if(pr.ok) return api(method, path, body, ms, true); } return {ok: false, status: 401, code: "auth", error: T.auth}; }
             if(r.status === 403) return {ok: false, status: 403, code: "origin", error: T.origin};
             return Object.assign({status: r.status}, j);
         }catch(e){ return {ok: false, status: 0, code: "down", error: T.down}; }
@@ -32,14 +48,16 @@
     async function ping(){ const h = await api("GET", "/api/health", undefined, 2500); if(!h.ok) return h; const s = await api("GET", "/api/engine/status", undefined, 5000); lastStatus = s.ok ? s : null; return s.ok ? s : s; }
 
     window.TomopeeLocal = {
-        // 「オン」が はじめから（2026-12-06）。 ただし 合いかぎ（token）を いれた人だけ じっさいに つかう。 エンジンが 見つからない ときは じどうで ふつうの AI に もどる
-        enabled: () => !!(load().on && (load().token || "").trim()),
+        // 「オン」が はじめから（2026-12-06）。 つなぐ ための 入力は いらない（エンジンを 起動すると じどうで ペアリング）。 エンジンが 見つからない ときは じどうで ふつうの AI に もどる
+        enabled: () => !!load().on,
         up: () => upState,
-        usable: () => !!(load().on && (load().token || "").trim()) && upState !== false,
+        usable: () => !!load().on && upState !== false,
         reachable: async () => {
-            if(!(load().on && (load().token || "").trim())) return false;
+            if(!load().on) return false;
             if(upState != null && Date.now() - upAt < 30000) return upState;
-            const h = await api("GET", "/api/health", undefined, 1500); upState = !!(h && h.ok); upAt = Date.now(); return upState;
+            const h = await api("GET", "/api/health", undefined, 1500); let ok = !!(h && h.ok);
+            if(ok && !(load().token || "").trim()){ const pr = await pair(); ok = !!pr.ok; }
+            upState = ok; upAt = Date.now(); return upState;
         },
         cfg: load, save, api, ping, base,
         status: () => lastStatus
@@ -91,7 +109,7 @@
         openSheet(toolHead("🖥 ローカルエンジン（AIともぴー Ultimate）", "このPCで動かす エンジンに つなぐと、AIの 処理・記憶が ぜんぶ このPCの中だけで 行われます。Supabase・有料APIは つかいません。") +
             '<label class="check"><input type="checkbox" id="tplOn"' + (c.on ? " checked" : "") + '> ローカルエンジンを つかう（ONの あいだは、GAS・サーバーの AI設定には つながりません）</label>' +
             '<label for="tplPort">ポート</label><input id="tplPort" type="number" min="1024" max="65535" value="' + esc(c.port) + '">' +
-            '<label for="tplTok">合いかぎ（エンジン起動時に 表示。人に見せない）</label><input id="tplTok" type="password" autocomplete="off" value="' + esc(c.token) + '" placeholder="tpk_…">' +
+            '<div class="meta">つなぎかた：このPCで tomopee-engine を 起動するだけです。じどうで つながります（入力は いりません）。</div>' +
             st + '<div class="row"><button type="button" class="button" data-t="aibot:l-save">保存して 確認</button><button type="button" class="button-secondary" data-t="aibot:l-mem">📒 記憶を 見る・直す</button><button type="button" class="button-secondary" data-t="aibot:back">もどる</button></div>');
     }
     async function memScreen(){
@@ -112,8 +130,8 @@
         const c = load();
         if(act === "l-open"){ screen(); return; }
         if(act === "l-save"){
-            const on = document.getElementById("tplOn"), p = document.getElementById("tplPort"), t = document.getElementById("tplTok");
-            if(on){ c.on = on.checked; c.port = Math.max(1024, Math.min(65535, parseInt(p.value, 10) || 8787)); c.token = (t.value || "").trim().slice(0, 100); save(); }
+            const on = document.getElementById("tplOn"), p = document.getElementById("tplPort");
+            if(on){ const np = Math.max(1024, Math.min(65535, parseInt(p.value, 10) || 8787)); if(np !== c.port) c.token = ""; c.on = on.checked; c.port = np; save(); upState = null; }
             const r = c.on ? await ping() : {ok: true}; if(!c.on) lastStatus = null;
             showToast(c.on ? (r.ok ? "つながりました" : (r.error || T.down)) : "ローカルエンジンを OFF にしました（これまでの 方法に もどります）"); screen(); return;
         }

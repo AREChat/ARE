@@ -23,7 +23,7 @@
   //   Wi-Fi・有線＝5G ／ 速くて遅延が小さい＝5G ／ 遅い・遅延が大きい＝3G ／ それ以外＝4G
   // ・Safari・Firefox など API がない端末は、いま読み込んだファイルの速さ（Resource Timing）から同じ基準で決める（追加の通信なし）
   // ・iframe の中・ページの中の小さな窓では出さない（二重に出ないように）。localStorage "are-sig-hide"=1 で消せる。
-  var badge = null, sigLv = 4, sigPrev = 0, sigEntries = 0;
+  var badge = null, sigLv = 5, sigPrev = 0, sigEntries = 0;
   var SIGTX = {
     ja: {5: "電波：良好（Wi-Fiなど・高速）", 4: "電波：ふつう", 3: "電波：弱い（読み込みが遅くなります）"},
     en: {5: "Signal: good (Wi-Fi / fast)", 4: "Signal: normal", 3: "Signal: weak (loading may be slow)"},
@@ -41,27 +41,31 @@
     return 4;
   }
   function sigPassive(){
-    // Safari など 回線の 情報が とれない ブラウザ：大きめの ファイル（60KB〜）を 読みこんだ 速さの「よかった ほう」で 見る。
-    // （小さい ファイルは 待ち時間で 遅く 見えるし、ページの 最初の 応答は サーバの 処理も ふくむので 使わない → Wi-Fi なのに 3G・4G と 出るのを 防ぐ）
+    // Safari など 回線の 種類が とれない ブラウザ：まず Wi-Fi（5G）と みなす。 大きめの ファイルを 読みこんだ 速さが はっきり 遅い（ケータイ回線らしい）ときだけ 4G。
     try{
       var list = performance.getEntriesByType("resource"), mb = [], i;
       for(i = list.length - 1; i >= 0 && mb.length < 8; i--){
         var e = list[i], ms = e.responseEnd - e.responseStart;
         if(e.encodedBodySize > 60000 && e.transferSize > 0 && ms > 5) mb.push(e.encodedBodySize * 8 / ms / 1000);
       }
-      if(mb.length < 2) return sigLv;   // まだ はっきり 測れない：そのまま
+      if(mb.length < 2) return 5;   // まだ 測れない：Wi-Fi と みなす
       mb.sort(function(a, b){ return b - a; });
-      var best = (mb[0] + mb[1]) / 2;   // よかった ほうの 2つの へいきん
-      return best >= 4 ? 5 : best >= 1.5 ? 4 : 3;
-    }catch(_e){ return sigLv; }
+      return (mb[0] + mb[1]) / 2 >= 1.5 ? 5 : 4;
+    }catch(_e){ return 5; }
   }
+  // 2026-12-06 ルール：Wi-Fi（有線ふくむ）＝5G ／ Wi-Fi なしで SIM（ケータイ回線）＝4G ／ Wi-Fi も SIM も なし（かんぜんオフライン）＝3G
+  //   ブラウザは SIM の ありなしを 直接は 知れないので、回線の 種類（type=cellular）や 回線情報から 「ケータイ回線」と 判断できた ときだけ 4G、 それ以外の つながっている 状態は 5G。
   function sigLevel(){
+    if(navigator.onLine === false) return 3;
     var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if(c && (c.effectiveType || c.downlink || c.type)){
       var et = c.effectiveType || "", dl = +c.downlink || 0, rtt = +c.rtt || 0, ty = c.type || "";
-      if(ty === "wifi" || ty === "ethernet") return sigCalc(dl, rtt, ty);
-      if(et === "slow-2g" || et === "2g" || et === "3g") return 3;
-      return sigCalc(dl, rtt, ty);
+      if(ty === "wifi" || ty === "ethernet") return 5;
+      if(ty === "none") return 3;
+      if(ty === "cellular" || c.saveData === true) return 4;
+      if(et === "slow-2g" || et === "2g" || et === "3g") return 4;
+      if(rtt >= 250 || (dl > 0 && dl < 1.5)) return 4;
+      return 5;
     }
     return sigPassive();
   }
