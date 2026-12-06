@@ -139,6 +139,7 @@ function openAiBot(){
 function aibRenderMain(){
     const a = feat.aib, ready = !!aibConn() || !!(window.TomopeeLocal && window.TomopeeLocal.enabled());
     openSheet(toolHead("🤖 " + escapeHtml(aibName()), "自分専用。ここで 打った 文章と、つけた 写真（小さくして 4まいまで）・文字のファイルの はじめの部分だけが AI に 送られます。動画・PDF など そのほかは 名前と 種類だけです（ほかの人の 会話・情報は 送りません）。") +
+        '<div class="meta" id="aibEngineTag">' + (window.TomopeeLocal && window.TomopeeLocal.enabled() ? "🖥 自作エンジン：オン（このPCの tomopee-engine で こたえます）" : "🖥 自作エンジン：オフ（いまは ふつうの AI で こたえます）　<button type=\"button\" class=\"button-secondary\" data-t=\"aibot:l-open\" style=\"padding:2px 10px\">オンにする</button>") + '</div>' +
         (ready ? "" : '<div class="meta" style="color:#ff9a4a">⚠ じゅんび中です。少し まってから もういちど ひらいてください。ずっと このままのときは、管理者に 伝えてください。</div>') +
         '<div class="aib-log" id="aibLog" aria-live="polite"></div>' +
         '<div class="aib-tray" id="aibTray"></div>' +
