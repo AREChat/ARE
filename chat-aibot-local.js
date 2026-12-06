@@ -6,8 +6,8 @@
 // ・合いかぎ（トークン）は この ブラウザの localStorage にだけ 置く（GitHub・HTML・ログには 書かない）。
 (function(){
     const LS = "are_tomopee_local_v1";
-    const DEF = {on: false, port: 8787, token: ""};
-    let cfg = null, lastStatus = null;
+    const DEF = {on: true, port: 8787, token: ""};
+    let cfg = null, lastStatus = null, upState = null, upAt = 0;
     const load = () => { if(cfg) return cfg; try{ cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem(LS) || "{}")); }catch(_e){ cfg = Object.assign({}, DEF); } return cfg; };
     const save = () => { try{ localStorage.setItem(LS, JSON.stringify(load())); }catch(_e){} };
     const base = () => "http://127.0.0.1:" + (parseInt(load().port, 10) || 8787);
@@ -32,7 +32,15 @@
     async function ping(){ const h = await api("GET", "/api/health", undefined, 2500); if(!h.ok) return h; const s = await api("GET", "/api/engine/status", undefined, 5000); lastStatus = s.ok ? s : null; return s.ok ? s : s; }
 
     window.TomopeeLocal = {
-        enabled: () => !!(load().on),
+        // 「オン」が はじめから（2026-12-06）。 ただし 合いかぎ（token）を いれた人だけ じっさいに つかう。 エンジンが 見つからない ときは じどうで ふつうの AI に もどる
+        enabled: () => !!(load().on && (load().token || "").trim()),
+        up: () => upState,
+        usable: () => !!(load().on && (load().token || "").trim()) && upState !== false,
+        reachable: async () => {
+            if(!(load().on && (load().token || "").trim())) return false;
+            if(upState != null && Date.now() - upAt < 30000) return upState;
+            const h = await api("GET", "/api/health", undefined, 1500); upState = !!(h && h.ok); upAt = Date.now(); return upState;
+        },
         cfg: load, save, api, ping, base,
         status: () => lastStatus
     };

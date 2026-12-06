@@ -54,8 +54,7 @@ with sync_playwright() as p:
     check("10 人を えらぶと カード（ふるさと・すきな ゲーム・ひとこと・あいさつ）", "すきな ゲーム" in t and "あいさつ" in t and "「" in t, t[200:420])
     i = int(k[1:]); click(page, "[data-t='pbg:pl_hi'][data-i='%d']" % i, 200)
     check("11 あいさつで ピース+1・あいさつずみ", page.evaluate("PBG.sv().pieces") == 1 and page.evaluate("!!PBG.sv().met[%d]" % i) and "あいさつずみ" in txt(page))
-    click(page, "[data-t='pbg:pl_pt'][data-i='%d']" % i, 200)
-    check("12 なかまに すると あなたの うしろを ついて あるく", page.evaluate("PBG.sv().party.indexOf(%d)>=0 && PBG.plaza().ws.find(w=>w.key==='n%d').follow" % (i, i)))
+    check("12 あいさつすると じどうで なかまに なり あなたの うしろを ついて あるく", page.evaluate("PBG.sv().party.indexOf(%d)>=0 && PBG.plaza().ws.find(w=>w.key==='n%d').follow" % (i, i)))
     # ゆかを タップ → あるく
     page.evaluate("(()=>{const cv=document.getElementById('plzCv');const r=cv.getBoundingClientRect();cv.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+r.width*0.12,clientY:r.top+r.height*0.92}));})()")
     page.wait_for_timeout(1400); mx = page.evaluate("PBG.plaza().me.x")
@@ -70,6 +69,8 @@ with sync_playwright() as p:
     # みんなに あいさつ
     page.evaluate("PBG.sv().again={};PBG.save()"); pc = page.evaluate("PBG.sv().pieces"); click(page, "[data-t='pbg:pl_all']", 250)
     check("17 みんなに あいさつで ピースが ふえる", page.evaluate("PBG.sv().pieces") > pc, (pc, page.evaluate("PBG.sv().pieces")))
+    nn = page.evaluate("PBG.plaza().ws.filter(w=>w.npc).length"); pn = page.evaluate("PBG.sv().party.length"); fn = page.evaluate("PBG.plaza().ws.filter(w=>w.follow).length")
+    check("17b あいさつした ぜんいんが なかまに なって ついてくる", pn == min(nn, 12) and fn == pn and nn >= 3, (nn, pn, fn))
     # ゲームへ しゅっぱつ
     gi = page.evaluate("PBG.games.findIndex(g=>g.id==='sengoku')")
     click(page, ".plz-tile[data-i='%d']" % gi, 100)

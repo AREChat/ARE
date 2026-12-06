@@ -53,13 +53,13 @@
         const w = W(), e = enemy(k), sc = scoutLv(w); sel = e; fight = null;
         const wv = e.waves.map((x, j) => '<div class="pbg-npc" style="--h:' + (j * 90) + '"><span class="pbg-av">' + (sc >= 1 ? TY[x.ty].ic : "❓") + '</span><span><b>' + T(["なみ", "Wave ", "第", "第"]) + (j + 1) + (T(["", "", "波", "파"])) + (j === 2 ? " " + T(["（ボス）", "(boss)", "(首领)", "(보스)"]) : "") + '</b><small>' + (sc >= 2 ? x.n + " " + T(["人", " troops", "人", "명"]) : "？") + (sc >= 1 ? " ／ " + esc(T(TY[x.ty].n)) : "") + '</small></span></div>').join("");
         const ctl = [0, 1, 2].map((j) => '<div class="row" style="align-items:center"><span>' + T(["なみ", "W", "第", "제"]) + (j + 1) + '</span>' + TY.map((t, i) => '<button type="button" class="' + (asg[j] === i ? "" : "button-secondary") + '" data-t="pbg:k_asg" data-j="' + j + '" data-i="' + i + '" data-k="' + k + '">' + t.ic + ' ' + w.sol[i] + '</button>').join("") + '</div>').join("");
-        const ally = (PBG.sv().party || []).length;
+        const ally = Math.min(6, (PBG.sv().party || []).length);
         PBG.sheet(PBG.head("⚔ " + T(["ステージ ", "Stage ", "第", "스테이지 "]) + k + " " + esc(e.name) + T(["の くに", " Realm", "国", " 나라"]), T(["ノイズ団 そうりょく ", "Noise Gang total ", "噪音团总兵力 ", "노이즈단 총병력 "]) + e.E) + wv +
             '<div class="meta">' + T(["どの へいしを ぶつける？（おなじ へいしを 2かい えらぶと はんぶんずつ）", "Pick which troops face each wave (a troop type used twice is split).", "每波派哪种兵？（同一兵种选两次会平分）", "각 파에 어떤 병사를 보낼까? (같은 병종을 두 번 고르면 반씩)"]) + (ally ? "　🤝+" + ally * 8 + "%" : "") + (sc < 1 ? "　👀 " + T(["ものみやぐらで てきが みえる", "Watchtower reveals foes", "瞭望塔可侦察敌军", "망루로 적을 볼 수 있어요"]) : "") + '</div>' + ctl +
             '<div class="row"><button type="button" data-t="pbg:k_go" data-k="' + k + '">🚩 ' + T(["しゅつじん！", "Attack!", "出征！", "출진!"]) + '</button><button type="button" class="button-secondary" data-t="pbg:k_home">← ' + T(["もどる", "Back", "返回", "뒤로"]) + '</button></div>');
     }
     function power(w, ty, n){
-        const forge = 1 + .05 * w.cs[3], ally = 1 + .08 * (PBG.sv().party || []).length;
+        const forge = 1 + .05 * w.cs[3], ally = 1 + .08 * Math.min(6, (PBG.sv().party || []).length);
         return n * forge * ally;
     }
     function resolve(w, e, opts){

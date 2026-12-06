@@ -234,7 +234,7 @@
         if(w.spark) w.spark = Math.max(0, w.spark - dt * 1.4);
         let tx = w.tx, ty = w.ty, sp = w.sp;
         if(w.me){ tx = w.tx; ty = w.ty; }
-        else if(w.follow){ const m = P.me, k = w.fi; tx = m.x - m.face * 15 * (k + 1); ty = m.y + (k % 2 ? 5 : -5); sp = Math.max(32, m.sp * 1.05); }
+        else if(w.follow){ const m = P.me, k = w.fi; const col = Math.floor(k / 2); tx = m.x - m.face * 13 * (col + 1) - (k % 2 ? 4 : 0); ty = m.y + (k % 2 ? 7 : -7); sp = Math.max(32, m.sp * 1.05); }
         else if(w.wait > 0){ w.wait -= dt; w.moving = false; return; }
         const dx = tx - w.x, dy = ty - w.y, d = Math.hypot(dx, dy);
         if(d < 2.5){ w.moving = false; if(!w.me && !w.follow){ w.wait = 1 + Math.random() * 3.5; w.tx = X0 + Math.random() * (X1 - X0); w.ty = Y0 + Math.random() * (Y1 - Y0); } return; }
@@ -302,9 +302,11 @@
         const i = P.go.i; const cv = document.getElementById("plzCv"); if(cv) cv.style.opacity = "0"; stopLoop();
         P.goT = setTimeout(() => { PBG.openGame(i); }, 220);
     }
+    const MAXP = 12;   // あいさつした ひとは ぜんいん なかまに（さいだい 12にん）
+    function joinParty(i){ const s = PBG.sv(), p = s.party || (s.party = []); const at = p.indexOf(i); if(at >= 0) p.splice(at, 1); p.unshift(i); if(p.length > MAXP) p.length = MAXP; }
     function setFollowers(){
         const s = PBG.sv(); P.ws = P.ws.filter((w) => !w.follow || (s.party || []).indexOf(w.id) >= 0);
-        (s.party || []).slice(0, 3).forEach((id, k) => {
+        (s.party || []).slice(0, MAXP).forEach((id, k) => {
             let w = P.ws.find((x) => x.key === "n" + id); if(!w){ w = mkNpc(id, {x: P.me.x - 16 * (k + 1), y: P.me.y}); P.ws.push(w); }
             w.follow = true; w.fi = k;
         });
@@ -341,7 +343,7 @@
         // いま ひろばに いる人：さいきん すれちがった人（きょうの ぶんから）
         const nowIds = new Set(queued.map((o) => o.i));
         z.rec.slice(-12).forEach((r) => { if(!nowIds.has(r[0]) && Date.now() - r[1] < 2 * DAYMS && !P.ws.find((w) => w.key === "n" + r[0])) P.ws.push(mkNpc(r[0])); });
-        setFollowers(); me.x = 180; me.y = 192; P.ws.forEach((w) => { if(w.follow){ w.x = me.x - 16 * (w.fi + 1); w.y = me.y; } });
+        setFollowers(); me.x = 180; me.y = 192; P.ws.forEach((w) => { if(w.follow){ w.x = me.x - 8 * (Math.floor(w.fi / 2) + 1); w.y = me.y + (w.fi % 2 ? 6 : -6); } });
         P.q = queued.map((o) => o);
         cv.addEventListener("pointerdown", onTap);
         PBG.setCleanup(() => { stopLoop(); });
@@ -368,20 +370,21 @@
     A.pl_sel = (n, d) => { select(d.k); if(P && reduce()) draw(); };
     A.pl_hi = (n, d) => {
         const i = +d.i, p = PBG.npc(i), got = PBG.meet(i);
+        if(got || PBG.sv().met[i]){ joinParty(i); PBG.save(); if(P) setFollowers(); }
         PBG.toast(got === "new" ? "👋 " + p.name + "：" + PBG.greet(p) + "  +🧩1 +⚔" + p.pop : got === "again" ? "👋 " + p.name + "：" + PBG.greet(p) + "  ⭐Lv↑" : p.name + "：" + PBG.greet(p));
         const w = find("n" + i); if(w){ w.bub = {text: got ? "👋 " + T(["ありがとう！", "Thanks!", "谢谢！", "고마워!"]) : "👋", until: P.t + 2}; w.spark = reduce() ? 0 : 1; select(w.key); }
         hud();
     };
-    A.pl_pt = (n, d) => { const s = PBG.sv(), i = +d.i, p = s.party || (s.party = []), at = p.indexOf(i); if(at >= 0) p.splice(at, 1); else if(p.length < 3) p.push(i); else PBG.toast(T(["なかまは 3人まで", "Up to 3 party members", "伙伴最多3人", "동료는 최대 3명"])); PBG.save(); if(P){ setFollowers(); select("n" + i); } };
+    A.pl_pt = (n, d) => { const s = PBG.sv(), i = +d.i, p = s.party || (s.party = []), at = p.indexOf(i); if(at >= 0) p.splice(at, 1); else if(p.length < MAXP) p.push(i); else PBG.toast(T(["なかまは 12人まで", "Up to 12 party members", "伙伴最多12人", "동료는 최대 12명"])); PBG.save(); if(P){ setFollowers(); select("n" + i); } };
     A.pl_with = (n, d) => {
-        const s = PBG.sv(), i = +d.i, p = PBG.npc(i); s.party = [i].concat((s.party || []).filter((x) => x !== i)).slice(0, 3); PBG.save();
+        const s = PBG.sv(), i = +d.i, p = PBG.npc(i); joinParty(i); PBG.save();
         if(P){ setFollowers(); const w = find("n" + i); if(w){ w.x = P.me.x - 12; w.y = P.me.y; } }
         goGame(p.gi);
     };
     A.pl_go = (n, d) => goGame(+d.i);
     A.pl_all = () => {
-        if(!P) return; let a = 0, b = 0; P.ws.forEach((w) => { if(w.npc){ const k = PBG.meet(w.id); if(k === "new") a++; else if(k === "again") b++; if(k){ w.bub = {text: "👋", until: P.t + 2}; w.spark = reduce() ? 0 : 1; } } });
-        PBG.toast(a + b ? "👋 " + T([a + "人と はじめまして！ ⭐" + b + "人 Lv↑", a + " new, " + b + " level-ups!", "新朋友" + a + "人，升级" + b + "人！", "새 친구 " + a + "명, 레벨업 " + b + "명!"]) : T(["きょうは みんな あいさつずみ！", "Everyone's greeted today!", "今天都问候过了！", "오늘은 모두 인사 완료!"])); hud(); if(P.sel) select(P.sel);
+        if(!P) return; let a = 0, b = 0; P.ws.forEach((w) => { if(w.npc){ const k = PBG.meet(w.id); if(k === "new") a++; else if(k === "again") b++; if(k || PBG.sv().met[w.id]) joinParty(w.id); if(k){ w.bub = {text: "👋", until: P.t + 2}; w.spark = reduce() ? 0 : 1; } } });
+        PBG.toast(a + b ? "👋 " + T([a + "人と はじめまして！ ⭐" + b + "人 Lv↑", a + " new, " + b + " level-ups!", "新朋友" + a + "人，升级" + b + "人！", "새 친구 " + a + "명, 레벨업 " + b + "명!"]) : T(["きょうは みんな あいさつずみ！", "Everyone's greeted today!", "今天都问候过了！", "오늘은 모두 인사 완료!"])); PBG.save(); setFollowers(); hud(); if(P.sel) select(P.sel);
     };
     A.pl_col = (n, d) => { const z = Z(); z.me.hue = +d.h; PBG.save(); setMeLook(); select("me"); };
     A.pl_skin = (n, d) => { const z = Z(); z.me.skin = +d.k; PBG.save(); setMeLook(); select("me"); };
