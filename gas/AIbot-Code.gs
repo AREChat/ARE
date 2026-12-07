@@ -345,6 +345,7 @@ function aiblTrash_(body) {
 function doGet(e) {
   if (typeof pwaxGet_ === 'function') { var pg = pwaxGet_(e && e.parameter); if (pg) return pg; }   // アプリ化追加分（?action=pwa&op=notice）
   if (typeof dlyxGet_ === 'function') { var dg = dlyxGet_(e && e.parameter); if (dg) return dg; }   // 今日のチャレンジ（?action=daily&op=board）
+  if (typeof bgmxGet_ === 'function') { var bg = bgmxGet_(e && e.parameter); if (bg) return bg; }   // ゲームの BGM（Googleドライブの chat保存/game_bgm。?action=bgm&op=list）
   if (typeof hubxGet_ === 'function') { var h = hubxGet_(e && e.parameter); if (h) return h; }   // ハブ追加分（?action=ci など）
   return out_({ ok: true, name: 'AIbot' });
 }
