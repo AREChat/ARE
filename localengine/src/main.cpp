@@ -4,11 +4,31 @@
 #include <csignal>
 #include <filesystem>
 #include <vector>
+#include <cstdlib>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 namespace fs = std::filesystem;
 static httplib::Server* g_srv = nullptr;
 static void onSig(int){ if(g_srv) g_srv->stop(); }
 
+#ifdef _WIN32
+// Windows の コンソールは ふつう 日本語（CP932）。 このプログラムは UTF-8 で 書くので、そのままだと 文字化けする。
+// 起動中だけ コンソールを UTF-8（65001）に して、おわったら もとに もどす。
+static UINT g_oldOutCP = 0, g_oldInCP = 0;
+static void restoreConsole(){ if(g_oldOutCP) SetConsoleOutputCP(g_oldOutCP); if(g_oldInCP) SetConsoleCP(g_oldInCP); }
+static BOOL WINAPI onConsoleCtrl(DWORD t){ if(t == CTRL_C_EVENT || t == CTRL_BREAK_EVENT || t == CTRL_CLOSE_EVENT){ if(g_srv) g_srv->stop(); restoreConsole(); return t == CTRL_CLOSE_EVENT ? FALSE : TRUE; } return FALSE; }
+static void setupConsole(){
+    g_oldOutCP = GetConsoleOutputCP(); g_oldInCP = GetConsoleCP();
+    SetConsoleOutputCP(CP_UTF8); SetConsoleCP(CP_UTF8);
+    std::atexit(restoreConsole); SetConsoleCtrlHandler(onConsoleCtrl, TRUE);
+}
+#else
+static void setupConsole(){}
+#endif
+
 int main(int argc, char** argv){
+    setupConsole();
     std::string cfgPath = "config/config.json"; bool analyzeOnly = false, remoteFlag = false;
     for(int i = 1; i < argc; i++){ std::string a = argv[i]; if(a == "--config" && i + 1 < argc) cfgPath = argv[++i]; else if(a == "--analyze") analyzeOnly = true; else if(a == "--remote") remoteFlag = true;
         else if(a == "--help"){ std::cout << "使い方: localengine [--config config.json] [--analyze] [--remote]\n  --analyze  QA.json を検査して結果を出して終了\n  --remote   スマホ・タブレットから HTTPS トンネル経由で つなぐことを 許す（合いかぎ 必須）\n"; return 0; } }
