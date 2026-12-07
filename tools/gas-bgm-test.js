@@ -34,6 +34,7 @@ t('フォルダが ないと nofolder', r.ok === false && r.code === 'nofolder')
 ctx.bgmxSetup();
 const root = rootF.kids.folders['chat保存'].kids.folders['game_bgm'];
 t('setup：フォルダが できる', !!root && !!root.kids.folders['dream-frontier'] && !!root.kids.folders['game2_quest2']);
+t('setup：きせつフォルダ（春夏秋冬）', ['spring', 'summer', 'autumn', 'winter'].every((k) => !!root.kids.folders['dream-frontier_' + k]));
 t('setup：はじめに.txt', root.kids.files.some((f) => f.getName() === 'はじめに.txt'));
 const nSub = Object.keys(root.kids.folders).length; ctx.bgmxSetup(); t('setup は 何度でも（ふえない）', Object.keys(root.kids.folders).length === nSub);
 r = get({ action: 'bgm', op: 'list' }); t('空でも ok', r.ok && Object.keys(r.games).length === 0);
@@ -45,6 +46,10 @@ dfd.push(mkFile('02_second.mp3', Buffer.from('two')), mkFile('10_tenth.m4a', Buf
 root.kids.folders['game'].kids.files.push(mkFile('huge.mp3', { length: 26 * 1024 * 1024, __proto__: Buffer.prototype }));
 root.kids.folders['日本語フォルダ'] = mkFolder('日本語フォルダ'); root.kids.folders['日本語フォルダ'].kids.files.push(mkFile('a.mp3', Buffer.from('a')));
 ctx.bgmxClearCache();
+root.kids.folders['dream-frontier_winter'].kids.files.push(mkFile('01_snow.mp3', Buffer.from('SNOW')));
+r = get({ action: 'bgm', op: 'list' });
+t('きせつフォルダの 曲は dream-frontier_winter に 入る', !!r.games['dream-frontier_winter'] && r.games['dream-frontier_winter'].length === 1 && r.games['dream-frontier_winter'][0].title === 'snow');
+root.kids.folders['dream-frontier_winter'].kids.files.length = 0; ctx.bgmxClearCache();
 r = get({ action: 'bgm', op: 'list' });
 t('一覧 ok', r.ok === true && r.partBytes === 3 * 1024 * 1024);
 t('共通の曲は _all', r.games._all && r.games._all.length === 1 && r.games._all[0].title === 'common');
