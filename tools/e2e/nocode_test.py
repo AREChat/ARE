@@ -61,7 +61,7 @@ with sync_playwright() as p:
     check("隠しパラメータ（?view=code など）でも、コードは出ない", page.query_selector("pre") is None and page.query_selector("#fvView") is None)
     # 5. 右クリック・F12 などは、アプリの全ページで止まる
     pages = sorted(f for f in os.listdir(os.environ.get("ARE_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..")))) if f.endswith(".html") and not f.startswith("google"))
-    skip = {"googlea6a4c5f3a6953ee3.html"}
+    skip = {"googlea6a4c5f3a6953ee3.html", "virus-dev.html"}   # virus-dev.html は 飛ばされる先（見張りは devtools_test.py で確認）
     bad = []
     for f in pages:
         if f in skip: continue
