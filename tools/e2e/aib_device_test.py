@@ -42,7 +42,7 @@ with sync_playwright() as p:
     browser, page, calls, logs = start(p, cloud=True, mobile=False, cfg={'on':True,'port':1,'token':'','url':'','dev':True})
     page.evaluate("openAiBot()"); page.wait_for_timeout(800)
     check("1 名前：ふつうの人は 「カスタマイズAI」（AIともぴー と 出ない）", 'カスタマイズAI' in page.inner_text('#profileSheet') and 'AIともぴー' not in page.inner_text('#profileSheet'), page.inner_text('#profileSheet')[:80])
-    check("2 エンジンの 表示は 短い（オンにしました）", 'ローカルエンジンを オンにしました' in page.inner_text('#aibEngineTag') and 'tomopee' not in page.inner_text('#profileSheet').lower(), page.inner_text('#aibEngineTag'))
+    check("2 エンジンの 表示は「ローカルエンジン：オン」だけ・せつめい文は 出ない", 'ローカルエンジン：オン' in page.inner_text('#aibEngineTag') and '送られます' not in page.inner_text('#profileSheet') and 'tomopee' not in page.inner_text('#profileSheet').lower(), page.inner_text('#aibEngineTag'))
     say(page, '12×(3+4)は？'); t=page.inner_text('#aibLog'); check("3 端末内エンジン：けいさん", '84' in t and '＝' in t, t[-60:])
     say(page, 'パスワードを忘れた'); t=page.inner_text('#aibLog'); check("4 端末内エンジン：QA で こたえる", 'クラウドの答え' not in t and len(t) > 80, t[-100:])
     say(page, '青が好きって覚えて'); check("5 覚える：ボタンが 出る", page.locator('#aibLog button:has-text("保存する")').count() == 1)

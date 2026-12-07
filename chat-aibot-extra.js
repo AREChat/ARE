@@ -134,7 +134,7 @@
         log.insertAdjacentElement("afterend", bar); bar.insertAdjacentElement("afterend", mk);
         if(!isAdmin()){ const nt = document.createElement("div"); nt.className = "meta"; nt.id = "aibxNotice"; nt.style.cssText = "font-size:.8em;opacity:.85"; nt.textContent = NOTICE; mk.insertAdjacentElement("afterend", nt); }
         const send = q("aibSend");
-        if(send && !q("aibxPlus")){ const pb = document.createElement("button"); pb.type = "button"; pb.id = "aibxPlus"; pb.className = "button-secondary"; pb.setAttribute("data-t", "aibot:x-plus"); pb.setAttribute("aria-label", "ひらく（ことばの意味・読み方・相談・ファイル・記憶）"); pb.style.cssText = "font-size:1.25em;font-weight:700;padding:6px 16px"; pb.textContent = "＋"; send.insertAdjacentElement("afterend", pb); }
+        if(send && !q("aibxPlus")){ const pb = document.createElement("button"); pb.type = "button"; pb.id = "aibxPlus"; pb.className = "button-secondary"; pb.setAttribute("data-t", "aibot:x-plus"); pb.setAttribute("aria-label", "ひらく（ことばの意味・読み方・相談・ファイル・記憶）"); pb.style.cssText = "font-size:1.25em;font-weight:700;padding:6px 16px"; pb.textContent = "＋"; send.insertAdjacentElement("beforebegin", pb); }
         if(!isAdmin()){
             try{ if(!localStorage.getItem("are_aibot_logok_" + uid())) aibAppend("note", NOTICE); }catch(_e){}      // はじめて つかう人には 会話の 中にも 明記（さいしょの 送信まで）
         }

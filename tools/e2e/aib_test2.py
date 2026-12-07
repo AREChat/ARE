@@ -66,7 +66,7 @@ with sync_playwright() as p:
     page.evaluate("state.user={id:'u-me'}; aibEnsure()")
     check("元のアカウントでは残っている", page.evaluate("feat.aib.hist.length>=2"))
     page.click('[data-pm="close"]') if page.query_selector('[data-pm="close"]') else None
-    page.evaluate("openAiBot()"); page.once('dialog', lambda d: d.accept()); page.click('[data-t="aibot:clear"]'); page.wait_for_timeout(200)
+    page.evaluate("openAiBot()"); page.click('[data-t="aibot:settings"]'); page.wait_for_timeout(200); page.once('dialog', lambda d: d.accept()); page.click('[data-t="aibot:clear"]'); page.wait_for_timeout(200)
     check("きろくを消せる", page.evaluate("feat.aib.hist.length===0"))
     page.screenshot(path='/tmp/aib.png')
     errs=[l for l in logs if l[0]=='pageerror']
