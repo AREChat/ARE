@@ -148,18 +148,11 @@ function openAiBot(){
 }
 /** せってい画面の ローカルエンジン ボタン：オン／オフを きりかえるだけ */
 function aibLeLabel(){ const L = window.TomopeeLocal; const on = !L || L.cfg().on; return "🖥 ローカルエンジン：" + (on ? "オン" : "オフ"); }
-function aibEngineTagHtml(){
-    const L = window.TomopeeLocal, tap = (t) => '<button type="button" data-t="aibot:l-open" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer">' + t + "</button>";
-    if(!L) return "🖥 ローカルエンジン：なし";
-    return tap(L.cfg().on ? "🖥 ローカルエンジン：オン" : "🖥 ローカルエンジン：オフ");
-}
-function aibProbeTag(){ try{ const L = window.TomopeeLocal; if(L && L.enabled()) L.reachable().then(() => { const e = document.getElementById("aibEngineTag"); if(e) e.innerHTML = aibEngineTagHtml(); }); }catch(_e){} }
 function aibRenderMain(){
     const a = feat.aib, ready = !!aibConn() || !!(window.TomopeeLocal && window.TomopeeLocal.enabled());
     const ico = (act, ic, label, extra) => '<button type="button" class="aib-ico" data-t="aibot:' + act + '" aria-label="' + label + '" title="' + label + '"' + (extra || "") + '>' + ic + '</button>';
     openSheet('<div class="aib-bar" id="aibBar"><span class="aib-barl" id="aibBarL">' + ico("settings", "⚙", "せってい") + '</span><span class="aib-barr">' + (a.tab ? ico("exit", "⏏", "このタブを 閉じる") : ico("tab", "🗗", "新しいタブで ひらく")) + '</span></div>' +
         toolHead("🤖 " + escapeHtml(aibName()), "") +
-        '<div class="meta" id="aibEngineTag">' + aibEngineTagHtml() + '</div>' +
         (ready ? "" : '<div class="meta" style="color:#ff9a4a">⚠ じゅんび中です。少し まってから もういちど ひらいてください。ずっと このままのときは、管理者に 伝えてください。</div>') +
         '<div class="aib-log" id="aibLog" aria-live="polite"></div>' +
         '<div class="aib-tray" id="aibTray"></div>' +
@@ -168,7 +161,6 @@ function aibRenderMain(){
         '<input type="file" id="aibFiles" multiple hidden>' +
         '<div class="row aib-act"><button type="button" class="button-secondary" data-t="aibot:attach">📎 ファイル選択</button><button type="button" class="button" id="aibSend" data-t="aibot:send">送る</button></div>');
     try{ const x = el.profileSheet.querySelector(".sheet-x"), L = document.getElementById("aibBarL"); if(x && L){ x.classList.add("aib-x"); L.insertBefore(x, L.firstChild); } }catch(_e){ /* × は そのまま */ }
-    aibProbeTag();
     const log = document.getElementById("aibLog");
     a.hist.forEach((m) => aibAppend(m.role, m.content));
     const inp = document.getElementById("aibIn");
@@ -333,7 +325,7 @@ function aibRenderSettings(){
         '<label for="aibTone">キャラ（ひな形）</label><select id="aibTone" data-t="aibot:tone"><option value="">えらぶと 下の 欄に 入ります</option>' + AIB_TONES.map((t, i) => '<option value="' + i + '">' + escapeHtml(t[0]) + "</option>").join("") + "</select>" +
         '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
                 '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(aibWho(c.persona)) + "</textarea>" +
-        '<div class="row"><button type="button" class="button-secondary" id="aibLeToggle" data-t="aibot:l-toggle">' + aibLeLabel() + '</button><button type="button" class="button-secondary" id="aibClear" data-t="aibot:clear">🗑 きろくを消す</button></div>' +
+        '<div class="row"><button type="button" class="button-secondary" id="aibLeToggle" data-t="aibot:l-toggle">' + aibLeLabel() + '</button><button type="button" class="button-secondary" id="aibLeOpen" data-t="aibot:l-open">🖥 つなぎかた</button><button type="button" class="button-secondary" id="aibClear" data-t="aibot:clear">🗑 きろくを消す</button></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
 

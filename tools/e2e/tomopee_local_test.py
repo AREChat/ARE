@@ -44,7 +44,7 @@ try:
         page.click('#aibLeToggle'); page.wait_for_timeout(300)
         page.evaluate("(p)=>{TomopeeLocal.cfg().port=p; TomopeeLocal.save();}", PORT)
         page.click('[data-t="aibot:back"]'); page.wait_for_timeout(300)
-        page.click('#aibEngineTag [data-t="aibot:l-open"]'); page.wait_for_timeout(300)
+        page.click('[data-t="aibot:settings"]'); page.wait_for_timeout(200); page.click('#aibLeOpen'); page.wait_for_timeout(300)
         check("1c 設定画面に ポート欄・説明が ない", page.locator('#tplPort').count() == 0 and "tomopee" not in page.inner_text("#profileSheet").lower())
         page.check('#tplOn')
         page.click('[data-t="aibot:l-save"]'); page.wait_for_timeout(1500)

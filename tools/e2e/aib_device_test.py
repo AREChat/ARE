@@ -42,7 +42,7 @@ with sync_playwright() as p:
     browser, page, calls, logs = start(p, cloud=True, mobile=False, cfg={'on':True,'port':1,'token':'','url':'','dev':True})
     page.evaluate("openAiBot()"); page.wait_for_timeout(800)
     check("1 名前：ふつうの人は 「カスタマイズAI」（AIともぴー と 出ない）", 'カスタマイズAI' in page.inner_text('#profileSheet') and 'AIともぴー' not in page.inner_text('#profileSheet'), page.inner_text('#profileSheet')[:80])
-    check("2 エンジンの 表示は「ローカルエンジン：オン」だけ・せつめい文は 出ない", 'ローカルエンジン：オン' in page.inner_text('#aibEngineTag') and '送られます' not in page.inner_text('#profileSheet') and 'tomopee' not in page.inner_text('#profileSheet').lower(), page.inner_text('#aibEngineTag'))
+    check("2 エンジンの 表示は「ローカルエンジン：オン」だけ・せつめい文は 出ない", page.locator('#aibEngineTag').count() == 0 and 'ローカルエンジン：オン' not in page.inner_text('#profileSheet') and '送られます' not in page.inner_text('#profileSheet') and 'tomopee' not in page.inner_text('#profileSheet').lower(), page.inner_text('#profileSheet')[:60])
     say(page, '12×(3+4)は？'); t=page.inner_text('#aibLog'); check("3 端末内エンジン：けいさん", '84' in t and '＝' in t, t[-60:])
     say(page, 'パスワードを忘れた'); t=page.inner_text('#aibLog'); check("4 端末内エンジン：QA で こたえる", 'クラウドの答え' not in t and len(t) > 80, t[-100:])
     say(page, '青が好きって覚えて'); check("5 覚える：ボタンが 出る", page.locator('#aibLog button:has-text("保存する")').count() == 1)
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     check("10 会話は 保存される（既定 true）：aiblog に 経路 local", any(any(e.get('path') == 'local' for e in c.get('entries', [])) for c in calls['log']), [c.get('entries') and c['entries'][0].get('path') for c in calls['log']])
     # 設定画面
-    page.click('#aibEngineTag [data-t="aibot:l-open"]'); page.wait_for_timeout(500)
+    page.click('[data-t="aibot:settings"]'); page.wait_for_timeout(200); page.click('#aibLeOpen'); page.wait_for_timeout(500)
     s=page.inner_text('#profileSheet'); check("11 設定：住所・接続コード・端末内の 欄", page.locator('#tplUrl').count()==1 and page.locator('#tplCode').count()==1 and page.is_checked('#tplDev'), s[:200])
     page.uncheck('#tplOn'); page.click('[data-t="aibot:l-save"]'); page.wait_for_timeout(400)
     check("12 OFF の トースト：「ローカルエンジンは オフになっています」", 'ローカルエンジンは オフになっています' in page.inner_text('body'))
