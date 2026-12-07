@@ -27,6 +27,7 @@
     upd: {ja: "🔄 新しい版があります", en: "🔄 A new version is available", zh: "🔄 有新版本", ko: "🔄 새 버전이 있어요"},
     updNew: {ja: "🔄 新しい版が 入りました", en: "🔄 A new version was installed", zh: "🔄 已安装新版本", ko: "🔄 새 버전이 설치됐어요"},
     go: {ja: "更新する", en: "Update", zh: "更新", ko: "업데이트"},
+    updHint: {ja: "🔄 更新データがあります。右上の「更新」ボタンを押してください", en: "🔄 An update is ready. Please press the \"Update\" button at the top right.", zh: "🔄 有可用更新。请点击右上角的「更新」按钮", ko: "🔄 업데이트가 있어요. 오른쪽 위의 「업데이트」 버튼을 눌러 주세요"},
     later: {ja: "あとで", en: "Later", zh: "稍后", ko: "나중에"},
     open: {ja: "ひらく", en: "Open", zh: "打开", ko: "열기"},
     close: {ja: "とじる", en: "Close", zh: "关闭", ko: "닫기"},
@@ -88,7 +89,7 @@
     return s;
   }
   var T = {
-    get upd(){ return tx("upd"); }, get updGo(){ return tx("go"); }, get open(){ return tx("open"); }, get later(){ return tx("later"); },
+    get upd(){ return tx("upd"); }, get updGo(){ return tx("go"); }, get open(){ return tx("open"); }, get later(){ return tx("later"); }, get updHint(){ return tx("updHint"); },
     get pad(){ return tx("pad"); }, get padOff(){ return tx("padOff"); }
   };
 
@@ -148,9 +149,26 @@
     b.appendChild(row);
   }
 
+  // チャット用：更新データが あるとき。「更新する／あとで」の 帯は 出さず、右上の 更新ボタンを 押すように 知らせる（ボタンも 光らせる）
+  function updateHint(){
+    if(!document.body) return;
+    var ids = ["refreshRoomsButton", "refreshUsersButton", "postsRefresh"];
+    if(!document.getElementById("arePwaHintCss")){
+      var st = document.createElement("style"); st.id = "arePwaHintCss";
+      st.textContent = "@keyframes arePwaHint{0%,100%{box-shadow:0 0 0 0 rgba(255,213,74,.9)}50%{box-shadow:0 0 0 6px rgba(255,213,74,0)}}.are-upd-hint{outline:2px solid #ffd54a !important;outline-offset:2px;animation:arePwaHint 1.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.are-upd-hint{animation:none}}";
+      document.head.appendChild(st);
+    }
+    ids.forEach(function(id){ var e = document.getElementById(id); if(e) e.classList.add("are-upd-hint"); });
+    var b = bar("arePwaUpd");
+    b.style.cssText += "top:max(10px,env(safe-area-inset-top));background:#10162e;color:#fff;border:1px solid #ffd54a;padding:9px 14px;max-width:min(92vw,520px);text-align:center;line-height:1.5;font:700 13px system-ui,-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;";
+    b.textContent = T.updHint;
+    b.style.cursor = "pointer"; b.addEventListener("click", function(){ b.remove(); });   // さわると きえる（更新ボタンの 光は のこる）
+  }
+  if(APP === "chat") window.arePwaHint = updateHint;
   function updatePill(msg){
     if(!SHOW || !document.body) return;
     var old2 = document.getElementById("swUpdBar"); if(old2) old2.remove();
+    if(APP === "chat"){ updateHint(); return; }      // チャット：ボタンつきの 帯は 出さず、「右上の 更新ボタンを 押してください」と 知らせるだけ（2026-12-07）
     var b = bar("arePwaUpd");
     b.style.cssText += "top:max(10px,env(safe-area-inset-top));background:#10162e;color:#fff;border:1px solid #6b7cff;padding:8px 10px;display:flex;align-items:center;gap:4px;";
     b.appendChild(el("span", "", msg || T.upd));

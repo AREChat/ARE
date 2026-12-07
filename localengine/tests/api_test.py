@@ -32,8 +32,8 @@ json.dump(cfg, open(tmp + "/c.json", "w"))
 proc = subprocess.Popen([EXE, "--config", tmp + "/c.json"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 def call(method, path, body=None, token=True, origin=None, raw=False):
     h = {"Content-Type": "application/json"}
-    if token is True: h["X-Tomopee-Token"] = TOKEN
-    elif token: h["X-Tomopee-Token"] = token
+    if token is True: h["X-LE-Token"] = TOKEN
+    elif token: h["X-LE-Token"] = token
     if origin: h["Origin"] = origin
     req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", data=json.dumps(body).encode() if body is not None else None, method=method, headers=h)
     try:
@@ -55,7 +55,7 @@ try:
     s, j, _ = call("GET", "/api/engine/status"); check("4 status：QA・記憶・LLM・Supabase unused", s == 200 and j["qa"]["valid"] > 1000 and j["llm"]["available"] and j["network"]["supabase"] == "unused" and j["network"]["bind"] == "127.0.0.1", j)
     s, j, h = call("GET", "/api/health", token=False, origin="https://evil.example"); check("5 許可されていない Origin は 403（CORSヘッダ無し）", s == 403 and not h.get("Access-Control-Allow-Origin"))
     s, j, h = call("GET", "/api/health", token=False, origin="http://127.0.0.1:8765"); check("6 許可 Origin は CORS ヘッダ付き（Private Network 対応）", s == 200 and h.get("Access-Control-Allow-Origin") == "http://127.0.0.1:8765" and h.get("Access-Control-Allow-Private-Network") == "true")
-    s, _, h = call("OPTIONS", "/api/chat", token=False, origin="http://127.0.0.1:8765"); check("7 プリフライト(OPTIONS) は 204", s == 204 and "X-Tomopee-Token" in (h.get("Access-Control-Allow-Headers") or ""))
+    s, _, h = call("OPTIONS", "/api/chat", token=False, origin="http://127.0.0.1:8765"); check("7 プリフライト(OPTIONS) は 204", s == 204 and "X-LE-Token" in (h.get("Access-Control-Allow-Headers") or ""))
     s, j, _ = call("POST", "/api/qa/search", {"query": "AREのグループ通話はできる？"}); check("8 QA検索：グループ通話", s == 200 and j["hits"] and "グループ通話" in j["hits"][0]["answer"] and j["hits"][0]["strict"], j)
     s, j, _ = call("POST", "/api/qa/search", {"query": ""}); check("9 空の検索は 400", s == 400)
     s, j, _ = call("POST", "/api/chat", {"message": "AREのグループ通話はできる？", "session": "t1"}); n0 = calls["chat"]
@@ -71,7 +71,7 @@ try:
     s, ex, _ = call("GET", "/api/memory/export")
     s, j, _ = call("DELETE", f"/api/memory/{mid}"); s2, _, _ = call("DELETE", f"/api/memory/{mid}"); check("19 記憶の削除（2回目は 404）", s == 200 and s2 == 404)
     s, j, _ = call("POST", "/api/memory/restore", {"backup": ex, "replace": True}); check("20 復元", j["restored"] == 1 and call("GET", "/api/memory/list")[1]["total"] == 1)
-    s, j, _ = call("POST", "/api/chat", {"message": "ユーザーの好きなものをいっしょに考えよう。私の好きな色は？", "session": "t2", "persona": "ともぴーです"}); last = calls["last"]
+    s, j, _ = call("POST", "/api/chat", {"message": "ユーザーの好きなものをいっしょに考えよう。私の好きな色は？", "session": "t2", "persona": "やさしい あいてです"}); last = calls["last"]
     check("21 チャット：QAに無い質問は ローカルLLM（via=llm、<think>は除去）", j["via"] == "llm" and "ローカルAIの返事です" in j["reply"] and "think" not in j["reply"] and j["model"] == "mock:1b", j)
     check("22 LLMへ渡す文脈に『保存を許した記憶』が入る", "緑" in last["messages"][0]["content"], last["messages"][0]["content"][:300])
     s, j, _ = call("POST", "/api/chat", {"message": "さっきの続きを教えて", "session": "t2"}); check("23 会話履歴(短期記憶)がLLMへ渡る", any("好きな色は？" in m["content"] for m in calls["last"]["messages"]))
@@ -83,11 +83,11 @@ try:
     s, j, _ = call("POST", "/api/chat", {"message": ""}); check("29 空メッセージは 400", s == 400)
     s, j, _ = call("POST", "/api/chat", {"message": "あ" * 2500}); check("30 長すぎる入力は 400", s == 400)
     s, j, _ = call("POST", "/api/chat", None); check("31 本文なしでも落ちない（400）", s == 400)
-    r = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/chat", data=b"{bad json", method="POST", headers={"X-Tomopee-Token": TOKEN})
+    r = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/chat", data=b"{bad json", method="POST", headers={"X-LE-Token": TOKEN})
     try: urllib.request.urlopen(r, timeout=5); code = 200
     except urllib.error.HTTPError as e: code = e.code
     check("32 壊れた JSON は 400", code == 400)
-    big = json.dumps({"message": "x" * (1100 * 1024)}).encode(); r = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/chat", data=big, method="POST", headers={"X-Tomopee-Token": TOKEN})
+    big = json.dumps({"message": "x" * (1100 * 1024)}).encode(); r = urllib.request.Request(f"http://127.0.0.1:{PORT}/api/chat", data=big, method="POST", headers={"X-LE-Token": TOKEN})
     try: urllib.request.urlopen(r, timeout=5); code = 200
     except urllib.error.HTTPError as e: code = e.code
     except Exception: code = -1

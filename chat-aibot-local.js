@@ -49,7 +49,7 @@
         if(!(load().token || "").trim() && path !== "/api/health"){ const pr = await pair(); if(!pr.ok) return pr; }
         const c = load(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms || 130000);
         try{
-            const r = await fetch(base() + path, {method, headers: Object.assign({"X-Tomopee-Token": c.token || ""}, body !== undefined ? {"Content-Type": "application/json"} : {}), body: body !== undefined ? JSON.stringify(body) : undefined, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal});
+            const r = await fetch(base() + path, {method, headers: Object.assign({"X-LE-Token": c.token || ""}, body !== undefined ? {"Content-Type": "application/json"} : {}), body: body !== undefined ? JSON.stringify(body) : undefined, credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal});
             let j = null; try{ j = await r.json(); }catch(_e){ j = null; }
             if(!j || typeof j !== "object") return {ok: false, status: r.status, code: "down", error: T.down};   // JSON が 返らない ＝ エンジンでは ない もの
             if(r.status === 401){ if(!again){ const pr = await pair(); if(pr.ok) return apiReal(method, path, body, ms, true); } return {ok: false, status: 401, code: "auth", error: T.auth}; }

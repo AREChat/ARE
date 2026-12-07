@@ -7,12 +7,12 @@
 * 127.0.0.1 だけで待ち受け（LAN・インターネットへは公開しません）
 * Supabase・GAS・有料API には **一切つながりません**（`ollama.host` もループバックしか設定できません）
 * QA は `../QA.json`（正本・読み取り専用）→ SQLite（FTS5 trigram）の索引
-* 記憶・会話履歴は `data/tomopee.db`（SQLite）。Git 管理対象外
+* 記憶・会話履歴は `data/engine.db`（SQLite）。Git 管理対象外
 * ローカルLLM は Ollama（任意）。止まっていても QA 検索・記憶・計算・ファイル検索は動きます
 
 ## つくりかた
 
-必要なもの：C++17 コンパイラ、CMake 3.14 以上（Visual Studio 2019 の場合は「C++ による CMake ツール」）。
+必要なもの：C++17 コンパイラ、CMake 3.14 以上（Windows は MinGW-w64。Visual Studio は つかいません。入れ方は `手順書.md`）。
 
 ```bash
 cd localengine
@@ -22,7 +22,7 @@ ctest --test-dir build --output-on-failure      # 単体テスト（QA・記憶�
 python3 tests/api_test.py                        # ローカルAPI総合試験（偽Ollamaを使うので、LLM無しでも通る）
 ```
 
-Windows（Visual Studio 2019）：`build.bat` をダブルクリック（`cmake -G "Visual Studio 16 2019"` を呼びます）。
+Windows（cmd）：`build.bat`（`cmake -G "MinGW Makefiles"` を呼びます。ビルド後は `build\localengine.exe`）。
 SQLite がシステムに無いときは、初回だけ公式 amalgamation を取得します（`sqlite.org`）。以後は不要です。
 
 ## つかいかた
@@ -40,7 +40,7 @@ cp config/config.example.json config/config.json     # 必要なら編集（ポ�
 ARE を別のアドレスで開くときは、`config.json` の `allowedOrigins` に追加してください。
 ローカルLLM を使うには [Ollama](https://ollama.com/) を入れて、モデルを1つ取得します（モデルのライセンスは各自で確認）。
 
-## API（すべて `X-Tomopee-Token` が必要。`/api/health` だけ不要）
+## API（すべて `X-LE-Token` が必要。`/api/health` だけ不要）
 
 | メソッド | パス | 用途 |
 |---|---|---|
@@ -83,7 +83,7 @@ third_party    cpp-httplib（MIT）・nlohmann/json（MIT）
 
 
 ## スマホ・タブレットで つかう（2026-12-07）
-1. **PC の エンジンを つかう**：PC で `./build/localengine --remote`（Windows は `build\Release\localengine.exe --remote`）。HTTPS の トンネルで 公開します（例 `cloudflared tunnel --url http://127.0.0.1:8787`、`tailscale serve`、`ngrok http 8787`）。画面に 出る **接続コード**（`LE1.…`）と トンネルの 住所（`https://….trycloudflare.com` など）を、スマホの ARE の「ローカルエンジン」の ⚙ に 入れます（PC の 画面から「スマホ用 接続コード」を コピーも できます）。
+1. **PC の エンジンを つかう**：PC で `./build/localengine --remote`（Windows は `build\localengine.exe --remote`）。HTTPS の トンネルで 公開します（例 `cloudflared tunnel --url http://127.0.0.1:8787`、`tailscale serve`、`ngrok http 8787`）。画面に 出る **接続コード**（`LE1.…`）と トンネルの 住所（`https://….trycloudflare.com` など）を、スマホの ARE の「ローカルエンジン」の ⚙ に 入れます（PC の 画面から「スマホ用 接続コード」を コピーも できます）。
    - 合いかぎ（接続コード）が ないと 何も できません。自動ペアリング（`/api/pair`）は このPCの ブラウザからだけ（トンネル経由は 拒否）。`--remote` を 付けない ときは、トンネルの 住所（Host）からの 通信は すべて 拒否します。
    - 合いかぎの まちがいが 1分に 30回を こえると 60秒 ことわります。
    - 対応しているトンネルの 住所：`*.trycloudflare.com` `*.ts.net` `*.ngrok-free.app` `*.ngrok.app`（ARE の CSP で 許可）。

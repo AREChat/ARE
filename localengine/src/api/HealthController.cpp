@@ -36,7 +36,7 @@ void installSecurity(httplib::Server& svr, App& app){
         if(!origin.empty()){
             if(!app.auth->originAllowed(origin)){ sendError(res, 403, "このサイト（Origin）は許可されていません"); return httplib::Server::HandlerResponse::Handled; }
             res.set_header("Access-Control-Allow-Origin", origin); res.set_header("Vary", "Origin");
-            res.set_header("Access-Control-Allow-Headers", "Content-Type, X-Tomopee-Token");
+            res.set_header("Access-Control-Allow-Headers", "Content-Type, X-LE-Token");
             res.set_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
             res.set_header("Access-Control-Allow-Private-Network", "true"); res.set_header("Access-Control-Max-Age", "600");
         }
@@ -46,7 +46,7 @@ void installSecurity(httplib::Server& svr, App& app){
         if(req.method == "GET" && req.path == "/api/pair") return httplib::Server::HandlerResponse::Unhandled;   // 自動ペアリング：許可ずみの サイト（Origin）の ブラウザにだけ 合いかぎを わたす（下の handler で Origin を かならず 確認）
         {   std::lock_guard<std::mutex> lk(g_failMx); long long t = nowSec();
             if(t < g_lockUntil){ sendError(res, 429, "しばらく まってください"); return httplib::Server::HandlerResponse::Handled; } }
-        if(!app.auth->tokenOk(req.get_header_value("X-Tomopee-Token"))){
+        if(!app.auth->tokenOk(req.get_header_value("X-LE-Token"))){
             { std::lock_guard<std::mutex> lk(g_failMx); long long t = nowSec(); if(t - g_failWin > 60){ g_failWin = t; g_fails = 0; } if(++g_fails > 30) g_lockUntil = t + 60; }
             sendError(res, 401, "合いかぎ（トークン）が違います"); return httplib::Server::HandlerResponse::Handled; }
         return httplib::Server::HandlerResponse::Unhandled;

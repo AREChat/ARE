@@ -10,7 +10,7 @@ public:
     explicit SearchEngine(QARepository& qa) : qa_(qa) {}
     void rebuild();                                            // QA 読込後に呼ぶ（キーの bigram を前計算）
     std::vector<QAHit> search(const std::string& query, int limit = 5);
-    static constexpr double STRICT = 1.0;                      // この点数以上＝ほぼ確実
+    static constexpr double STRICT_SCORE = 1.0;                      // この点数以上＝ほぼ確実
     static constexpr double WEAK = 0.55;                       // この点数以上＝候補として LLM に渡す
 private:
     QARepository& qa_;

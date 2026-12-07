@@ -80,7 +80,7 @@ nlohmann::json AIManager::chat(const nlohmann::json& req){
     auto hits = se_.search(msg, 5);
     nlohmann::json srcs = nlohmann::json::array();
     for(auto& h : hits) srcs.push_back({{"type", "qa"}, {"id", h.item->id}, {"score", h.score}, {"key", h.key}, {"how", h.how}});
-    if(qaFirst && att.empty() && !hits.empty() && hits[0].score >= SearchEngine::STRICT && cpLen(msg) <= 120)
+    if(qaFirst && att.empty() && !hits.empty() && hits[0].score >= SearchEngine::STRICT_SCORE && cpLen(msg) <= 120)
         return done(reply(hits[0].item->answer, "qa", intent, {{"sources", srcs}, {"confidence", hits[0].score}}));
 
     std::vector<QAHit> cand; for(auto& h : hits) if(h.score >= SearchEngine::WEAK) cand.push_back(h);
@@ -98,7 +98,7 @@ nlohmann::json AIManager::chat(const nlohmann::json& req){
     }
     // ローカルLLMが使えない／失敗：QA・記憶だけで答える（勝手にクラウドへ切り替えない）
     if(!cand.empty()){
-        std::string t = (cand[0].score >= SearchEngine::STRICT ? "" : "ぴったりではないけれど、近い質問の答えだよ。\n") + cand[0].item->answer;
+        std::string t = (cand[0].score >= SearchEngine::STRICT_SCORE ? "" : "ぴったりではないけれど、近い質問の答えだよ。\n") + cand[0].item->answer;
         return done(reply(t, "qa-weak", intent, {{"sources", srcs}, {"confidence", cand[0].score}, {"llmAvailable", false}}));
     }
     if(!memUse.empty()) return done(reply("覚えていることの中に、関係しそうなものがあったよ。\n・" + memUse[0].first.text, "memory", intent, {{"sources", srcs}, {"llmAvailable", false}}));

@@ -1,8 +1,9 @@
-// ARE_LocalEngine ―― カスタマイズAI（管理者は AIともぴー）の ローカルエンジン。127.0.0.1 だけで待ち受け、Supabase・有料APIへはつながない。
+// ARE_LocalEngine ―― カスタマイズAI の ローカルエンジン。127.0.0.1 だけで待ち受け、Supabase・有料APIへはつながない。
 #include "api/Api.hpp"
 #include <iostream>
 #include <csignal>
 #include <filesystem>
+#include <vector>
 namespace fs = std::filesystem;
 static httplib::Server* g_srv = nullptr;
 static void onSig(int){ if(g_srv) g_srv->stop(); }
@@ -15,7 +16,13 @@ int main(int argc, char** argv){
         if(!fs::exists(cfgPath) && fs::exists("config/config.example.json")) cfgPath = "config/config.example.json";
         tp::App app; app.cfg = tp::Config::load(cfgPath); if(remoteFlag) app.cfg.remote = true;
         fs::create_directories(fs::path(app.cfg.dataDir) / "backups");
-        tp::Database db((fs::path(app.cfg.dataDir) / "tomopee.db").string());
+        // 記憶の ファイル：engine.db。 以前の 版の ファイル（data の 中の ただ 1つの .db）が あれば 名前を かえて そのまま つかう
+        fs::path dbPath = fs::path(app.cfg.dataDir) / "engine.db";
+        if(!fs::exists(dbPath)){
+            std::vector<fs::path> olds; for(auto& e : fs::directory_iterator(app.cfg.dataDir)){ if(e.is_regular_file() && e.path().extension() == ".db") olds.push_back(e.path()); }
+            if(olds.size() == 1){ std::error_code ec; fs::rename(olds[0], dbPath, ec); for(const char* sx : {"-wal", "-shm"}){ fs::path o = olds[0]; o += sx; if(fs::exists(o)){ fs::path n = dbPath; n += sx; fs::rename(o, n, ec); } } }
+        }
+        tp::Database db(dbPath.string());
         tp::QARepository qa(db); tp::SearchEngine se(qa);
         auto rep = qa.load(app.cfg.qaJson); se.rebuild();
         std::cout << "[QA] " << rep.total << "件（使える " << rep.valid << " / 不正 " << rep.invalid << " / キー重複 " << rep.duplicateKeys << "）\n";

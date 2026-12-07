@@ -88,11 +88,14 @@ long long MemoryRepository::count(){ std::lock_guard<std::recursive_mutex> g(db_
 nlohmann::json MemoryRepository::exportAll(){
     nlohmann::json a = nlohmann::json::array(); for(auto& r : list("", 500, 0)) a.push_back(toJson(r));
     long long total = count(); int off = 500; while(off < total){ for(auto& r : list("", 500, off)) a.push_back(toJson(r)); off += 500; }
-    return {{"format", "tomopee-memory-v1"}, {"exported_at", nowSec()}, {"items", a}};
+    return {{"format", "le-memory-v1"}, {"exported_at", nowSec()}, {"items", a}};
 }
 
+// バックアップの形式名：「…-memory-v1」の ものを うけつける（以前の 版で 書き出した 控えも 読める）
+static bool isMemoryFormat(const std::string& f){ const std::string suf = "-memory-v1"; return f.size() > suf.size() && f.compare(f.size() - suf.size(), suf.size(), suf) == 0; }
+
 int MemoryRepository::importAll(const nlohmann::json& j, bool replace){
-    if(!j.is_object() || j.value("format", "") != "tomopee-memory-v1" || !j.contains("items") || !j["items"].is_array()) throw std::invalid_argument("バックアップの形式が違います");
+    if(!j.is_object() || !isMemoryFormat(j.value("format", "")) || !j.contains("items") || !j["items"].is_array()) throw std::invalid_argument("バックアップの形式が違います");
     std::lock_guard<std::recursive_mutex> g(db_.mutex()); int n = 0;
     db_.exec("BEGIN");
     try{
