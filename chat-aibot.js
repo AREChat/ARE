@@ -44,7 +44,7 @@ function aibLoad(){
         a.cfg.token = "";
         a.cfg.persona = typeof c.persona === "string" && c.persona.trim() ? c.persona.replace(/カスタマイズAIbot/g, "カスタマイズAI").slice(0, AIB_MAX_PERSONA) : AIB_DEFAULT_PERSONA;
         a.cfg.open = c.open === "tab" ? "tab" : "sheet";
-        a.cfg.qaFirst = c.qaFirst !== false;
+        a.cfg.qaFirst = true;   // よくある質問が 先に こたえる のは 常に オン（せっていには 出さない）
         a.cfg.name = typeof c.name === "string" && c.name.trim() && !/^(カスタマイズAI|カスタマイズAI|AIともぴー)$/.test(c.name.trim()) ? c.name.trim().slice(0, 20) : "";
         const h = JSON.parse(localStorage.getItem(aibHistKey()) || "[]");
         a.hist = Array.isArray(h) ? h.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-AIB_MAX_SAVE) : [];
@@ -332,8 +332,7 @@ function aibRenderSettings(){
         '<label for="aibName">bot の 名前（20文字まで）</label><input id="aibName" type="text" maxlength="20" value="' + escapeHtml(aibName()) + '">' +
         '<label for="aibTone">キャラ（ひな形）</label><select id="aibTone" data-t="aibot:tone"><option value="">えらぶと 下の 欄に 入ります</option>' + AIB_TONES.map((t, i) => '<option value="' + i + '">' + escapeHtml(t[0]) + "</option>").join("") + "</select>" +
         '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
-        '<label class="check"><input type="checkbox" id="aibQaFirst"' + (c.qaFirst !== false ? " checked" : "") + '> よくある質問（QA.json）に あてはまる ときは、AI を つかわずに 先に こたえる（AI の 無料枠を 節約）</label>' +
-        '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(aibWho(c.persona)) + "</textarea>" +
+                '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(aibWho(c.persona)) + "</textarea>" +
         '<div class="row"><button type="button" class="button-secondary" id="aibLeToggle" data-t="aibot:l-toggle">' + aibLeLabel() + '</button><button type="button" class="button-secondary" id="aibClear" data-t="aibot:clear">🗑 きろくを消す</button></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
@@ -357,7 +356,7 @@ function onAiBotAction(act, node){
         const c = feat.aib.cfg;
         c.name = document.getElementById("aibName").value.trim().slice(0, 20); if(/^(カスタマイズAI|カスタマイズAI|AIともぴー)$/.test(c.name)) c.name = "";
         c.persona = document.getElementById("aibPersona").value.trim().slice(0, AIB_MAX_PERSONA) || AIB_DEFAULT_PERSONA;
-        const qf = document.getElementById("aibQaFirst"); c.qaFirst = !qf || qf.checked;
+        c.qaFirst = true;
         const op = document.getElementById("aibOpen"); c.open = op && op.value === "tab" ? "tab" : "sheet";
         aibSaveCfg(); aibotSyncEntrances(); showToast("保存しました。"); aibRenderMain();
     }
