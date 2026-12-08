@@ -213,7 +213,7 @@ def verdict(rc, out):
         if re.search(r"ModuleNotFoundError|No module named|Executable doesn't exist|playwright install", text):
             return "warn", "Playwright など道具が足りません: " + tail[0][:80]
         return "fail", tail[0][:140]
-    ng = [l for l in text.splitlines() if re.match(r"^\s*(NG|FAIL|×|✗|✘)\b", l)]
+    ng = [l for l in text.splitlines() if re.match(r"^\s*(NG|FAIL|×|✗|✘)\b", l) and not re.match(r"^\s*NG[ :：]*0\s*/", l)]   # 「NG 0 / OK 35」は 失敗0件の まとめの行
     ratios = re.findall(r"(\d+)\s*/\s*(\d+)(?!\s*[:\d])", text.splitlines()[-1] if text.strip() else "")
     if ng:
         return "fail", ng[0][:140]
