@@ -20,7 +20,7 @@ RUN = """(args)=>{ const d=window.__df, g=d.game; if(g.ride) g.endRide(true,true
   while(g.mode==='ride' && steps<args.max){ g.update(.05, inp); steps++; if(g.ride && g.ride.cap) caps++; if(g.ride && g.ride.ann) fired=Object.keys(g.ride.ann.done).length;
     if(steps%10===0 && g.mode==='ride'){ const D=g.dyn(g.t); maxD=Math.max(maxD,D.length); for(const q of D) for(const k of ['x','y','z']) if(q[k]!==undefined && !isFinite(q[k])) bad++; } }
   const done = g.mode!=='ride'; if(!done){ inp.esc=true; g.update(.05,inp); inp.esc=false; g.update(.05,inp); }
-  return {steps, bad, maxD, caps, fired, done, after:{cap:!!document.getElementById('dfCap'), mode:g.mode}}; }"""
+  return {steps, bad, maxD, caps, fired, done, after:{cap:!!(document.getElementById('dfCap') && document.getElementById('dfCap').textContent.trim()), mode:g.mode}}; }"""
 try:
     with sync_playwright() as p:
         br = p.chromium.launch(); ctx = br.new_context(timezone_id="Asia/Tokyo"); ctx.add_init_script(INIT); pg = ctx.new_page(); errs = []
@@ -39,7 +39,7 @@ try:
         for k in E: check(os.path.exists(f"{GAME}/dream-frontier/voice/ann_{k}.mp3"), f"おわりの声が ない: {k}")
         print(f"  アナウンス {len(L)}アトラクション／せりふ {nvoice}本")
         XM = {"rhythm", "maze", "loop", "jump", "kart"}
-        OWN = {"cosmo", "cheese", "queue", "splash"}   # 自前の 声の ライド（df-announce.js の OWN）：アナウンスは 出ない
+        OWN = {"cosmo", "cheese", "queue", "splash", "drop", "ghost"}   # 自前の 声の ライド（df-announce.js の OWN と、ツアー型の ghost）：アナウンスは 出ない
         for rid, lines in L.items():
             if rid in OWN: continue
             tmax = max([float(str(ln["w"])[1:]) for ln in lines if str(ln["w"]).startswith("t")] or [0])   # いちばん おそい「tN」（びょう）

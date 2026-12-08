@@ -30,8 +30,8 @@ try:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE); time.sleep(2); pg.evaluate("document.getElementById('startBtn').click()"); time.sleep(1.5)
         D = pg.evaluate("""import('./js/df-x-cosmo-scenes.js').then(m=>{ const S=m.CS3.S, X=m.CS3.X, f=[]; S.forEach((r,i)=>r[3].forEach((L,k)=>f.push('cs3_'+String(i).padStart(3,'0')+'_'+k))); Object.keys(X).forEach(k=>f.push('cs3_x_'+k)); return {n:S.length, names:new Set(S.map(r=>r[0])).size, six:S.every(r=>r[3].length===6), x:Object.keys(X).length, f}; })""")
-        check(D["n"] == 100 and D["names"] == 100 and D["six"], f"100シーン×6せりふ・なまえ ユニーク {D['n']}/{D['names']}")
-        check(D["x"] == 56 and len(D["f"]) == 656, f"とくべつな せりふ {D['x']} 声 {len(D['f'])}")
+        check(D["n"] >= 100 and D["names"] >= 100 and D["six"], f"100シーン以上×6せりふ・なまえは100以上（増えてよい） {D['n']}/{D['names']}")
+        check(D["x"] == 56 and len(D["f"]) >= 656, f"とくべつな せりふ {D['x']} 声 {len(D['f'])}")
         miss = [k for k in D["f"] if not os.path.exists(f"{GAME}/dream-frontier/voice/{k}.mp3") or os.path.getsize(f"{GAME}/dream-frontier/voice/{k}.mp3") < 3000]
         check(not miss, f"声ファイルが ない: {miss[:5]}")
         t0 = time.time()

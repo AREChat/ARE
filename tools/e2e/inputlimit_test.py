@@ -84,6 +84,11 @@ with sync_playwright() as p:
     n = page.evaluate("() => Array.from(document.getElementById('__eb').value).length")
     check("直す欄は4000で打っても増えない", n == 4000, n)
     errs = [l for l in logs if l[0] == "pageerror"]
+    reset(); page.evaluate("(t)=>{const e=document.getElementById('messageInput'); e.setRangeText(t, 0, 0, 'end'); e.dispatchEvent(new Event('input',{bubbles:true}));}", "あ" * 5000)
+    page.wait_for_timeout(300); check("setRangeText で5000文字を書きこむ→4000", cnt(page) == 4000, cnt(page))
+    reset(); page.evaluate("()=>{document.getElementById('messageInput').value='い'.repeat(3990);}")
+    page.evaluate("()=>{const e=document.getElementById('messageInput'); e.setRangeText('😀'.repeat(30), 3990, 3990, 'end'); e.dispatchEvent(new Event('input',{bubbles:true}));}")
+    page.wait_for_timeout(300); check("setRangeText で絵文字30個→4000以内（絵文字が割れない）", cnt(page) <= 4000 and not page.evaluate("()=>/[\\ud800-\\udbff]$/.test(document.getElementById('messageInput').value)"), cnt(page))
     check("画面のエラーなし", not errs, errs[:3])
     browser.close()
 print(f"結果: {sum(res)}/{len(res)} ○")

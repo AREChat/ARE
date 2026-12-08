@@ -247,7 +247,12 @@ def browser(args):
     port = free_port()
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(0.8)
-    env = {"ARE_SRC": ROOT, "ARE_PORT": str(port), "PYTHONIOENCODING": "utf-8", "PYTHONPATH": E2E}
+    env = {"ARE_SRC": ROOT, "ARE_PORT": str(port), "PYTHONIOENCODING": "utf-8", "PYTHONPATH": E2E, "TZ": "Asia/Tokyo"}   # 日本時間でそろえる（天気の通知などの時刻の試験が、世界のどこで流しても同じ結果になる）
+    # 通話の試験（call_*）が使う ぎじ GAS（8790）を、いっしょに 立てる
+    mock = None
+    if any(os.path.basename(t).startswith("call_") for t in tests) and shutil.which("node"):
+        mock = subprocess.Popen(["node", os.path.join(E2E, "gas_call_mock.js")], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.0)
     if game_dir:
         env["GAME_SRC"] = game_dir
 
@@ -266,6 +271,7 @@ def browser(args):
                 add("ブラウザ", name, r, note, sec)
     finally:
         srv.terminate()
+        if mock: mock.terminate()
 
     # node + Playwright のテスト
     if args.long:
