@@ -23,7 +23,7 @@ with sync_playwright() as p:
     check("共通設定を自動で受け取った", page.evaluate("!!feat.aib.shared"))
     check("端末(localStorage)に保存されていない", not page.evaluate("Object.keys(localStorage).some(k=>k.startsWith('are_aibot_cfg') && localStorage.getItem(k).includes('sharedtok'))"))
     page.evaluate("openAiBot()"); page.wait_for_timeout(200)
-    page.fill('#aibIn','ぷるぷるぽん質問です'); page.click('#aibSend'); page.wait_for_timeout(600)
+    page.fill('#aibIn','qzxjkw'); page.click('#aibSend'); page.wait_for_timeout(600)
     check("入力なしで送れて返事が出る", 'ひらいたよ' in page.inner_text('#aibLog'))
     check("共通のURL・合言葉で送った", calls and 'SHARED123' in calls[-1][0] and calls[-1][1]['token']=='sharedtok')
     # その他: サーバーが null

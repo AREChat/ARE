@@ -13,6 +13,28 @@
     var done = false, locked = false;
     var client = null;
 
+    // ★ 管理者・家族（家庭）の区分には、この画面を ぜったいに 見せない（URLを直接ひらいても、プレビューでも チャットへもどす）。
+    //   確認がおわるまで 画面はかくす。この端末に前回の区分が保存されていれば、通信をまたずに すぐ もどす。
+    function neverCached(){
+        try{
+            var uid = "";
+            for(var i = 0; i < localStorage.length; i++){
+                var k = localStorage.key(i);
+                if(/^sb-.*-auth-token$/.test(k)){
+                    var j = JSON.parse(localStorage.getItem(k) || "null");
+                    uid = (j && j.user && j.user.id) || (j && j.currentSession && j.currentSession.user && j.currentSession.user.id) || uid;
+                }
+            }
+            if(!uid) return false;
+            var c = JSON.parse(localStorage.getItem("are_ui_flags_" + uid) || "null");
+            return !!(c && (c.is_admin === true || c.restricted === true || c.quick === "q1"));
+        }catch(_e){ return false; }
+    }
+    document.documentElement.style.visibility = "hidden";
+    if(neverCached()){ location.replace("./chat.html"); return; }
+    var showTimer = setTimeout(function(){ document.documentElement.style.visibility = ""; }, 4000);
+    function reveal(){ clearTimeout(showTimer); document.documentElement.style.visibility = ""; }
+
     function msg(t){ $("vxMsg").textContent = t || ""; }
 
     // ---- 見た目の演出 ----
@@ -80,6 +102,13 @@
             var r = await client.rpc("my_access");
             if(r.error) throw r.error;
             var a = r.data || {};
+            if(a.admin){ done = true; location.replace("./chat.html"); return; }   // 管理者は ぜったいに この画面へ来ない（プレビューも なし）
+            try{
+                var pf = await client.rpc("my_ui_flags"), pd = pf.data || {};
+                if(!pf.error && (pd.is_admin === true || pd.restricted === true || pd.quick === "q1")){ done = true; location.replace("./chat.html"); return; }   // 家族
+            }catch(_e){ /* 取れなければ、前回の区分（neverCached）で止めている */ }
+            reveal();
+            try{ if(window.VXFX) window.VXFX.start(function(){ return soft; }); }catch(_e){ /* 演出が出なくても、画面は出る */ }
             if(other){
                 var fr = await client.rpc("my_ui_flags");
                 var fd = fr.data || {};
@@ -143,7 +172,7 @@
             if(soft){ location.replace("./chat.html"); return; }
             var r = await client.rpc("ng_apologize");
             if(r.error) throw r.error;
-            done = true;
+            done = true; try{ if(window.VXFX) window.VXFX.stop(); }catch(_e){}
             try{ await client.auth.signOut({scope:"local"}); }catch(_e){}
             try{ localStorage.clear(); sessionStorage.clear(); }catch(_e){}
             try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_e){}

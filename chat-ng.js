@@ -63,6 +63,36 @@ function ngFindHit(fields){
 }
 
 // ---------- ペナルティ ----------
+// ===== ★ 管理者・家族（家庭）の区分は、どんなことをしても、まちがって押しても、ウイルス画面（virus.html）へは ぜったいに 移動しない =====
+//   ウイルス画面へ行く処理は すべて ngGoVirus を通す（chat-other.js の otherGoVirus も）。virus.html を直接 開いたときも virus.js が もどす。
+/** ウイルス画面を出してはいけない人か（管理者・家族）。区分がまだ取れていないときは、この端末に保存した前回の区分で判断する */
+function virusNeverFor(){
+    try{
+        if(typeof feat !== "undefined" && feat.isAdmin) return true;
+        const f = typeof segSt !== "undefined" && segSt.flags;
+        if(f && (f.is_admin === true || f.restricted === true || f.quick === "q1")) return true;
+        if(typeof state !== "undefined" && state.user){
+            const c = JSON.parse(localStorage.getItem("are_ui_flags_" + state.user.id) || "null");
+            if(c && (c.is_admin === true || c.restricted === true || c.quick === "q1")) return true;
+        }
+    }catch(_e){ /* 判断できなくても、下の呼び出し側で止まらないよう false */ }
+    return false;
+}
+/** 管理者・家族かどうかを、この端末に書いておく（protect.js が、F12・検証・開発者ツールで ウイルス画面へ飛ばす／飛ばさないを決めるのに使う。ゲームなど ほかの画面も 同じサイトなので 読める）。
+ *  管理者・家族＝"1"（飛ばさない）／それ以外・ログアウト＝消す（飛ばす） */
+function ngSyncExempt(){
+    try{
+        if(virusNeverFor()) localStorage.setItem("are_dev_exempt", "1");
+        else if(typeof segSt !== "undefined" && segSt.flags && !segSt.flags.provisional) localStorage.removeItem("are_dev_exempt");
+    }catch(_e){ /* 書けなくても続ける */ }
+}
+/** ウイルス画面へ移動する（管理者・家族のときは、何もせずに false） */
+function ngGoVirus(url){
+    if(virusNeverFor()) return false;
+    try{ location.replace(url); }catch(_e){ location.href = url; }
+    return true;
+}
+
 async function ngPenalty(hit){
     if(ng.busy) return; ng.busy = true;
     const f = hit.field, src = String(f.id || f.name || f.getAttribute("aria-label") || "input").slice(0, 40);
@@ -73,7 +103,7 @@ async function ngPenalty(hit){
     if(fixRoom){
         try{
             const r1 = await requireClient().rpc("ng_report_fixreq_v1", {p_matched:String(hit.word).slice(0, 60), p_text:String(hit.text).slice(0, 300)});
-            if(!r1.error && r1.data && r1.data.pending_erase){ ng.busy = false; location.replace("./virus.html"); return; }
+            if(!r1.error && r1.data && r1.data.pending_erase){ ng.busy = false; ngGoVirus("./virus.html"); return; }
         }catch(_e){ /* サーバーの準備がまだなら、ふつうの申告にもどる */ }
     }
     try{ const r = await requireClient().rpc("ng_report", {p_source:src, p_text:String(hit.text).slice(0, 300)}); if(!r.error) res = r.data; }catch(_e){}
@@ -82,10 +112,10 @@ async function ngPenalty(hit){
     if(res && res.erased){ ngGone(); return; }   // 100回目：アカウントはサーバーで消えました
     ngShowWarning(hit.word, res);
     try{ if(typeof ptRefresh === "function") ptRefresh(); }catch(_e){}
-    if(res && res.pending_erase){ setTimeout(() => location.replace("./virus.html"), 1500); }
+    if(res && res.pending_erase){ setTimeout(() => ngGoVirus("./virus.html"), 1500); }
     else if(res && res.strikes >= 1){
         // 1回目から毎回：ウイルス画面（演出だけ）へ。凍結（5回目から）は、チャットにもどったあとに表示される
-        setTimeout(() => location.replace("./virus.html?warn=1&n=" + encodeURIComponent(res.strikes)), 1500);
+        setTimeout(() => ngGoVirus("./virus.html?warn=1&n=" + encodeURIComponent(res.strikes)), 1500);
     }
     else if(res && res.frozen_until){ ngShowFreeze(new Date(res.frozen_until).getTime()); }
 }
@@ -142,19 +172,26 @@ function ngShowFreeze(untilMs){
 }
 // ptRefresh（chat-points.js）から呼ばれる：サーバーの状態に合わせて画面を切り替える
 function ngOnAccess(acc){
-    if(!acc || acc.admin) return;
-    if(acc.ng_pending){ location.replace("./virus.html"); return; }
+    if(!acc || acc.admin || virusNeverFor()) return;
+    if(acc.ng_pending){ ngGoVirus("./virus.html"); return; }
     // サーバー側で見つかったとき（回数がふえていたら）：ウイルス画面へ。はじめて見たとき・赦免で へったときは、合わせるだけ
     const n = Number(acc.ng_strikes) || 0; let seen = null;
     try{ seen = localStorage.getItem(ngSeenKey()); }catch(_e){}
     if(seen === null || n < Number(seen)){ ngSeen(n); }
-    else if(n > Number(seen)){ ngSeen(n); location.replace("./virus.html?warn=1&n=" + encodeURIComponent(n)); return; }
+    else if(n > Number(seen)){ ngSeen(n); ngGoVirus("./virus.html?warn=1&n=" + encodeURIComponent(n)); return; }
     if(acc.ng_frozen_until && new Date(acc.ng_frozen_until) > new Date()) ngShowFreeze(new Date(acc.ng_frozen_until).getTime());
 }
 
 // ---------- 送信の直前に検査 ----------
 function ngGuardEvent(event, fields){
     if(ngIsAdmin() || ng.busy) return false;
+    // 区分「その他」は、超きびしい判定（言葉づかい・管理者をあおる・下ネタ・NGワード：1回でも ウイルス画面。chat-other.js）
+    try{
+        if(typeof otherActive === "function" && otherActive() && typeof otherStrictFind === "function"){
+            const sh = otherStrictFind(fields);
+            if(sh){ event.preventDefault(); event.stopImmediatePropagation(); otherStrictPenalty(sh); return true; }
+        }
+    }catch(_e){ /* 判定でエラーが出ても、ふつうの検査へ */ }
     const hit = ngFindHit(fields);
     if(!hit) return false;
     event.preventDefault(); event.stopImmediatePropagation();
@@ -191,8 +228,8 @@ async function renderAdminNg(client){
     el.adminBody.innerHTML = '<div class="meta">NGワードを検知すると、ポイント0・通報（管理者通知）・回数カウントが自動で行われます。メッセージは保存せず削除し、本人はウイルス画面（演出だけ）に移ります（1回目から毎回）。5回目から凍結（5回目＝1分、6回目＝2分…と回数がふえるたびに2倍）、100回目でアカウントを強制削除します。誤検知のときは「赦免」で回数・凍結・削除待ちを解除できます。</div>' +
         '<b>ユーザー別の回数</b>' + (users.length ? users.map((u) => '<div class="admin-card"><b>' + escapeHtml(u.name || u.user_id) + '</b> ・ <b>' + u.strikes + '回</b>' +
             (u.pending_erase ? ' <span class="pending">削除待ち（謝罪画面）</span>' : (u.frozen_until && new Date(u.frozen_until) > new Date() ? ' <span class="pending">凍結中〜' + escapeHtml(formatDate(u.frozen_until)) + '</span>' : "")) +
-            '<div class="meta">最後：' + escapeHtml(u.last_at ? formatDate(u.last_at) : "") + '</div><div class="row"><button type="button" class="button-secondary" data-ng-forgive="' + escapeHtml(u.user_id) + '">赦免（回数を0に戻す）</button></div></div>').join("") : '<div class="empty-list">該当するユーザーはいません。</div>') +
-        '<b>最近の記録</b>' + (log.length ? log.map((l) => '<div class="admin-card"><div class="meta">' + escapeHtml(formatDate(l.created_at)) + ' ・ ' + escapeHtml(l.action || "") + ' ・ ' + escapeHtml(l.source || "") + '</div><div><b>' + escapeHtml(l.display_name || "（削除済み）") + '</b> ' + (l.strike ? l.strike + '回目' : "") + (l.matched ? ' 検知語「' + escapeHtml(l.matched) + '」' : "") + '</div>' + (l.snippet ? '<div class="meta" style="white-space:pre-wrap">' + escapeHtml(String(l.snippet).slice(0, 200)) + '</div>' : "") + '</div>').join("") : '<div class="empty-list">記録はまだありません。</div>');
+            '<div class="meta">最後：' + escapeHtml(u.last_at ? formatDate(u.last_at) : "") + '</div><div class="row"><button type="button" class="button-secondary" data-ng-forgive="' + escapeHtml(u.user_id) + '">赦免（回数を0に戻す）</button><button type="button" class="button-secondary" data-ng-userlog-del="' + escapeHtml(u.user_id) + '">この人の記録を消す</button></div></div>').join("") : '<div class="empty-list">該当するユーザーはいません。</div>') +
+        '<b>最近の記録</b>' + (log.length ? '<div class="row" style="justify-content:flex-start"><button type="button" class="button-secondary" data-ng-log-all-del="1">記録をぜんぶ消す</button></div>' : "") + (log.length ? log.map((l) => '<div class="admin-card"><div class="meta">' + escapeHtml(formatDate(l.created_at)) + ' ・ ' + escapeHtml(l.action || "") + ' ・ ' + escapeHtml(l.source || "") + '</div><div><b>' + escapeHtml(l.display_name || "（削除済み）") + '</b> ' + (l.strike ? l.strike + '回目' : "") + (l.matched ? ' 検知語「' + escapeHtml(l.matched) + '」' : "") + '</div>' + (l.snippet ? '<div class="meta" style="white-space:pre-wrap">' + escapeHtml(String(l.snippet).slice(0, 200)) + '</div>' : "") + '<div class="row"><button type="button" class="button-secondary" data-ng-log-del="' + escapeHtml(l.id) + '">この記録を消す</button></div></div>').join("") : '<div class="empty-list">記録はまだありません。</div>');
 }
 document.addEventListener("click", (event) => {
     const b = event.target.closest && event.target.closest("[data-ng-forgive]");
@@ -201,5 +238,25 @@ document.addEventListener("click", (event) => {
         if(!confirm("このユーザーのNG回数・凍結・削除待ちを解除しますか？")) return;
         const r = await requireClient().rpc("admin_ng_forgive", {p_user:b.dataset.ngForgive}); if(r.error) throw r.error;
         showToast("赦免しました。"); await renderAdminNg(requireClient());
+    });
+});
+// 履歴の削除（sql/admin_history_delete_v1.sql が必要。NG の「回数」は 消えません。回数を戻すのは「赦免」）
+function ngHistErr(error){
+    const m = String((error && (error.message || error.details)) || error || "");
+    if(/does not exist|PGRST202|schema cache|Could not find the function/i.test(m)) return "履歴の削除は、先に sql/admin_history_delete_v1.sql を Supabase で実行してください。";
+    return typeof featError === "function" ? featError(error) : m;
+}
+document.addEventListener("click", (event) => {
+    const t = event.target.closest && event.target.closest("[data-ng-log-del],[data-ng-userlog-del],[data-ng-log-all-del]");
+    if(!t || !el.adminBody || !el.adminBody.contains(t)) return;
+    runTool(async () => {
+        let args, ask;
+        if(t.dataset.ngLogDel){ args = {p_ids:[Number(t.dataset.ngLogDel)]}; ask = "この記録を消しますか？（元にもどせません）"; }
+        else if(t.dataset.ngUserlogDel){ args = {p_user:t.dataset.ngUserlogDel}; ask = "この人のNGの記録を ぜんぶ消しますか？（回数はそのままです。元にもどせません）"; }
+        else{ args = {p_all:true}; ask = "NGの記録を ぜんぶ消しますか？（回数はそのままです。元にもどせません）"; if(!confirm(ask)) return; ask = "本当に ぜんぶ消します。よろしいですか？"; }
+        if(!confirm(ask)) return;
+        const r = await requireClient().rpc("admin_ng_log_delete_v1", args);
+        if(r.error){ showToast(ngHistErr(r.error)); return; }
+        showToast((r.data || 0) + "件 消しました。"); await renderAdminNg(requireClient());
     });
 });

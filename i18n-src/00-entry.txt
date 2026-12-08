@@ -196,3 +196,59 @@ ARE警察が あなたを みています || The ARE police are watching you || 
 ログアウトしますか？ || Log out? || 要退出登录吗？ || 로그아웃할까요?
 ログアウトすると、このお試しアカウントは削除されます。 || If you log out, this trial account will be deleted. || 退出登录后，此试用账号将被删除。 || 로그아웃하면 이 체험 계정이 삭제됩니다.
 送ったメッセージもすべて消えて、元にはもどせません。 || All the messages you sent will also disappear and cannot be restored. || 已发送的消息也会全部消失，且无法恢复。 || 보낸 메시지도 모두 사라지며 되돌릴 수 없습니다.
+# --- ウイルス画面（さらに豪華な演出）---
+接続を 検出しました || Connection detected || 检测到连接 || 접속을 감지했습니다
+発言ログを 解析しています || Analyzing your message log || 正在分析您的发言记录 || 발언 기록을 분석하고 있습니다
+不適切な言葉を 確認しました || Inappropriate words confirmed || 已确认不当用词 || 부적절한 말을 확인했습니다
+▶ 「おしおきウイルス」を 起動します || ▶ Launching the "Punishment Virus" || ▶ 正在启动“惩罚病毒” || ▶ '벌칙 바이러스'를 실행합니다
+感染開始 || INFECTION START || 开始感染 || 감염 시작
+感染率 || Infection || 感染率 || 감염률
+感染拡大マップ || Infection spread map || 感染扩散地图 || 감염 확산 지도
+▼ あなたの端末の情報を 読み取りました || ▼ Your device info has been read || ▼ 已读取您的设备信息 || ▼ 당신의 기기 정보를 읽었습니다
+画面 || Screen || 屏幕 || 화면
+向き・言語 || Language / OS || 语言・系统 || 언어・OS
+時刻 || Time || 时间 || 시각
+※この端末の中で 表示しているだけです。外には 送られません。 || * Shown only inside this device. Nothing is sent out. || ※仅在本设备内显示，不会发送到外部。 || ※이 기기 안에서 표시할 뿐입니다. 외부로 전송되지 않습니다.
+ファイルを 暗号化しています… 87% || Encrypting files… 87% || 正在加密文件… 87% || 파일을 암호화하는 중… 87%
+言葉づかい を 監視中 || Monitoring your language || 正在监视您的言辞 || 말투를 감시하는 중
+あなたの発言ログを 保存しました || Your message log has been saved || 已保存您的发言记录 || 당신의 발언 기록을 저장했습니다
+セキュリティ警報 #0451 || Security alert #0451 || 安全警报 #0451 || 보안 경보 #0451
+反省度： ゼロ || Remorse level: zero || 反省程度：零 || 반성도: 제로
+ARE警察が みています || The ARE police are watching || ARE警察正在看着你 || ARE 경찰이 지켜보고 있습니다
+感染が ひろがっています || The infection is spreading || 感染正在扩散 || 감염이 퍼지고 있습니다
+やさしさ.dat が みつかりません || kindness.dat not found || 找不到 kindness.dat || kindness.dat 을(를) 찾을 수 없습니다
+🔊 音：入 || 🔊 Sound: on || 🔊 声音：开 || 🔊 소리: 켬
+🔇 音：切 || 🔇 Sound: off || 🔇 声音：关 || 🔇 소리: 끔
+# --- 管理者：履歴の削除 ---
+この人の記録を消す || Delete this user's records || 删除此人的记录 || 이 사람의 기록 삭제
+この記録を消す || Delete this record || 删除此记录 || 이 기록 삭제
+記録をぜんぶ消す || Delete all records || 删除全部记录 || 기록 모두 삭제
+処理ずみの通報をぜんぶ消す || Delete all handled reports || 删除所有已处理的举报 || 처리된 신고 모두 삭제
+通報をすべて消す || Delete all reports || 删除所有举报 || 신고 모두 삭제
+この通報を消す || Delete this report || 删除此举报 || 이 신고 삭제
+解除ずみの記録をぜんぶ消す || Delete all released records || 删除所有已解除的记录 || 해제된 기록 모두 삭제
+この記録を消しますか？（元にもどせません） || Delete this record? (This cannot be undone.) || 要删除此记录吗？（无法恢复） || 이 기록을 삭제할까요? (되돌릴 수 없습니다)
+この人のNGの記録を ぜんぶ消しますか？（回数はそのままです。元にもどせません） || Delete all NG records of this user? (Counts stay as they are. This cannot be undone.) || 要删除此人所有的NG记录吗？（次数不变，无法恢复） || 이 사람의 NG 기록을 모두 삭제할까요? (횟수는 그대로입니다. 되돌릴 수 없습니다)
+NGの記録を ぜんぶ消しますか？（回数はそのままです。元にもどせません） || Delete all NG records? (Counts stay as they are. This cannot be undone.) || 要删除全部NG记录吗？（次数不变，无法恢复） || NG 기록을 모두 삭제할까요? (횟수는 그대로입니다. 되돌릴 수 없습니다)
+本当に ぜんぶ消します。よろしいですか？ || This will delete everything. Are you sure? || 真的要全部删除。确定吗？ || 정말 모두 삭제합니다. 괜찮습니까?
+この通報を消しますか？（元にもどせません） || Delete this report? (This cannot be undone.) || 要删除此举报吗？（无法恢复） || 이 신고를 삭제할까요? (되돌릴 수 없습니다)
+通報を すべて消しますか？（未対応も消えます。元にもどせません） || Delete all reports? (Unhandled ones too. This cannot be undone.) || 要删除所有举报吗？（未处理的也会被删除，无法恢复） || 신고를 모두 삭제할까요? (미처리도 삭제됩니다. 되돌릴 수 없습니다)
+処理ずみ（対応済み・問題なし）の通報を ぜんぶ消しますか？（元にもどせません） || Delete all handled reports (resolved / no issue)? (This cannot be undone.) || 要删除所有已处理（已处理・无问题）的举报吗？（无法恢复） || 처리된(처리 완료·문제 없음) 신고를 모두 삭제할까요? (되돌릴 수 없습니다)
+解除ずみの記録を ぜんぶ消しますか？（ウイルス画面中の人は そのままです。元にもどせません） || Delete all released records? (People currently on the virus screen are unaffected. This cannot be undone.) || 要删除所有已解除的记录吗？（正处于病毒画面的人不受影响，无法恢复） || 해제된 기록을 모두 삭제할까요? (바이러스 화면 중인 사람은 그대로입니다. 되돌릴 수 없습니다)
+{n}件 消しました。 || Deleted {n} item(s). || 已删除 {n} 条。 || {n}건 삭제했습니다.
+履歴の削除は、先に sql/admin_history_delete_v1.sql を Supabase で実行してください。 || To delete history, first run sql/admin_history_delete_v1.sql in Supabase. || 要删除历史记录，请先在 Supabase 中执行 sql/admin_history_delete_v1.sql。 || 기록을 삭제하려면 먼저 Supabase에서 sql/admin_history_delete_v1.sql을 실행하세요.
+# --- 編集・アップロードのお知らせ ---
+✏️ メッセージの編集 || ✏️ Message edited || ✏️ 消息已编辑 || ✏️ 메시지 수정
+📝 投稿 || 📝 Post || 📝 帖子 || 📝 게시물
+📝 投稿の編集 || 📝 Post edited || 📝 帖子已编辑 || 📝 게시물 수정
+📖 ストーリーズ || 📖 Stories || 📖 快拍 || 📖 스토리
+📖 ストーリーズの編集 || 📖 Story edited || 📖 快拍已编辑 || 📖 스토리 수정
+{name}さんがメッセージを編集しました || {name} edited a message || {name} 编辑了一条消息 || {name}님이 메시지를 수정했습니다
+{name}さんが投稿をアップロードしました || {name} uploaded a post || {name} 发布了帖子 || {name}님이 게시물을 업로드했습니다
+{name}さんが投稿を編集しました || {name} edited a post || {name} 编辑了帖子 || {name}님이 게시물을 수정했습니다
+{name}さんがストーリーズをアップロードしました || {name} uploaded a story || {name} 发布了快拍 || {name}님이 스토리를 업로드했습니다
+{name}さんがストーリーズを編集しました || {name} edited a story || {name} 编辑了快拍 || {name}님이 스토리를 수정했습니다
+だれか || Someone || 有人 || 누군가
+# --- 意見箱 ---
+✉ 意見箱 || ✉ Feedback box || ✉ 意见箱 || ✉ 의견함
+ほしい機能・不具合を 匿名で 送れます || Send ideas or problems anonymously || 可匿名发送想要的功能和问题 || 원하는 기능·문제를 익명으로 보낼 수 있어요

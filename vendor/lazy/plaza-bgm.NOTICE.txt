@@ -1,0 +1,3 @@
+plaza-bgm.mp3 : ショパン 夜想曲 Op.9-2 ほか（Musopen "The Complete Chopin Collection" / Internet Archive item musopen-chopin、CC0 1.0）と
+「グリーンスリーブス」（アメリカ陸軍野戦軍楽隊、Public Domain）の 一部を 120秒に きりとり、ラウドネスを そろえた もの（ffmpeg）。
+くわしくは game リポジトリ shared/bgm/THIRD_PARTY_NOTICES.md の gb_life.mp3 を 見てください。 生成AI（Suno など）は つかっていません。

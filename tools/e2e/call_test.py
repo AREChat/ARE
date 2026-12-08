@@ -18,7 +18,7 @@ def mkpage(browser, uid, extra="", mobile=False, counter=None):
                               permissions=["microphone", "camera"])
     fx = fixtures_js("window.__fx.user={id:'%s',email:'%s@example.invalid'};\n%s" % (uid, uid, extra))
     ctx.add_init_script(fx)
-    ctx.add_init_script("try{localStorage.setItem('are_tips_off_%s','1');localStorage.setItem('are_gtips_off','1');localStorage.setItem('ll_tips_off','1');localStorage.setItem('are_install_taps','3')}catch(e){}" % uid)
+    ctx.add_init_script("try{localStorage.setItem('are_tips_off_%s','1');localStorage.setItem('are_gtips_off','1');localStorage.setItem('ll_tips_off','1');localStorage.setItem('are_install_taps','3');localStorage.setItem('are_autostart_tip_v1_%s','1');localStorage.setItem('are_pushbar_hush',String(Date.now()))}catch(e){}" % (uid, uid))
     ctx.add_init_script(FAKE_JS)
     page = ctx.new_page(); logs = []
     page.on("console", lambda m: logs.append((m.type, m.text)) if m.type in ("error",) else None)

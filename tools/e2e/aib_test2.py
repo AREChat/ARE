@@ -12,7 +12,9 @@ with sync_playwright() as p:
     def gas(r):
         if r.request.method=='OPTIONS': return r.fulfill(status=204,headers=CORS,body='')
         if not r.request.post_data: return r.fulfill(status=200,headers=CORS,content_type='application/json',body='{}')
-        body=json.loads(r.request.post_data); calls.append((r.request.headers.get('content-type'),body))
+        body=json.loads(r.request.post_data)
+        if body.get('action')=='aiblog': return r.fulfill(status=200,headers=CORS,content_type='application/json',body='{"ok":true}')   # 会話ログの保存は別あつかい
+        calls.append((r.request.headers.get('content-type'),body))
         out={'ok':False,'code':'auth'} if body.get('token')!='good' else {'ok':True,'reply':'こんにちは！'}
         r.fulfill(status=200,headers=CORS,content_type='application/json',body=json.dumps(out))
     ctx.route("https://script.google.com/**", gas)
@@ -52,19 +54,19 @@ with sync_playwright() as p:
     page.click('#aibSend'); page.wait_for_timeout(700)
     check("合言葉ちがいでも、中身を出さずに説明が出る", 'じゅんび' in page.inner_text('#aibLog') and 'bad' not in page.inner_text('#aibLog') and '合言葉' not in page.inner_text('#aibLog'), page.inner_text('#aibLog')[-40:])
     page.evaluate("feat.aib.shared={url:'https://script.google.com/macros/s/ABC123/exec', token:'good'}")
-    page.fill('#aibIn','ぷるぷるぽん質問です'); page.click('#aibSend'); page.wait_for_timeout(700)
+    page.fill('#aibIn','qzxjkw ほげ'); page.click('#aibSend'); page.wait_for_timeout(700)
     check("返事が表示される", 'こんにちは！' in page.inner_text('#aibLog'))
     ct, body = calls[-1]
     check("text/plain で送る", ct and ct.startswith('text/plain'), ct)
     check("送る項目は token/system/messages だけ", sorted(body.keys())==['messages','system','token'], sorted(body.keys()))
-    check("送った会話はbot画面の文だけ", all(m['role'] in ('user','assistant') for m in body['messages']) and body['messages'][-1]['content']=='ぷるぷるぽん質問です')
+    check("送った会話はbot画面の文だけ", all(m['role'] in ('user','assistant') for m in body['messages']) and body['messages'][-1]['content']=='qzxjkw ほげ')
     # 保存先はlocalStorageのみ・ユーザーごと
     page.evaluate("state.user={id:'u2'}; aibEnsure()")
     check("別アカウントには記録・設定が見えない", page.evaluate("feat.aib.hist.length===0 && feat.aib.cfg.url===''"))
     page.evaluate("state.user={id:'u-me'}; aibEnsure()")
     check("元のアカウントでは残っている", page.evaluate("feat.aib.hist.length>=2"))
     page.click('[data-pm="close"]') if page.query_selector('[data-pm="close"]') else None
-    page.evaluate("openAiBot()"); page.once('dialog', lambda d: d.accept()); page.click('[data-t="aibot:clear"]'); page.wait_for_timeout(200)
+    page.evaluate("openAiBot()"); page.click('[data-t="aibot:settings"]'); page.wait_for_timeout(200); page.once('dialog', lambda d: d.accept()); page.click('[data-t="aibot:clear"]'); page.wait_for_timeout(200)
     check("きろくを消せる", page.evaluate("feat.aib.hist.length===0"))
     page.screenshot(path='/tmp/aib.png')
     errs=[l for l in logs if l[0]=='pageerror']

@@ -433,7 +433,7 @@ def t_all_pages(br):
     for root, ds, fs in os.walk(GAME):
         ds[:] = [d for d in ds if d not in ("tools", "3ds", "desktop", "node_modules", ".git", "csharp-achievements")]
         for f in fs:
-            if f.endswith(".html"): pages.append("/game/" + os.path.relpath(os.path.join(root, f), GAME))
+            if f.endswith(".html") and f != "virus-dev.html": pages.append("/game/" + os.path.relpath(os.path.join(root, f), GAME))   # virus-dev.html は 飛ばされる先（データは あつかわない）
     for f in sorted(os.listdir(LEARN)):
         if f.endswith(".html") and "google" not in f: pages.append("/LearnLab124/" + f)
     pages += ["/LearnLab124/hate/base.html", "/LearnLab124/list_mobile/index.html"]

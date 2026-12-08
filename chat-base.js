@@ -479,6 +479,7 @@ function bindEvents(){
     el.logoutButton.addEventListener("click",logout);
     el.refreshUsersButton.addEventListener("click",loadRecommendations);
     el.refreshRoomsButton.addEventListener("click",hardRefreshPage);
+    if(!window.__areHardKey){ window.__areHardKey = true; window.addEventListener("keydown", (event) => { if(event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey && (event.code === "KeyR" || String(event.key).toLowerCase() === "r")){ event.preventDefault(); event.stopPropagation(); hardRefreshPage(); } }, true); }   // パソコン：Shift+Ctrl+R ＝ 更新ボタン
     el.refreshMessagesButton.addEventListener("click",() => loadMessages(true));
     // 再生や全画面が終わったら、ためておいた描き直しを行う（renderMessages を参照）
     ["pause","ended"].forEach((type) => el.messages.addEventListener(type,flushDeferredRender,true));

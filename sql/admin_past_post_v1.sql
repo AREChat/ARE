@@ -1,3 +1,7 @@
+-- ⚠ 消さないでください（DO NOT DELETE）
+-- このファイルは GitHub から削除・移動・名前変更をしないでください。
+-- 理由：Supabase に実行した SQL の記録（正本）です。データベースを作りなおす・確認するときに必要です。
+-- 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
 -- 管理者だけが「過去の日付」で投稿できる（予約投稿・いますぐ投稿は、これまでどおり create_post_media / schedule_post_media）
 -- 管理者かどうかは、サーバー側（private.current_is_admin）で必ず確かめる。画面のボタンは、そのうえの 見た目だけ。
 create or replace function public.admin_create_post_at(p_body text, p_paths text[], p_visibility text, p_created_at timestamptz)

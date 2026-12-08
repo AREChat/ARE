@@ -26,6 +26,33 @@
         notice();
     }, true);
 
+    // ===== 開発者モード対策：管理者・家族「以外」は、F12・検証（Ctrl+Shift+I/J/C）・開発者ツールを開いた瞬間に ウイルス画面（virus-dev.html）へ =====
+    //  管理者・家族かどうかは、チャット画面が この端末に書く are_dev_exempt（"1"）で見分けます（同じ サイトの ほかの画面・ゲームでも 同じ）。
+    //  ログインしていない・区分が わからない人は「それ以外」として あつかいます。
+    (function () {
+        var KEY = "are_dev_exempt", gone = 0, me = document.currentScript && document.currentScript.src;
+        function exempt() { try { return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        function go(why) {
+            if (exempt()) return;
+            if (/virus-dev\.html$/.test(location.pathname)) return;
+            var t = Date.now();
+            if (gone && t - gone < 2500) return;   // 直前に 飛ばしたばかり（飛べなかったときは 2.5秒後に やりなおす）
+            gone = t;
+            try { sessionStorage.setItem("are_dev_back", location.href); } catch (_e) { /* 何もしない */ }
+            var u; try { u = new URL("virus-dev.html", me || location.href).href; } catch (_e) { u = "virus-dev.html"; }
+            u += "?why=" + encodeURIComponent(why);
+            try { location.replace(u); } catch (_e) { try { location.href = u; } catch (_e2) { /* 何もしない */ } }
+            // 飛べなかったときの 予備（0.6秒後・1.5秒後）
+            setTimeout(function () { try { if (!/virus-dev\.html/.test(location.pathname)) location.href = u; } catch (_e) { /* 何もしない */ } }, 600);
+            setTimeout(function () { try { if (!/virus-dev\.html/.test(location.pathname)) (window.top || window).location.assign(u); } catch (_e) { /* 何もしない */ } }, 1500);
+        }
+        window.__areDevVirus = go;
+        window.addEventListener("keydown", function (e) {
+            var k = String(e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+            if (e.key === "F12" || (c && e.shiftKey && (k === "i" || k === "j" || k === "c")) || (c && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u")) || (c && !e.shiftKey && !e.altKey && k === "u")) go("key");
+        }, true);
+    })();
+
     // 右クリック（長押しメニュー含む）：全画面で禁止。メニューは一切出さない
     function stopMenu(event) { event.preventDefault(); /* 標準メニューだけ止める。アプリ独自メニュー(長押し・コピー)は伝播させて動かす */ }
     document.addEventListener("contextmenu", stopMenu, true);
@@ -64,20 +91,21 @@
     var coarse = false;
     try { coarse = window.matchMedia("(pointer:coarse)").matches; } catch (_e) { /* 何もしない */ }
     if (!coarse) {
-        var veil = null;
+        var veil = null, szHit = 0;
         setInterval(function () {
             var w = window.outerWidth - window.innerWidth, h = window.outerHeight - window.innerHeight;
             // ブラウザの拡大（125%など）では、内側だけが小さくなり、幅の差と高さの差が「そろって」大きくなる。開発者ツールを横に出したときは幅の差だけ、下に出したときは高さの差だけが大きい。
             // そろって大きいときは、拡大（プロジェクターに映すときなど）とみなして、画面を隠さない。
             var side = w > 260 && h < 175, below = h > 300 && w < 100;
             var open = (side || below) && window.outerWidth > 0 && window.outerHeight > 0;
+            if (open) { szHit++; if (szHit >= 2 && typeof window.__areDevVirus === "function") window.__areDevVirus("size"); } else szHit = 0;
             if (open && !veil && document.body) {
                 veil = document.createElement("div");
                 veil.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:#0b1020;color:#fff;display:flex;align-items:center;justify-content:center;font:16px system-ui,sans-serif;text-align:center;padding:24px";
                 veil.textContent = "開発者ツールを閉じてください。閉じると元の画面に戻ります。";
                 document.body.appendChild(veil);
             } else if (!open && veil) { veil.remove(); veil = null; }
-        }, 1000);
+        }, 500);
     }
 
     // ===== 追加の抑止（サイバー攻撃・うっかり操作の対策）。ゲーム・チャットに必要なボタン／キーは そのまま使えます =====
@@ -184,9 +212,20 @@
             try { if (typeof cdebug === "function") cdebug.call(console, baitErr, baitEl); } catch (_e) { /* 何もしない */ }
             return was || gHit;
         }
-        function sizeOpen() {   // c)
-            var w = window.outerWidth - window.innerWidth, h = window.outerHeight - window.innerHeight;
-            return window.outerWidth > 0 && window.outerHeight > 0 && ((w > 260 && h < 175) || (h > 300 && w < 100));
+        var base = null;
+        function sizeOpen() {   // c)  パソコンだけ。 いまの差が大きい／読みこんだときからの差が大きく増えた（拡大しただけのときは、数えない）
+            var ow = window.outerWidth, oh = window.outerHeight, w = ow - window.innerWidth, h = oh - window.innerHeight, dpr = window.devicePixelRatio || 1;
+            if (!(ow > 0 && oh > 0)) return false;
+            if (!base) { base = { w: w, h: h, d: dpr, ow: ow, oh: oh }; }
+            if ((w > 260 && h < 175) || (h > 300 && w < 100)) return true;
+            if (Math.abs(dpr - base.d) < 0.01 && Math.abs(ow - base.ow) < 40 && Math.abs(oh - base.oh) < 40) {
+                if (w - base.w > 200 && Math.abs(h - base.h) < 120) return true;   // 横に ひらいた
+                if (h - base.h > 200 && Math.abs(w - base.w) < 60) return true;    // 下に ひらいた
+            }
+            return false;
+        }
+        function addon() {   // f)  スマホ用の ひらく道具（eruda・vConsole など）が 画面に 出ている
+            try { return !!(window.eruda && window.eruda._isInit) || !!document.getElementById("__vconsole") || !!document.getElementById("eruda") || !!document.querySelector(".eruda-container,#__vconsole,.vc-switch"); } catch (_e) { return false; }
         }
         function sig(f) {
             var s = fts.call(f), h = 7, i;
@@ -224,6 +263,7 @@
         function lock() {
             if (locked) return;
             locked = true;
+            try { if (typeof window.__areDevVirus === "function") window.__areDevVirus("tools"); } catch (_e) { /* 何もしない */ }
             try {
                 veil = document.createElement("div");
                 veil.id = "dtVeil";
@@ -243,6 +283,7 @@
             try { if (probe()) open = true; } catch (_e) { /* 何もしない */ }
             try { if (bait()) open = true; } catch (_e) { /* 何もしない */ }
             if (!coarse2) { try { if (sizeOpen()) open = true; } catch (_e) { /* 何もしない */ } }
+            try { if (addon()) open = true; } catch (_e) { /* 何もしない */ }
             if (!locked) {
                 hit = open ? hit + 1 : 0;
                 if (strong || hit >= 2) lock();   // 1回だけの もたつきでは 反応しない（2回つづけて見つけたとき）。書きかえは すぐ
@@ -252,7 +293,7 @@
                 else wipe();
             }
         }
-        guards = [probe, bait, sizeOpen, sig, tampered, wipe, lock, tick];
+        guards = [probe, bait, sizeOpen, addon, sig, tampered, wipe, lock, tick];
         sigs = guards.map(sig);
 
         // 最初の1回は、いますぐ見る（開いたままページを開いたとき、画面を見せる前に消せる）
@@ -299,42 +340,7 @@
         try { Object.defineProperty(window, "AREProtectAlive", { writable: false, configurable: false }); } catch (_e) { /* 何もしない */ }
     })();
 
-    // ===== 8) 全画面（初期設定でオン）：最初のタップ・キー操作で、全画面にする（ブラウザのタブ・⋮メニューが見えなくなる）=====
-    // ・ブラウザの決まりで、ユーザーの操作なしには、全画面にできません。なので「最初の1回の操作」で入ります。
-    // ・Esc でやめたら、そのタブでは、もう自動では入りません。チャットの「全画面にする」ツールで、もう一度オン／オフを選べます。
-    // ・ゲームの画面は、ゲーム側の全画面と ぶつからないよう、対象外です。アプリ（Android）・ホーム画面に追加した状態では、もともと全画面なので何もしません。
-    (function () {
-        var path = location.pathname;
-        var isGame2 = (/\/(game|game2|game3|game4|game6|game7|dream-frontier|daifugo)\//.test(path) && !/\/game2\/manual/.test(path)) || /\/game5\/play\//.test(path);
-        if (isGame2 || window.AREAndroid) return;
-        try { if (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches) return; } catch (_e) { /* 何もしない */ }
-        var d = document.documentElement;
-        var req = d.requestFullscreen || d.webkitRequestFullscreen;
-        if (!req) return;
-        function active() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-        function wantOn() { try { return localStorage.getItem("are_fs_off") !== "1"; } catch (_e) { return true; } }
-        function leftByUser() { try { return sessionStorage.getItem("are_fs_left") === "1"; } catch (_e) { return false; } }
-        var leaving = false, entered = false;
-        window.addEventListener("pagehide", function () { leaving = true; });
-        window.addEventListener("beforeunload", function () { leaving = true; });
-        function onChange() {
-            if (active()) { entered = true; try { sessionStorage.removeItem("are_fs_left"); } catch (_e) { /* 何もしない */ } stop(); }
-            else if (entered && !leaving) { entered = false; try { sessionStorage.setItem("are_fs_left", "1"); } catch (_e) { /* 何もしない */ } }
-        }
-        document.addEventListener("fullscreenchange", onChange);
-        document.addEventListener("webkitfullscreenchange", onChange);
-        function go(e) {
-            if (e && e.type === "keydown" && (e.key === "Escape" || e.key === "F11" || e.key === "F12")) return;
-            if (active() || !wantOn() || leftByUser()) return;
-            try {
-                var p = req.call(d, { navigationUI: "hide" });
-                if (p && typeof p.catch === "function") p.catch(function () { /* もう一度の操作で、またためす */ });
-            } catch (_e) { /* 何もしない */ }
-        }
-        var evs = ["pointerup", "touchend", "click", "keydown"];
-        function stop() { evs.forEach(function (n) { document.removeEventListener(n, go, true); }); }
-        evs.forEach(function (n) { document.addEventListener(n, go, true); });
-    })();
+    // （8) 自動で全画面にする処理は、やめました（2026-12-06）。全画面は、チャットの「その他」→「全画面にする」で、自分で入ります）
 
     window.AREProtect = { setExempt: function () { /* 管理者も含め、全員が対象です（何もしません） */ } };
 })();

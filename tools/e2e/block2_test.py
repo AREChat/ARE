@@ -2,7 +2,7 @@ import sys, glob
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from h import *
 srv = ensure_server()
-pages = [p for p in sorted(os.path.relpath(f, SRC) for f in glob.glob(SRC + "/**/*.html", recursive=True) if "/.git/" not in f) if "node_modules" not in p and not os.path.basename(p).startswith("google") and os.path.basename(p) != "htmlframe.html"]  # Search Console の確認ファイル・送ったHTMLを見せる枠は 見張りの対象外
+pages = sorted(os.path.relpath(f, SRC) for f in glob.glob(SRC + "/**/*.html", recursive=True) if "/.git/" not in f and not os.path.basename(f).startswith("google") and os.path.basename(f) != "virus-dev.html" and "node_modules" not in f)
 JS = """
 (() => {
   const o = {};

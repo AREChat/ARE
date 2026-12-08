@@ -11,7 +11,7 @@ const PBT_MIS = {
     l_u1:     ["👋", "はじめて すれ違う", "はじめの一歩"],
     l_u5:     ["🏠", "5人と すれ違う", "顔見知り"],
     l_u15:    ["🛍️", "15人と すれ違う", "まちの人気者"],
-    l_u30:    ["⛲", "30人と すれ違う", "広場の名人"],
+    l_u30:    ["⛲", "30人と すれ違う", "中庭の名人"],
     l_u60:    ["🗼", "60人と すれ違う", "町のレジェンド"],
     l_u120:   ["🏰", "120人と すれ違う", "伝説の旅人"],
     l_s3:     ["🔥", "3日 れんぞくで すれ違う", "3日れんぞく"],
@@ -23,11 +23,13 @@ const PBT_MIS = {
 };
 const PBT_DAILY = ["d_meet1", "d_meet3", "d_new1"];
 const PBT_LIFE = ["l_u1", "l_u5", "l_u15", "l_u30", "l_u60", "l_u120", "l_s3", "l_s7", "l_s30", "l_friend", "l_qr", "l_rep5"];
-const PBT_STAGE_NOTE = ["草原に 立て札が ひとつ", "はじめての おうちが たちました", "おうちが ふえて 町らしくなりました", "お店と 公園が できました", "広場に 噴水が わきました", "時計塔と 川に 橋が かかりました", "お城と にじの かかる 伝説の町！"];
+const PBT_STAGE_NOTE = ["草原に 立て札が ひとつ", "はじめての おうちが たちました", "おうちが ふえて 町らしくなりました", "お店と 公園が できました", "中庭に 噴水が わきました", "時計塔と 川に 橋が かかりました", "お城と にじの かかる 伝説の町！"];
 
 /** すれ違いタウンの いちばん上の画面に 足す ボタン */
-const pbTownMenu = (hasMis, claimable) => '<button type="button" data-t="pbt:town">🏘 町のようす</button>' + (hasMis ? '<button type="button" data-t="pbt:mis">🎯 ミッション' + (claimable ? "（うけとれる " + claimable + "）" : "") + '</button>' : "");
+const pbTownMenu = (hasMis, claimable) => '<button type="button" data-t="pbt:town">🏘 町のようす</button>' + (hasMis ? '<button type="button" data-t="pbt:mis">🎯 ミッション' + (claimable ? "（うけとれる " + claimable + "）" : "") + '</button>' : "") + (typeof pbgMenuHtml === "function" ? pbgMenuHtml() : "");
 
+/** すれ違った人の かず：ほんものの人 ＋ NPC（ひろばで すれちがった ぶん） */
+const pbtAll = (u) => (Number(u) || 0) + ((typeof PBG !== "undefined" && PBG.passN) ? PBG.passN() : 0);
 const pbtStage = (n) => { let s = 0; PB_LEVELS.forEach((l, i) => { if(n >= l[0]) s = i; }); return s; };
 
 /** 町の絵（stage 0〜6、done＝完成したかけらパズルの数 → 花がふえる）。ぜんぶ アプリのオリジナル */
@@ -80,7 +82,7 @@ async function openPbTown(){
     if(!stats || stats.ok === false){ closeSheet(); showToast("いまは使えません。"); return; }
     const have = new Set((stats.pieces || []).map((p) => p.piece));
     const done = [0, 1, 2, 3, 4, 5].filter((s) => [0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => have.has(s * 9 + k))).length;
-    const stage = pbtStage(stats.unique), nx = pbNextLevel(stats.unique);
+    const all = pbtAll(stats.unique), stage = pbtStage(all), nx = pbNextLevel(all);
     const from = PB_LEVELS[stage][0];
     const badges = PBT_LIFE.map((id) => {
         const m = mis && mis[id], ok = !!m && (m.claimed || m.have >= m.need), d = PBT_MIS[id];
@@ -94,8 +96,8 @@ async function openPbTown(){
     openSheet(toolHead("🏘 すれ違いタウンの町", "すれ違った人がふえるほど、町が育ちます") +
         '<div class="pbt-town">' + pbtTownSvg(stage, done) + '</div>' +
         '<div style="text-align:center;margin-top:6px"><b>' + escapeHtml(PB_LEVELS[stage][1]) + '</b> <span class="meta">（町のレベル ' + (stage + 1) + ' / ' + PB_LEVELS.length + '）</span><div class="meta">' + escapeHtml(PBT_STAGE_NOTE[stage]) + '</div></div>' +
-        (nx ? '<div class="meta" style="margin-top:6px">つぎの「' + escapeHtml(nx[1]) + '」まで：あと <b>' + (nx[0] - stats.unique) + '</b> 人</div>' + pbtBar(stats.unique - from, nx[0] - from) : '<div class="meta" style="margin-top:6px;text-align:center">🎉 町は これいじょう ないほど 育ちました！ いつも ありがとう</div>') +
-        '<div class="pb-stats"><div><b>' + stats.unique + '</b><small>すれ違った人</small></div><div><b>' + stats.meets + '</b><small>ぜんぶで</small></div><div><b>' + stats.streak + '</b><small>れんぞく日</small></div><div><b>' + done + '/6</b><small>パズル完成</small></div></div>' +
+        (nx ? '<div class="meta" style="margin-top:6px">つぎの「' + escapeHtml(nx[1]) + '」まで：あと <b>' + (nx[0] - all) + '</b> 人</div>' + pbtBar(all - from, nx[0] - from) : '<div class="meta" style="margin-top:6px;text-align:center">🎉 町は これいじょう ないほど 育ちました！ いつも ありがとう</div>') +
+        '<div class="pb-stats"><div><b>' + all + '</b><small>すれ違った人</small></div><div><b>' + stats.meets + '</b><small>ぜんぶで</small></div><div><b>' + stats.streak + '</b><small>れんぞく日</small></div><div><b>' + done + '/6</b><small>パズル完成</small></div></div>' +
         (mis ? '<div class="row"><button type="button" data-t="pbt:mis">🎯 ミッション' + (cl ? "（うけとれる " + cl + "）" : "") + '</button></div>' : "") +
         '<div class="meta" style="margin-top:8px">🏅 バッジ（目標を達成すると 点灯します）</div><div class="pbt-badges">' + badges + '</div>' +
         '<div class="meta" style="margin-top:6px">🧩 かけらパズルの バッジ</div><div class="pbt-badges">' + setBadges + '</div>' +

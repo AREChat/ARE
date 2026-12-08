@@ -5,15 +5,15 @@ ADM = ("window.__fx.rpc.my_access=function(){return {points:0, admin:true, locke
        "window.__fx.rpc.ad_free_status=function(){return {free:true, admin:true, exempt:true, interval_min:60, until:null, price:500, days:30};};"
        "window.__T=Date.parse('2026-11-25T01:00:00Z'); window.__telNow=function(){return window.__T;};")
 USR = "window.__T=Date.parse('2026-11-25T01:00:00Z'); window.__telNow=function(){return window.__T;};"
-CASES = [  # (説明, 時刻(UTC), 管理者か, 消えるべきか)
+CASES = [  # (説明, 時刻(UTC), 管理者か, 消えるべきか)　※管理者は いつでも ミュート（時間帯に かかわらず）
  ("管理者・水曜 10:00（日本時間）", "2026-11-25T01:00:00Z", True, True),
  ("管理者・水曜 7:00 ちょうど", "2026-11-24T22:00:00Z", True, True),
- ("管理者・水曜 6:59", "2026-11-24T21:59:00Z", True, False),
+ ("管理者・水曜 6:59", "2026-11-24T21:59:00Z", True, True),
  ("管理者・水曜 19:59", "2026-11-25T10:59:00Z", True, True),
- ("管理者・水曜 20:00 ちょうど", "2026-11-25T11:00:00Z", True, False),
- ("管理者・水曜 21:00", "2026-11-25T12:00:00Z", True, False),
- ("管理者・日曜 10:00", "2026-11-29T01:00:00Z", True, False),
- ("管理者・土曜 10:00", "2026-11-28T01:00:00Z", True, False),
+ ("管理者・水曜 20:00 ちょうど", "2026-11-25T11:00:00Z", True, True),
+ ("管理者・水曜 21:00", "2026-11-25T12:00:00Z", True, True),
+ ("管理者・日曜 10:00", "2026-11-29T01:00:00Z", True, True),
+ ("管理者・土曜 10:00", "2026-11-28T01:00:00Z", True, True),
  ("管理者・月曜 7:00（日本時間。UTCでは日曜 22:00）", "2026-11-29T22:00:00Z", True, True),
  ("管理者・金曜 19:30", "2026-11-27T10:30:00Z", True, True),
  ("一般ユーザー・水曜 10:00", "2026-11-25T01:00:00Z", False, False),

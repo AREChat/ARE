@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<link rel="icon" href="data:,">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7a0000">
+<title>警告</title>
+<link rel="stylesheet" href="./virus.css">
+</head>
+<body>
+<main id="vx" aria-live="assertive">
+  <canvas id="vxRain" class="vx-rain" aria-hidden="true"></canvas>
+  <div class="vx-flash" aria-hidden="true"></div>
+  <div class="vx-stripe t" aria-hidden="true"></div><div class="vx-stripe b" aria-hidden="true"></div>
+  <header class="vx-head"><span class="vx-tri">⚠</span> セキュリティ警告 <span class="vx-tri">⚠</span></header>
+  <section class="vx-body">
+    <h1>お使いの端末は ウイルスに感染しました！</h1>
+    <p class="vx-lead">開発者ツール（F12・検証）を 開こうとした あなたの端末から<br><b>「のぞき見ウイルス」</b>が 見つかりました。</p>
+    <div class="vx-scan" aria-hidden="true">
+      <div class="vx-row"><span>スキャン済みファイル</span><b id="vxFiles">0</b></div>
+      <div class="vx-row"><span>感染したファイル</span><b id="vxInf" class="vx-red">0</b></div>
+      <div class="vx-bar"><i id="vxBar"></i></div>
+      <pre id="vxLog" class="vx-log"></pre>
+    </div>
+    <p class="vx-warn">開発者ツールは 閉じてください。<br>反省して あやまると、もとの画面に もどります。</p>
+    <button type="button" id="vxSorry" class="vx-btn" disabled>ごめんなさい、もうしません</button>
+    <p id="vxMsg" class="vx-msg" role="status"></p>
+    <p class="vx-fine">※これは「おしおき演出」です。実際のウイルスには感染していません。アカウントも 消えません。</p>
+  </section>
+</main>
+<script src="./virus-fx.js"></script>
+<script>
+"use strict";
+(function(){
+    var $ = function(id){ return document.getElementById(id); };
+    var files = 0, inf = 0, tick = 0;
+    var LOG = ["C:\\のぞきみ\\devtools.exe を検出","メモリ領域 0x7F3A を書きかえ中…","「ごめんなさい」が見つかりません","きょうの反省ポイント: 0","警告：F12 が おされました","スキャン中… 感染を ひろげています","偽の ウィンドウを 生成しています"];
+    setInterval(function(){
+        files += Math.floor(Math.random() * 480) + 90; inf += Math.floor(Math.random() * 17) + 2; tick++;
+        $("vxFiles").textContent = files.toLocaleString("ja-JP"); $("vxInf").textContent = inf.toLocaleString("ja-JP");
+        $("vxBar").style.width = Math.min(99, (tick * 3) % 140) + "%";
+        var log = $("vxLog"); log.textContent += (log.textContent ? "\n" : "") + LOG[Math.floor(Math.random() * LOG.length)];
+        var lines = log.textContent.split("\n"); if(lines.length > 6) log.textContent = lines.slice(-6).join("\n");
+    }, 450);
+    (function(){   // 赤い文字の雨
+        try{
+            if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            var cv = $("vxRain"), ctx = cv && cv.getContext("2d"); if(!ctx) return;
+            var chars = "01ABCDEF▮▯", cols = 0, drops = [], last = 0;
+            function fit(){ cv.width = cv.clientWidth || innerWidth; cv.height = cv.clientHeight || innerHeight; cols = Math.ceil(cv.width / 16); drops = []; for(var i = 0; i < cols; i++) drops.push(Math.random() * cv.height / 16); }
+            fit(); addEventListener("resize", fit);
+            (function loop(now){
+                requestAnimationFrame(loop);
+                if(document.hidden || now - last < 33) return; last = now;
+                ctx.fillStyle = "rgba(20,0,0,.16)"; ctx.fillRect(0, 0, cv.width, cv.height);
+                ctx.font = "14px ui-monospace,Menlo,Consolas,monospace";
+                for(var i = 0; i < cols; i++){
+                    ctx.fillStyle = Math.random() < .06 ? "#ffd0d0" : "#ff2a2a";
+                    ctx.fillText(chars[(Math.random() * chars.length) | 0], i * 16, drops[i] * 16);
+                    if(drops[i] * 16 > cv.height && Math.random() > .975) drops[i] = 0;
+                    drops[i] += 1;
+                }
+            })(0);
+        }catch(_e){}
+    })();
+    ["contextmenu","selectstart","dragstart"].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, true); });
+    try{ if(window.VXFX) window.VXFX.start(function(){ return true; }); }catch(_e){}
+    // 数秒あとに「ごめんなさい」が おせる。おすと、もとの画面へ（まだ開発者ツールが 開いていれば、また この画面になります）
+    var btn = $("vxSorry"), left = 8;
+    var iv = setInterval(function(){ left--; if(left <= 0){ clearInterval(iv); btn.disabled = false; btn.textContent = "ごめんなさい、もうしません"; $("vxMsg").textContent = ""; } else { $("vxMsg").textContent = left + " びょう まってね…"; } }, 1000);
+    btn.addEventListener("click", function(){
+        var back = ""; try{ back = sessionStorage.getItem("are_dev_back") || ""; }catch(_e){}
+        try{ if(window.VXFX) window.VXFX.stop(); }catch(_e){}
+        if(back && /^https?:/.test(back) && !/virus-dev\.html/.test(back)){ location.replace(back); return; }
+        location.replace("./");
+    });
+})();
+</script>
+</body>
+</html>

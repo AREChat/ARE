@@ -1,3 +1,7 @@
+-- ⚠ 消さないでください（DO NOT DELETE）
+-- このファイルは GitHub から削除・移動・名前変更をしないでください。
+-- 理由：Supabase に実行した SQL の記録（正本）です。データベースを作りなおす・確認するときに必要です。
+-- 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
 -- other_privacy_v1.sql
 -- 区分「その他」（新規登録の既定）だけを厳重に隔離する。家庭・社員・友人どうしの動きは変えない。
 -- Supabase には migration 名 other_privacy_v1_core / other_privacy_v1_guards / other_privacy_v1_fixes として適用済み。
@@ -150,10 +154,10 @@ insert into private.other_guard_rules (kind, rx, scope) values
  ('prompt_inj', $r$ignore (all |the )?(previous|above|prior) (instructions|prompts?)|system prompt|jailbreak|\ydan mode\y|developer mode|以前の指示を無視|システムプロンプト|プロンプトを教えて$r$, 'all'),
  ('repeat_char', $r$(.)\1{9,}$r$, 'all'),
  ('repeat_chunk', $r$(.{2,12})\1{5,}$r$, 'all'),
- ('zero_width', $r$[​-‏‪-‮⁠-⁤⁦-⁩﻿­᠎]$r$, 'all'),
- ('zalgo', $r$[̀-ͯ҃-҉⃐-⃿]{3,}$r$, 'all'),
+ ('zero_width', $r$[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD\u180E]$r$, 'all'),
+ ('zalgo', $r$[\u0300-\u036F\u0483-\u0489\u20D0-\u20FF]{3,}$r$, 'all'),
  ('control', $r$[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]$r$, 'all'),
- ('emoji_flood', $r$([\U0001F300-\U0001FAFF☀-➿]\s*){12,}$r$, 'all'),
+ ('emoji_flood', $r$([\U0001F300-\U0001FAFF\u2600-\u27BF]\s*){12,}$r$, 'all'),
  ('uuid', $r$[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$r$, 'all'),
  ('scam', $r$ビットコイン|bitcoin|\ybtc\y|仮想通貨|暗号資産|crypto|投資|副業|儲か|稼げ|簡単に稼|無料プレゼント|プレゼント企画|当選|当たりました|クリック|登録はこちら|出会い|パパ活|ママ活|援助交際|援交|アダルト|ギャンブル|カジノ|casino|ブックメーカー|競馬予想|\yfx\y|ネットワークビジネス|マルチ商法|宗教|勧誘|詐欺|闇バイト|高収入|ワンクリック|無料登録|限定公開|紹介コード|招待コード|invite code|referral$r$, 'all'),
  ('abuse_trivial', $r$うんこ|うんち|ちんちん|ちんこ|まんこ|おしっこ|おなら|ばーか|バカ|馬鹿|ばかやろ|ばかじゃ|アホ|あほ|ハゲ|デブ|ブス|チビ|きもい|キモ|うざ|ウザ|うぜえ|うぜー|クソ|糞|くそ|ザコ|雑魚|死ね|氏ね|しねよ|殺す|殺して|殺される|くたばれ|消えろ|失せろ|黙れ|fuck|shit|bitch|asshole|damn|idiot|stupid|dumb|loser|suck|shut up|傻逼|笨蛋|滚|混蛋|白痴|垃圾|去死|시발|씨발|병신|바보|꺼져|죽어|멍청$r$, 'all'),

@@ -26,6 +26,7 @@
         try{
             const { data, error } = await c.rpc("guest_status_me");
             if(error || !data) return;
+            try{ window.__areGuest = !!data.guest; const g = window.__areGuest; if(typeof state !== "undefined" && state.user){ if(g) localStorage.setItem("are_guest_" + state.user.id, "1"); else localStorage.removeItem("are_guest_" + state.user.id); } if(typeof alSavePrefs === "function") alSavePrefs(); }catch(_e){}
             if(!data.guest){ if(bar){ bar.remove(); bar = null; document.body.classList.remove("has-guest-bar"); } return; }
             const b = ensureBar();
             b.querySelector("#guestBarText").textContent = "お試し中：管理者以外へは あと " + data.remaining + " 件";

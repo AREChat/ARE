@@ -1,3 +1,7 @@
+-- ⚠ 消さないでください（DO NOT DELETE）
+-- このファイルは GitHub から削除・移動・名前変更をしないでください。
+-- 理由：Supabase に実行した SQL の記録（正本）です。データベースを作りなおす・確認するときに必要です。
+-- 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
 -- report_identity_v1.sql
 -- 「利用時間レポート」用。GAS（gas/file-storage.gs の action=usage）が、ログインした本人の
 --   ・表示名  ・区分（home 家庭 / work 社員 / friend 友人 / other その他）  ・管理者か  ・お試し（ゲスト）か

@@ -1,3 +1,9 @@
+/*
+ * ⚠ 消さないでください（DO NOT DELETE）
+ * このファイルは GitHub から削除・移動・名前変更をしないでください。
+ * 理由：Google Apps Script（GAS）の元ファイル（正本）です。Apps Script へは手で貼ってデプロイするので、ここが無くなると 更新・復元・テストができません。
+ * 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
+ */
 /**
  * AIbot（カスタマイズAIbot 用の GAS）
  * ------------------------------------------------------------
@@ -6,10 +12,14 @@
  *     キーが 入っている AI だけが 対象です。キーが 1つも なくても、いちばん さいごに「登録不要」の Pollinations を ためします。
  * ・APIキーは、このファイルには 書きません。Apps Script の「プロジェクトの設定 → スクリプト プロパティ」にだけ 入れます。
  * ・受け取るのは「bot の画面で打った文章」と「キャラ設定」だけです。チャットの部屋・ほかの人の情報は 受け取りません。
- * ・会話の内容は、保存も ログ出力も しません（カウンタの数字だけ 保存します）。
+ * ・★ 会話の保存（2026-12-06〜）：管理者「以外」の人の会話（文字だけ）を、ドライブの「AIbot-会話ログ」フォルダに txt で 1日1人1ファイル 保存します。
+ *     管理者は、アプリの「🗂 会話ログ」から 読めます（Supabase の ログイン情報で 管理者かどうかを 確かめます）。写真・ファイルの 中身は 保存しません。
+ *     利用者には アプリの画面で 保存することを 明記しています。古いログは LOG_KEEP_DAYS（空なら 180日）で 自動で ごみ箱へ。
+ *     管理者の会話は 保存しません。AI に とどけるための 会話は これまでどおり 保存も ログ出力も しません。
  *
  * スクリプト プロパティ（＝この GAS の金庫）に入れるもの
  *   APP_TOKEN   : 合言葉（必須。6文字以上。長くて推測されにくいほど安全。アプリの せっていにも 同じものを入れる）
+ *   LOG_KEEP_DAYS : 会話ログを 残す日数（任意。空なら 180）
  *   DAILY_LIMIT : 1日の上限回数（任意。空なら 60。無料枠を まもるための ブレーキ）
  *   AI_ORDER    : ためす順番（任意。カンマ区切り。空なら xai,groq,gemini,cerebras,openrouter,mistral,pollinations）
  *   ── AI ごとの APIキー（入れた AI だけが 使われます。ぜんぶ 任意。無料の登録で もらえます）──
@@ -40,6 +50,10 @@ function doPost(e) {
   try {
     // ★ アプリ化（PWA）追加分（pwa-extra.gs）：おしらせ板・合言葉セーブ。入れていなくても、AIbot の動きは 変わりません。
     if (typeof pwaxHandle_ === 'function') { var pw = pwaxHandle_(e); if (pw) return pw; }
+    // ★ 意見箱（feedback-extra.gs）：匿名の ご意見の受け口。入れていなくても、AIbot の動きは 変わりません。
+    if (typeof fbxHandle_ === 'function') { var fb = fbxHandle_(e); if (fb) return fb; }
+    // ★ 今日のチャレンジ（daily-extra.gs）：ニックネームだけの ランキング。入れていなくても、AIbot の動きは 変わりません。
+    if (typeof dlyxHandle_ === 'function') { var dl = dlyxHandle_(e); if (dl) return dl; }
     // ★ ハブ追加分（hub-extra.gs）：通知・Office書き出し・テスト結果の受け口。action がついているものだけ、ここで渡す。
     //   hub-extra.gs を入れていなくても、AIbot の動きは 変わりません。
     if (typeof hubxParse_ === 'function') {
@@ -65,6 +79,9 @@ function doPost(e) {
       lock.releaseLock();
       return out_({ ok: false, code: 'auth' });
     }
+
+    // ★ 会話ログ（保存・管理者の閲覧）：AI は 呼ばない。1日の 上限の 回数にも 入れない
+    if (body.action === 'aiblog') { lock.releaseLock(); return out_(aiblogRun_(body)); }
 
     // 1日の 上限
     var limit = Number(props.getProperty('DAILY_LIMIT') || 60);
@@ -204,8 +221,131 @@ function cleanAd_(t) {
 }
 
 // ブラウザで URL を 開いたときの かんたんな 返事（動作確認用。中身は 何も 見せません）
+// ---------------------------------------------------------------- 会話ログ（管理者以外の会話を txt で保存・管理者だけが 読める）
+var AIBL = {
+  FOLDER: 'AIbot-会話ログ',
+  SB_URL: 'https://kzrrnuzzvwijujhlbtln.supabase.co',
+  SB_KEY: 'sb_publishable_lO7m63Or44b-CIRWfYMcjA_z_WuONpi',   // 公開してよい値（ログインの確認だけに使う）
+  TZ: 'Asia/Tokyo',
+  MAX_ENTRIES: 6, MAX_TEXT: 6000, MAX_FILE: 400000, READ_MAX: 300000, LIST_MAX: 300, SCAN_MAX: 3000, KEEP_DEFAULT: 180
+};
+
+// ログインの合いかぎ（JWT）から「だれか・管理者か」を たしかめる（10分だけ 控える）
+function aiblWho_(jwt) {
+  jwt = String(jwt || '');
+  if (jwt.length < 20 || jwt.length > 4000) return null;
+  var key = 'aibw_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, jwt)).slice(0, 40);
+  var cache = CacheService.getScriptCache(), hit = cache.get(key);
+  if (hit) { try { return JSON.parse(hit); } catch (_e) {} }
+  var hd = { Authorization: 'Bearer ' + jwt, apikey: AIBL.SB_KEY };
+  var u = UrlFetchApp.fetch(AIBL.SB_URL + '/auth/v1/user', { headers: hd, muteHttpExceptions: true });
+  if (u.getResponseCode() !== 200) return null;
+  var uj = JSON.parse(u.getContentText()); if (!uj || !uj.id) return null;
+  var f = UrlFetchApp.fetch(AIBL.SB_URL + '/rest/v1/rpc/my_ui_flags', { method: 'post', contentType: 'application/json', payload: '{}', headers: hd, muteHttpExceptions: true });
+  var fj = null; try { fj = f.getResponseCode() === 200 ? JSON.parse(f.getContentText()) : null; } catch (_e) { fj = null; }
+  if (!fj) return null;
+  var who = { uid: String(uj.id), admin: fj.is_admin === true };
+  cache.put(key, JSON.stringify(who), 600);
+  return who;
+}
+
+function aiblFolder_() {
+  var it = DriveApp.getFoldersByName(AIBL.FOLDER);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(AIBL.FOLDER);
+}
+function aiblSafe_(s, n) { return String(s || '').replace(/[\\\/:*?"<>|\s\u0000-\u001f]/g, '_').slice(0, n || 20) || 'user'; }
+function aiblClip_(s, n) { return String(s || '').replace(/\r/g, '').replace(/\u0000/g, '').slice(0, n); }
+
+function aiblogRun_(body) {
+  try {
+    var who = aiblWho_(body.jwt);
+    if (!who) return { ok: false, code: 'login' };
+    var op = String(body.op || '');
+    if (op === 'add') return aiblAdd_(who, body);
+    if (!who.admin) return { ok: false, code: 'admin' };      // ここから先は 管理者だけ
+    if (op === 'list') return aiblList_(body);
+    if (op === 'read') return aiblRead_(body);
+    if (op === 'trash') return aiblTrash_(body);
+    return { ok: false, code: 'input' };
+  } catch (err) {
+    try { LockService.getScriptLock().releaseLock(); } catch (_e) {}
+    return { ok: false, code: 'error', error: String(err && err.message || err).slice(0, 80) };
+  }
+}
+
+function aiblAdd_(who, body) {
+  if (who.admin) return { ok: true, saved: 0, skipped: 'admin' };     // 管理者の会話は 保存しない
+  var list = Array.isArray(body.entries) ? body.entries.slice(0, AIBL.MAX_ENTRIES) : [];
+  var text = '';
+  var now = new Date();
+  for (var i = 0; i < list.length; i++) {
+    var en = list[i] || {}, u = aiblClip_(en.u, AIBL.MAX_TEXT), a = aiblClip_(en.a, AIBL.MAX_TEXT);
+    if (!u && !a) continue;
+    var ts = Utilities.formatDate(en.t ? new Date(Number(en.t) || now.getTime()) : now, AIBL.TZ, 'yyyy-MM-dd HH:mm:ss');
+    text += '[' + ts + '] 経路:' + aiblSafe_(en.path || 'cloud', 8) + '\n';
+    if (u) text += 'ユーザー: ' + u + '\n';
+    if (a) text += 'AI: ' + a + '\n';
+    text += '----------------------------------------\n';
+  }
+  if (!text) return { ok: true, saved: 0 };
+  var uid8 = who.uid.replace(/[^A-Za-z0-9]/g, '').slice(0, 8);
+  var day = Utilities.formatDate(now, AIBL.TZ, 'yyyyMMdd');
+  var name = day + '_' + aiblSafe_(body.name, 16) + '_' + uid8 + '.txt';
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var folder = aiblFolder_(), it = folder.getFilesByName(name), file = it.hasNext() ? it.next() : null;
+    if (!file) {
+      file = folder.createFile(name, '■ AIbot 会話ログ（管理者以外の会話・文字だけ）\n■ 利用者: ' + aiblClip_(body.name, 40) + '  ID: ' + who.uid + '\n■ 日付: ' + day + '\n========================================\n', 'text/plain');
+    }
+    var old = file.getBlob().getDataAsString('UTF-8');
+    if (old.length < AIBL.MAX_FILE) file.setContent(old + text);
+    aiblClean_();
+  } finally { lock.releaseLock(); }
+  return { ok: true, saved: list.length };
+}
+
+// 古いログを ごみ箱へ（1日1回）
+function aiblClean_() {
+  var p = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), AIBL.TZ, 'yyyyMMdd');
+  if (p.getProperty('AIBL_CLEAN') === day) return;
+  p.setProperty('AIBL_CLEAN', day);
+  var keep = Number(p.getProperty('LOG_KEEP_DAYS') || AIBL.KEEP_DEFAULT); if (!(keep >= 1)) keep = AIBL.KEEP_DEFAULT;
+  var limit = Utilities.formatDate(new Date(Date.now() - keep * 86400000), AIBL.TZ, 'yyyyMMdd');
+  var it = aiblFolder_().getFiles(), n = 0;
+  while (it.hasNext() && n < AIBL.SCAN_MAX) { var f = it.next(); n++; var m = /^(\d{8})_/.exec(f.getName()); if (m && m[1] < limit) f.setTrashed(true); }
+}
+
+function aiblList_(body) {
+  var q = String(body.q || '').slice(0, 40), it = aiblFolder_().getFiles(), rows = [], n = 0;
+  while (it.hasNext() && n < AIBL.SCAN_MAX) {
+    var f = it.next(); n++;
+    var nm = f.getName(); if (!/^\d{8}_.+\.txt$/.test(nm)) continue;
+    if (q && nm.indexOf(q) < 0) continue;
+    rows.push({ name: nm, size: f.getSize(), updated: f.getLastUpdated().getTime() });
+  }
+  rows.sort(function (a, b) { return a.name < b.name ? 1 : a.name > b.name ? -1 : 0; });
+  return { ok: true, files: rows.slice(0, AIBL.LIST_MAX), total: rows.length };
+}
+function aiblFind_(name) {
+  name = String(name || '');
+  if (!/^\d{8}_[^\\\/]+\.txt$/.test(name) || name.length > 120) return null;
+  var it = aiblFolder_().getFilesByName(name);
+  return it.hasNext() ? it.next() : null;
+}
+function aiblRead_(body) {
+  var f = aiblFind_(body.name); if (!f) return { ok: false, code: 'nofile' };
+  var t = f.getBlob().getDataAsString('UTF-8');
+  return { ok: true, name: f.getName(), text: t.slice(0, AIBL.READ_MAX), cut: t.length > AIBL.READ_MAX };
+}
+function aiblTrash_(body) {
+  var f = aiblFind_(body.name); if (!f) return { ok: false, code: 'nofile' };
+  f.setTrashed(true); return { ok: true };
+}
+
 function doGet(e) {
   if (typeof pwaxGet_ === 'function') { var pg = pwaxGet_(e && e.parameter); if (pg) return pg; }   // アプリ化追加分（?action=pwa&op=notice）
+  if (typeof dlyxGet_ === 'function') { var dg = dlyxGet_(e && e.parameter); if (dg) return dg; }   // 今日のチャレンジ（?action=daily&op=board）
+  if (typeof bgmxGet_ === 'function') { var bg = bgmxGet_(e && e.parameter); if (bg) return bg; }   // ゲームの BGM（Googleドライブの chat保存/game_bgm。?action=bgm&op=list）
   if (typeof hubxGet_ === 'function') { var h = hubxGet_(e && e.parameter); if (h) return h; }   // ハブ追加分（?action=ci など）
   return out_({ ok: true, name: 'AIbot' });
 }

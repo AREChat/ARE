@@ -9,7 +9,7 @@ const POST_REACTIONS_ALL = ["👍","👎","👏","🙌","👐","🤲","🙏","�
 //   ・投稿（post_reactions の CHECK）… 6種 ／ チャット（toggle_reaction）… 8種
 //   ・sql/reaction_emoji_v1.sql を データベースに 流したら、REACTION_WIDE を true にすると 全種類（POST_REACTIONS_ALL）が 使える
 //   ・ずれは node tools/check-reaction-emoji.js で 見つかる
-const REACTION_WIDE = false;
+const REACTION_WIDE = true;
 const POST_REACTIONS_OK = ["👍","❤️","😂","😮","😢","🎉"];
 const MSG_REACTIONS_OK = ["👍","❤️","😂","😮","😢","🙏","🎉","👀"];
 const POST_PICK_LIST = REACTION_WIDE ? POST_REACTIONS_ALL : POST_REACTIONS_OK;

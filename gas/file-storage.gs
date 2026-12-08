@@ -1,3 +1,9 @@
+/*
+ * ⚠ 消さないでください（DO NOT DELETE）
+ * このファイルは GitHub から削除・移動・名前変更をしないでください。
+ * 理由：Google Apps Script（GAS）の元ファイル（正本）です。Apps Script へは手で貼ってデプロイするので、ここが無くなると 更新・復元・テストができません。
+ * 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
+ */
 /**
  * ファイル保存（Google Apps Script）― ARE のファイル・写真・動画・音声は、ぜんぶ ここ（Googleドライブ）に置きます
  *

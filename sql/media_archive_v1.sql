@@ -1,3 +1,7 @@
+-- ⚠ 消さないでください（DO NOT DELETE）
+-- このファイルは GitHub から削除・移動・名前変更をしないでください。
+-- 理由：Supabase に実行した SQL の記録（正本）です。データベースを作りなおす・確認するときに必要です。
+-- 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
 -- 画像（チャット・投稿・ストーリー・アイコン）を、見えたまま Google ドライブへ移すための SQL（media_archive_v1）
 -- ・private.media_archive_targets_v1()  … 移す対象（Supabase の Storage に残っていて、いまどこかで使われている画像）の一覧
 -- ・private.media_archive_apply_v1(bucket, path, drive_id) … 使われている場所を ドライブの URL に書きかえる（メッセージ・投稿・予約投稿・ストーリー・アイコン）

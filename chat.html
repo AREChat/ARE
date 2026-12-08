@@ -1,5 +1,11 @@
 
 <!DOCTYPE html>
+<!--
+  ⚠ 消さないでください（DO NOT DELETE）
+  このファイルは GitHub から削除・移動・名前変更をしないでください。
+  理由：チャット本体のページです。
+  消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
+-->
 <html lang="ja" data-i18n-nopicker translate="no">
 <head>
 <meta charset="UTF-8">
@@ -12,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ARE">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://*.googleusercontent.com https://drive.google.com https://tile.openstreetmap.org https://*.hf.space https://*.huggingface.co https://huggingface.co; media-src 'self' blob: https://*.supabase.co https://drive.google.com https://docs.google.com https://*.googleusercontent.com https://*.hf.space https://*.huggingface.co https://huggingface.co; connect-src 'self' https://cdn.jsdelivr.net https://api.frankfurter.dev https://*.supabase.co wss://*.supabase.co https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://huggingface.co https://*.huggingface.co https://*.hf.space wss://*.hf.space; font-src 'self' data:; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://drive.google.com; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com https://*.googleusercontent.com https://drive.google.com https://tile.openstreetmap.org https://*.hf.space https://*.huggingface.co https://huggingface.co; media-src 'self' blob: https://*.supabase.co https://drive.google.com https://docs.google.com https://*.googleusercontent.com https://*.hf.space https://*.huggingface.co https://huggingface.co; connect-src 'self' http://127.0.0.1:* http://localhost:* https://*.trycloudflare.com https://*.ts.net https://*.ngrok-free.app https://*.ngrok.app https://cdn.jsdelivr.net https://api.frankfurter.dev https://*.supabase.co wss://*.supabase.co https://script.google.com https://script.googleusercontent.com https://www.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://huggingface.co https://*.huggingface.co https://*.hf.space wss://*.hf.space; font-src 'self' data:; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://drive.google.com; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <script src="./guard.js"></script>
 <script src="./install-capture.js"></script>
@@ -22,12 +28,12 @@
 <title>ARE | チャット</title>
 <!-- 読み込みを速くする：データ置き場（Supabase）への接続の準備を、ページの読み込みと同時に始める -->
 <link rel="preconnect" href="https://kzrrnuzzvwijujhlbtln.supabase.co" crossorigin>
-<link rel="stylesheet" href="./chat.css?v=ec06361339">
+<link rel="stylesheet" href="./chat.css?v=223dc2b3f8">
 </head>
 <body>
 <div class="app" id="app">
     <nav class="rail" id="rail" aria-label="メインメニュー">
-        <div class="rail-logo">ARE</div>
+        <div class="rail-logo" id="railSig"></div>
         <button class="rail-btn active" data-tab="chats" type="button"><span class="ico">💬</span><span>チャット</span></button>
         <button class="rail-btn" data-tab="users" type="button"><span class="ico">👥</span><span>ユーザー</span></button>
         <button class="rail-btn" data-tab="posts" data-feature="posts" type="button"><span class="ico">📷</span><span>投稿</span></button>
@@ -75,6 +81,7 @@
                 <button class="admin-card more-item" data-extra="chatbot" data-feature="extras" type="button">🙋 AIチャットボット<small class="meta">よくある質問に自動で答えます</small></button>
                 <button class="admin-card more-item" data-extra="weather" data-feature="extras" type="button">☀️ 天気予報<small class="meta">地名で検索・7日間の予報</small></button>
                 <button class="admin-card more-item" data-extra="transit" data-feature="extras" type="button">🚆 交通情報<small class="meta">乗換案内・運行状況</small></button>
+                <button class="admin-card more-item" id="fbItem" data-extra="feedback" type="button">✉ 意見箱<small class="meta">ほしい機能・不具合を 匿名で 送れます</small></button>
             </div>
             <div class="pane pane-posts">
                 <div class="post-composer">
@@ -179,8 +186,8 @@
 <script defer src="vendor/supabase/supabase-js-2.45.4.umd.js"></script>
 <!-- 下の chat.bundle.js は tools/chat-bundle-sources.txt の JS をまとめたもの。JS を直したら  node tools/build-bundle.js  で作り直す -->
 <script src="shared/are-intruder.js"></script>
-<script defer src="./chat.bundle.js?v=3e36e4ae31"></script>
-<script defer src="./are-pwa.js" data-app="chat" data-show="1"></script><script defer src="./protect.js"></script>
+<script defer src="./chat.bundle.js?v=8fe62ca5e4"></script>
+<script defer src="./are-pwa.js" data-app="chat" data-show="1"></script><script defer src="./are-feedback.js" data-app="chat"></script><script defer src="./protect.js"></script>
 <script defer src="shared/are-pad.js"></script>
 <script src="shared/are-offline.js" defer></script>
 </body>

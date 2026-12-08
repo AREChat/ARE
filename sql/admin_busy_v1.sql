@@ -1,3 +1,7 @@
+-- ⚠ 消さないでください（DO NOT DELETE）
+-- このファイルは GitHub から削除・移動・名前変更をしないでください。
+-- 理由：Supabase に実行した SQL の記録（正本）です。データベースを作りなおす・確認するときに必要です。
+-- 消してしまったときは、git の履歴から戻せます（git log --diff-filter=D -- <このファイルのパス>）。
 -- 管理者は、いつでも「取り込み中」（busy）にする。
 --  ・set_my_presence：管理者（private.user_roles の role='admin'）が online / away / in_call を送っても、busy として保存する
 --    （offline＝ログアウトだけは そのまま。画面側では、管理者はオフラインのときも「取り込み中」と表示する＝chat-presence.js）

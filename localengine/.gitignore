@@ -1,0 +1,7 @@
+build/
+data/
+!data/.gitkeep
+config/config.json
+*.db
+*.db-wal
+*.db-shm

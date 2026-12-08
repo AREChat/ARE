@@ -40,7 +40,7 @@ function fbListen(){
         let recent = false;
         try{ const last = Number(sessionStorage.getItem("are_fast_reload") || 0); recent = Date.now() - last < 60000; if(idle && !recent) sessionStorage.setItem("are_fast_reload", String(Date.now())); }catch(_e){}
         if(idle && !recent){ location.reload(); return; }
-        try{ showToast("新しい版が入りました。次に開き直すと切り替わります。"); }catch(_e){}
+        try{ if(window.arePwaHint) window.arePwaHint(); else showToast("更新データがあります。右上の「更新」ボタンを押してください。"); }catch(_e){}
     });
 }
 

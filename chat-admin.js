@@ -15,7 +15,7 @@ function attachmentText(content){
 }
 
 async function checkAdmin(){
-    try{ const result = await requireClient().rpc("is_current_user_admin"); feat.isAdmin = result.data === true; }
+    try{ const result = await requireClient().rpc("is_current_user_admin"); feat.isAdmin = result.data === true; try{ if(typeof ngSyncExempt === "function") ngSyncExempt(); }catch(_e){} }
     catch(_e){ feat.isAdmin = false; }
     try{ localStorage.setItem("are_is_admin_ui", feat.isAdmin ? "1" : "0"); }catch(_e){ /* 操作ガイドの表示用。保存できなくても問題なし */ }
     if(typeof emgPaint === "function") emgPaint();

@@ -77,7 +77,7 @@ let rpAdminFilter = "open";
 async function renderAdminReports(client){
     const res = await client.rpc("admin_list_reports", {p_status:rpAdminFilter});
     if(res.error) throw res.error;
-    const filters = '<div class="row" style="justify-content:flex-start">' + [["open", "未対応"], ["done", "対応済み"], ["dismissed", "問題なし"], ["all", "すべて"]].map((f) => '<button type="button" class="' + (rpAdminFilter === f[0] ? "" : "button-secondary") + '" data-rp-filter="' + f[0] + '">' + f[1] + '</button>').join("") + '</div>';
+    const filters = '<div class="row" style="justify-content:flex-start">' + [["open", "未対応"], ["done", "対応済み"], ["dismissed", "問題なし"], ["all", "すべて"]].map((f) => '<button type="button" class="' + (rpAdminFilter === f[0] ? "" : "button-secondary") + '" data-rp-filter="' + f[0] + '">' + f[1] + '</button>').join("") + '</div>' + (res.data.length ? '<div class="row" style="justify-content:flex-start"><button type="button" class="button-secondary" data-rp-del-all="resolved">処理ずみの通報をぜんぶ消す</button><button type="button" class="button-secondary" data-rp-del-all="all">通報をすべて消す</button></div>' : "");
     el.adminBody.innerHTML = filters + (res.data.length ? res.data.map((r) => {
         let snap = "";
         if(r.snapshot){ try{ snap = messageSummary(parseMessageContent(r.snapshot)); }catch(_e){ snap = String(r.snapshot).slice(0, 200); } }
@@ -87,7 +87,7 @@ async function renderAdminReports(client){
             (snap ? '<div class="admin-card" style="white-space:pre-wrap">' + escapeHtml(String(snap).slice(0, 300)) + '</div>' : "") +
             (r.admin_note ? '<div class="meta">管理者メモ：' + escapeHtml(r.admin_note) + '</div>' : "") +
             '<div class="row">' + (r.room_id ? '<button type="button" class="button-secondary" data-admin-room="' + escapeHtml(r.room_id) + '">会話を見る</button>' : "") +
-            (r.status === "open" ? '<button type="button" class="button" data-rp-do="done" data-id="' + escapeHtml(r.id) + '">対応済み</button><button type="button" class="button-secondary" data-rp-do="dismissed" data-id="' + escapeHtml(r.id) + '">問題なし</button>' : '<button type="button" class="button-secondary" data-rp-do="open" data-id="' + escapeHtml(r.id) + '">未対応にもどす</button>') + '</div></div>';
+            (r.status === "open" ? '<button type="button" class="button" data-rp-do="done" data-id="' + escapeHtml(r.id) + '">対応済み</button><button type="button" class="button-secondary" data-rp-do="dismissed" data-id="' + escapeHtml(r.id) + '">問題なし</button>' : '<button type="button" class="button-secondary" data-rp-do="open" data-id="' + escapeHtml(r.id) + '">未対応にもどす</button>') + '<button type="button" class="button-secondary" data-rp-del="' + escapeHtml(r.id) + '">この通報を消す</button></div></div>';
     }).join("") : '<div class="empty-list">該当する通報はありません。</div>');
 }
 
@@ -103,6 +103,33 @@ document.addEventListener("click", (event) => {
             const res = await requireClient().rpc("admin_resolve_report", {p_id:d.dataset.id, p_status:d.dataset.rpDo, p_note:note});
             if(res.error) throw res.error;
             await renderAdmin();
+        }catch(error){ showToast(featError(error)); }
+    })();
+});
+
+// 通報の削除（sql/admin_history_delete_v1.sql が必要）
+document.addEventListener("click", (event) => {
+    const one = event.target.closest && event.target.closest("[data-rp-del]");
+    const all = event.target.closest && event.target.closest("[data-rp-del-all]");
+    if(!one && !all) return;
+    if(!el.adminBody || !el.adminBody.contains(event.target)) return;
+    (async () => {
+        try{
+            let args;
+            if(one){ if(!confirm("この通報を消しますか？（元にもどせません）")) return; args = {p_ids:[one.dataset.rpDel]}; }
+            else{
+                const scope = all.dataset.rpDelAll;
+                if(!confirm(scope === "all" ? "通報を すべて消しますか？（未対応も消えます。元にもどせません）" : "処理ずみ（対応済み・問題なし）の通報を ぜんぶ消しますか？（元にもどせません）")) return;
+                if(scope === "all" && !confirm("本当に ぜんぶ消します。よろしいですか？")) return;
+                args = {p_scope:scope};
+            }
+            const res = await requireClient().rpc("admin_reports_delete_v1", args);
+            if(res.error){
+                const m = String(res.error.message || "");
+                showToast(/does not exist|PGRST202|schema cache|Could not find the function/i.test(m) ? "履歴の削除は、先に sql/admin_history_delete_v1.sql を Supabase で実行してください。" : featError(res.error));
+                return;
+            }
+            showToast((res.data || 0) + "件 消しました。"); await renderAdmin();
         }catch(error){ showToast(featError(error)); }
     })();
 });

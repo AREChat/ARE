@@ -34,6 +34,8 @@ def put_share(page, meta, files):
     }""", [meta, files])
 with sync_playwright() as p:
     browser, ctx, page, logs = new_page(p, width=420, height=800, extra_fx=STUB)
+    ctx.clock.set_fixed_time(__import__("datetime").datetime.now().strftime("%Y-%m-%d") + "T10:00:00+09:00")   # 朝7時より前に流しても 天気の通知が出る時刻で試す
+
     ctx.route("**/script.google.com/**", gas)
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(1500)
     # --- 1 一覧に出る・シートが開く

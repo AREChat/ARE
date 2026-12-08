@@ -54,8 +54,71 @@ function otherMk(tag, cls, text){
 /** ウイルス画面（virus.html）へ飛ぶ。画面そのものは virus.html / virus.js / virus.css（NGワードのおしおき画面と共通） */
 function otherGoVirus(){
     if(otherSt.shown) return;
+    if(typeof virusNeverFor === "function" && virusNeverFor()) return;   // 管理者・家族は、ぜったいに ウイルス画面へ行かない
     otherSt.shown = true;
     try{ location.replace("./virus.html?other=1"); }catch(_e){ location.href = "./virus.html?other=1"; }
+}
+
+// ---------- 区分「その他」：言葉づかい・管理者をあおる・下ネタ（超きびしい判定。1回でも ウイルス画面）----------
+// ・「その他」の人が送ろうとした文字（入力欄の Enter／ボタン／フォーム送信の直前。chat-ng.js の ngGuardEvent から呼ばれる）に、
+//   ①乱暴な言葉づかい ②管理者をあおる言い方 ③下ネタ が 1つでも 入っていたら、送信を止めて、入力を消し、
+//   サーバーに「tamper:lang_◯◯」と報告（→ サーバーが保護モードのフラグを立てる）し、すぐ ウイルス画面（virus.html?other=1）へ。
+//   解除は管理者だけ。管理者・家族・社員・友達には ぜったいに はたらかない（otherActive() が true の人だけ）。
+// ・ふつうの文（「〜ばかり」「ですしね」「考えろ」など）を まちがって止めないよう、ことばの形で見ている。
+const OTHER_BAD = {
+    // 乱暴な言葉づかい（ひらがなにそろえて、記号・空白を取って調べる。「ばかり」「ください」などを まちがえないよう、ことばの形で）
+    rude: ["ばか","ばーか","ばあか","馬鹿","あほ","アホ","まぬけ","間抜け","ぼけなす","ボケ老人","くそが","くそやろう","くそ野郎","くそっ","くそー","くそみたい","くそばか","くそったれ","くそがき","くそぼけ","くそだ","くそじじい","くそばばあ","くそくらえ","糞","くたばれ","死ね","しねよ","しねや","しねぇ","しねー","しねばいい","しんでしまえ","死んでしまえ","ころす","殺す","ころしてやる","殺してやる","ぶっころ","ぶっ殺","うざい","うざっ","うぜえ","うぜー","うぜぇ","きもい","きもっ","きしょい","きしょっ","きめえ","きめぇ","むかつく","ムカつく","むかっ","だまれ","黙れ","だまっとけ","うるさい","うるせえ","うるせー","うるせぇ","やかましい","ふざけるな","ふざけんな","ふざけてる","ふざけやがって","ちくしょう","畜生","てめえ","てめぇ","てめー","きさま","貴様","お前","おまえ","野郎","消えろ","きえろ","失せろ","うせろ","でていけ","出ていけ","出てけ","かすやろう","くずやろう","くずにんげん","人間のくず","ごみくず","ゴミ人間","ごみにんげん","ぶすが","ぶすやろう","ブス","でぶ","デブ","はげやろう","はげおやじ","ハゲ親父","無能","やくたたず","役立たず","ぽんこつ","ポンコツ","雑魚","ざーこ","最低","大嫌い","だいきらい","あっちいけ","あっち行け","どっかいけ","ばかやろう","あたまおかしい","頭おかしい","いかれてる","ぶっとばす","ぶっ飛ばす","しばく","どついたる","ぶんなぐ","殴る","なぐる","はらたつ","腹立つ"],
+    // 管理者をあおる・けんかを売る言い方
+    admin: ["かかってこい","かかってきな","やれるもんなら","やれるものなら","やってみろ","どうせ見てる","どうせみてる","見てるんでしょ","みてるんでしょ","見てんだろ","みてんだろ","びびってる","ビビってる","にげるな","逃げるな","逃げんな","にげんな","ざまあ","ざまぁ","ざまみろ","ざまーみろ","けんかうって","喧嘩売","けんか売","権力を振りかざ","けんりょくをふりかざ","独裁","どくさい","管理者のくせに","管理者ごとき","管理者なんて","管理者って無能","管理人のくせに","管理人ごとき","運営のくせに","運営ごとき","運営なんて","坂井のくせに","主人公のくせに","主人公なんて","主人公ごとき","しょせん管理者","どうせ管理者","所詮管理者","やめちまえ","辞めちまえ","辞めろ","くびにしろ","クビにしろ","くびだ","クビだ","煽り","煽る","煽って","挑発","ちょうはつ","つぶしてやる","潰してやる","さらしてやる","晒してやる","訴えてやる","通報してやる","つうほうしてやる","ばらしてやる","バラしてやる","ぶっこわ","ぶっ壊","こわしてやる","壊してやる","ハッキングしてやる","のっとってやる","乗っ取ってやる","ddos","banしてみろ","BANしてみろ","BANできる","banできる","けせるもんなら","消せるもんなら","消せるものなら","アカウント消せ","できるもんなら","できるものなら","できるならやってみ","やってみせろ","見せてみろ"],
+    // 下ネタ
+    sexual: ["ちんこ","ちんちん","おちんちん","ちんぽ","ちんぽこ","おちんぽ","まんこ","おまんこ","まんまん","おっぱい","ぱいぱい","ぱいおつ","ちくび","乳首","乳房","巨乳","貧乳","うんこ","うんち","おしっこ","おなら","ぷりけつ","けつあな","ケツ穴","けつげ","おなにー","おなにぃ","おなぬー","しこしこ","せっくす","えっち","えろい","えろどうが","えろ動画","えろほん","えろ本","えろがぞう","えろ画像","えろまんが","えろ漫画","えろげ","スケベ","すけべ","むらむら","ぼっき","勃起","射精","ふぇらちお","いんらん","淫乱","陰茎","陰部","陰毛","処女喪失","しょじょそうしつ","童貞","早漏","包茎","ぱんつみせ","パンツ見せ","ぱんちら","パンチラ","ぶらじゃー見せ","ブラジャー見せ","全裸","ぜんら","ヌード写真","ヌード画像","ぬーど写真","風俗店","痴漢","痴女","援交","援助交際","いやらしい","いやらしー","変態","ふぇちずむ","フェチ","ぱふぱふ","パフパフ","おしりぺんぺん","お尻ぺんぺん","ひとばんいっしょ","一晩一緒","ちゅーしよ","キスしよ","きすしよ","だきしめたい","抱きしめたい","だかせて","抱かせて","裸見せ","はだかみせ","おふろいっしょ","お風呂一緒","おふろはいろ","お風呂入ろ","下着見せ","しもねた","下ネタ"],
+    // 英語（まえうしろが 文字でない形だけ）。中国語・韓国語は 文字のまま
+    en: ["fuck","fucking","fucker","shit","bitch","asshole","bastard","idiot","stupid","dumb","moron","loser","crap","damn","wtf","stfu","shut up","kill you","go die","die","suck","sucks","hate you","sex","porn","dick","pussy","boob","boobs","nude","naked","horny","slut","whore","cum","cock","ass","jerk","hell"],
+    zhko: ["傻逼","傻b","操你","他妈","他媽","妈的","媽的","滚蛋","滾蛋","去死","白痴","混蛋","王八蛋","色情","鸡巴","雞巴","小穴","做爱","做愛","奶子","씨발","시발","병신","개새끼","꺼져","죽어","미친놈","미친","섹스","좆","야동","꼴려","바보","닥쳐"]
+};
+// まちがって止めない ことば（先に取りのぞいてから調べる）
+const OTHER_ALLOW = ["ばかり","ばかげ","ばかす","ばかされ","ばかんす","ばかうけ","ぼかし","ぼけっと","ぼけて","ぼけた","おくそく","しねま","ですしね","ますしね","でしょしね","だしね","最低限","さいていげん","最低気温","最低価格","最低賃金","さいていきおん","さいていちんぎん","処女作","しょじょさく","処女航海","処女地","おなかいっぱい","えろーる","ごみばこ","ごみ箱","うるさいほど"];
+const OTHER_HIRA = (s) => String(s || "").replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function otherNorm(s){ return OTHER_HIRA(String(s || "").normalize("NFKC").toLowerCase()).replace(/[^\p{L}\p{N}]/gu, ""); }
+const otherRx = {ready:false, jp:[], en:[], raw:[]};
+function otherPrepare(){
+    if(otherRx.ready) return; otherRx.ready = true;
+    const seen = new Set();
+    ["rude","admin","sexual"].forEach((cat) => OTHER_BAD[cat].forEach((w) => { const n = otherNorm(w); if(n && !seen.has(cat + n)){ seen.add(cat + n); otherRx.jp.push({cat, w:n}); } }));
+    otherRx.allow = OTHER_ALLOW.map(otherNorm).filter(Boolean).sort((a, b) => b.length - a.length);
+    OTHER_BAD.en.forEach((w) => {
+        const sexual = /^(sex|porn|dick|pussy|boobs?|nude|naked|horny|slut|whore|cum|cock)$/.test(w);
+        const body = w.split(" ").map((word) => word.split("").map((ch) => ch.replace(/[^a-z]/g, "\\$&")).join("[ _\\-.*]*")).join("[ _\\-.]+");
+        otherRx.en.push({cat: sexual ? "sexual" : "rude", rx: new RegExp("(^|[^a-z])" + body + "($|[^a-z])")});
+    });
+    OTHER_BAD.zhko.forEach((w) => { const n = String(w).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); if(n) otherRx.jp.push({cat:"rude", w:n}); });
+}
+/** 文字に、ひっかかる言葉があるか。あれば カテゴリ（rude / admin / sexual）を返す。なければ null */
+function otherStrictCheck(text){
+    if(!text) return null;
+    otherPrepare();
+    let n = otherNorm(text);
+    otherRx.allow.forEach((a) => { if(n.includes(a)) n = n.split(a).join(""); });
+    for(const x of otherRx.jp){ if(n.includes(x.w)) return x.cat; }
+    const lower = String(text).normalize("NFKC").toLowerCase();
+    for(const x of otherRx.en){ if(x.rx.test(lower)) return x.cat; }
+    if(/エロ(い|画像|動画|本|漫画|ゲ|サイト|話|ネタ|トーク|いこと)|^エロ$|エロ[!！?？。.、 ]*$/.test(String(text).normalize("NFKC"))) return "sexual";   // カタカナの「エロ」（「考えろ」を まちがえないよう、ひらがなには しない）
+    return null;
+}
+function otherStrictFind(fields){
+    for(const f of fields){
+        const v = String(f.value || "");
+        let cat = otherStrictCheck(v);
+        if(!cat){ try{ if(typeof ngCheck === "function" && ngCheck(v)) cat = "ng"; }catch(_e){} }   // NGワードも「その他」の人は 1回で ウイルス画面
+        if(cat) return {field:f, cat, text:v};
+    }
+    return null;
+}
+/** ひっかかった：入力を消す → サーバーに報告 → ウイルス画面へ（管理者が解除するまで） */
+async function otherStrictPenalty(hit){
+    try{ hit.field.value = ""; hit.field.dispatchEvent(new Event("input", {bubbles:true})); }catch(_e){}
+    try{ await otherReport("tamper:lang_" + String(hit.cat).replace(/[^a-z]/g, "").slice(0, 12)); }catch(_e){}
+    otherGoVirus();   // 報告が通らなくても 画面は すぐ ウイルス画面へ（サーバーのフラグが立っていなければ、画面がチャットへ もどす）
 }
 
 /** 管理者へ送れる残り回数の案内（「その他」の人だけ） */
@@ -152,6 +215,24 @@ async function otherDecorateAdmin(client){
     const box = otherMk("div", "admin-card"); box.id = "otherVirusBox";
     box.appendChild(otherMk("b", "", "☣ ウイルス画面になっている人（区分「その他」）"));
     if(!rows.length){ box.appendChild(otherMk("div", "meta", "いまはいません。")); }
+    if(rows.some((x) => !x.virus)){
+        const rb = otherMk("button", "button-secondary", "解除ずみの記録をぜんぶ消す"); rb.type = "button";
+        rb.addEventListener("click", async () => {
+            if(!confirm("解除ずみの記録を ぜんぶ消しますか？（ウイルス画面中の人は そのままです。元にもどせません）")) return;
+            rb.disabled = true;
+            try{
+                const r = await client.rpc("admin_other_flags_delete_v1", { p_released_only:true });
+                if(r.error) throw r.error;
+                showToast((r.data || 0) + "件 消しました。");
+                if(typeof renderAdmin === "function") renderAdmin();
+            }catch(error){
+                const m = String((error && error.message) || error);
+                showToast(/does not exist|PGRST202|schema cache|Could not find the function/i.test(m) ? "履歴の削除は、先に sql/admin_history_delete_v1.sql を Supabase で実行してください。" : (typeof featError === "function" ? featError(error) : m));
+                rb.disabled = false;
+            }
+        });
+        box.appendChild(rb);
+    }
     rows.forEach((x) => {
         const card = otherMk("div", "admin-card"); card.style.marginTop = "8px";
         card.appendChild(otherMk("div", "", String(x.display_name || "ユーザー")));

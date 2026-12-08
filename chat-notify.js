@@ -138,9 +138,9 @@ function nfLabel(n){ return n > 99 ? "99+" : String(n); }
 function nfTotal(){ return Object.values(feat.unread).reduce((a, b) => a + b, 0); }
 
 /** アプリのアイコンの右上に出す未読件数（アプリとして入れたとき。件数は、閉じている間にも通知で増える） */
-function nfAppBadge(total){
+function nfAppBadge(total, force){
     try{
-        if(nf.lastAppBadge === total) return; nf.lastAppBadge = total;
+        if(nf.lastAppBadge === total && !force) return; nf.lastAppBadge = total;
         if(total > 0 && navigator.setAppBadge) navigator.setAppBadge(Math.min(total,999)).catch(() => {});
         else if(!total && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
         if(window.caches) caches.open("are-prefs").then((c) => c.put(new URL("are-badge.json", location.href).href, new Response(JSON.stringify({n: Math.min(total,999), t: Date.now()}), {headers: {"Content-Type": "application/json"}}))).catch(() => {});
@@ -248,6 +248,63 @@ function nfOnInsert(m){
     nfPopup(room, m);
 }
 
+// ===== 「編集したよ」「アップしたよ」のお知らせ（sql/notice_events_v1.sql が必要。なければ何も起きない）=====
+// ・メッセージの編集／投稿・ストーリーズのアップロード・編集 → 見られる人の画面にポップアップ（＋音）。ブラウザの通知が許可されていて画面を見ていないときは、ブラウザの通知も出す
+// ・管理者が編集したときは、サーバー側で お知らせ自体が作られない（管理者かどうかは 画面には出ない）
+// ・ブロック・ミュートした相手／しずかモード中は 出さない。ストーリーズを まとめて何枚も上げたときは、45秒に1回だけ
+const NF_NOTICE = {
+    msg_edit: {title: "✏️ メッセージの編集", text: "{name}さんがメッセージを編集しました"},
+    post_new: {title: "📝 投稿", text: "{name}さんが投稿をアップロードしました"},
+    post_edit: {title: "📝 投稿の編集", text: "{name}さんが投稿を編集しました"},
+    story_new: {title: "📖 ストーリーズ", text: "{name}さんがストーリーズをアップロードしました"},
+    story_edit: {title: "📖 ストーリーズの編集", text: "{name}さんがストーリーズを編集しました"}
+};
+nf.noticeLast = {}; nf.noticeNames = {};
+async function nfNoticeName(uid){
+    let p = feat.known && feat.known.get(uid);
+    if(!p && nf.noticeNames[uid] === undefined){
+        nf.noticeNames[uid] = null;
+        try{
+            const r = await requireClient().from(TABLES.profiles).select("*").eq("id", uid).maybeSingle();
+            if(r && r.data){ p = r.data; if(feat.known) feat.known.set(uid, p); }
+        }catch(_e){ /* 名前が取れなくても 知らせる */ }
+    }
+    return p ? profileDisplayName(p) : T("だれか");
+}
+async function nfOnNotice(row){
+    try{
+        if(!row || !NF_NOTICE[row.kind] || !state.user || row.actor_id === state.user.id) return;
+        if(nfSilencedSender(row.actor_id)) return;
+        if(typeof quietActive === "function" && quietActive()) return;
+        const key = row.kind + ":" + row.actor_id, now = Date.now();
+        if(nf.noticeLast[key] && now - nf.noticeLast[key] < 45000) return;
+        nf.noticeLast[key] = now;
+        const def = NF_NOTICE[row.kind], name = await nfNoticeName(row.actor_id);
+        const title = T(def.title), body = T(def.text, {name});
+        const go = () => {
+            try{
+                if(row.kind === "msg_edit") nfOpenRoom(row.room_id);
+                else if(row.kind.indexOf("story") === 0 && typeof openStory === "function") openStory();
+                else if(typeof setTab === "function") setTab("posts");
+            }catch(_e){ /* 開けなくても 続ける */ }
+        };
+        if(typeof alPopup === "function") alPopup(title, body, go, 7000);
+        try{ if(typeof alPlay === "function") alPlay("msg"); }catch(_e){ /* 音が出なくても続ける */ }
+        if("Notification" in window && Notification.permission === "granted" && document.hidden){
+            try{ const n = new Notification("ARE：" + title, {body, tag:"notice-" + row.kind + "-" + row.actor_id, icon:"icon-192.png"}); n.onclick = () => { window.focus(); go(); n.close(); }; }catch(_e){ /* 通知できない端末 */ }
+        }
+    }catch(error){ console.warn("[ARE notice]", error); }
+}
+function nfSubscribeNotices(){
+    try{
+        const ch = requireClient().channel("are-notices");
+        ch.on("postgres_changes", {event:"INSERT", schema:"public", table:"notice_events"}, (payload) => nfOnNotice(payload.new)).subscribe((status) => {
+            // SQL をまだ流していない（表がない）ときは、つづけて つなぎ直そうとしないで やめる
+            if(status === "CHANNEL_ERROR" || status === "TIMED_OUT"){ try{ requireClient().removeChannel(ch); }catch(_e){} }
+        });
+    }catch(_e){ /* お知らせが使えなくても、ほかは ふつうに動く */ }
+}
+
 function initNotify(){
     nfLoad();
     nf.baseTitle = document.title.replace(/^\(\d+\)\s*/, "");
@@ -260,12 +317,16 @@ function initNotify(){
         if(ids !== nf.rooms){ nf.rooms = ids; nfRecount(); }
     };
     addRoomHook((room) => { if(room) nfMarkSeen(room.id); });
+    // スマホは、アプリを離れるとき（ホームへ戻る・切りかえる）に、アイコンの数字をもう一度つけ直す（OS側で消えていることがあるため）
+    const nfReBadge = () => { try{ nfAppBadge(nfTotal(), true); }catch(_e){} };
+    window.addEventListener("pagehide", nfReBadge);
     document.addEventListener("visibilitychange", () => {
-        if(document.hidden) return;
+        if(document.hidden){ nfReBadge(); return; }
         if(state.currentRoom) nfMarkSeen(state.currentRoom.id);
         nfRecount();
     });
     requireClient().channel("are-inbox").on("postgres_changes", {event:"INSERT", schema:"public", table:TABLES.messages}, (payload) => nfOnInsert(payload.new)).subscribe();
+    nfSubscribeNotices();
     feat.timers.push(setInterval(() => { if(!document.hidden) nfRecount(); }, 60000));   // 取りこぼし対策
     // ===== 未読の同期：ほかの端末で読んだら、この端末の未読も消える =====
     // ① サーバーの変更通知：自分の last_read_at が変わったら すぐ反映（sql/read_sync_v1.sql で通知を有効にしてある）

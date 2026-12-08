@@ -33,9 +33,9 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_selector("#roomList"); page.wait_for_timeout(2500)
     check("4 見たおしらせは 二度と出ない", page.evaluate("()=>!document.getElementById('arePwaNotice')"))
     pill = page.evaluate("()=>{const b=document.getElementById('arePwaUpd');return b?b.innerText:''}")
-    check("5 版の番号が かわると「新しい版があります」が 出る", "新しい版があります" in pill and "更新する" in pill, pill)
-    page.evaluate("()=>[...document.querySelectorAll('#arePwaUpd button')].find(b=>b.textContent==='あとで').click()")
-    check("6 「あとで」で 閉じる", page.evaluate("()=>!document.getElementById('arePwaUpd')"))
+    check("5 版の番号が かわると「右上の 更新ボタンを 押してください」と 知らせる（ボタンつきの 帯は 出さない）", "更新データがあります" in pill and "右上" in pill and "更新ボタン" not in pill.replace("「更新」ボタン", "") and page.evaluate("()=>document.querySelectorAll('#arePwaUpd button').length")==0 and page.evaluate("()=>document.getElementById('refreshRoomsButton').classList.contains('are-upd-hint')"), pill)
+    page.evaluate("()=>document.getElementById('arePwaUpd').click()")
+    check("6 さわると 帯が 閉じる", page.evaluate("()=>!document.getElementById('arePwaUpd')"))
     # URLが 空（いまの本番と同じ：pwa-config.json が {"url": ""}）のとき
     br2, ctx2, pg0, logs2 = new_page(p, width=420, height=800)
     pg0.goto(BASE + "/chat.html"); pg0.wait_for_selector("#roomList"); pg0.wait_for_timeout(2500)

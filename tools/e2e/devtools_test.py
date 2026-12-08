@@ -1,54 +1,60 @@
-import sys, os, time, json
+import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from h import *
+# 開発者ツールを開いたら、管理者・家族「以外」は 必ず ウイルス画面（virus-dev.html）へ飛ぶ（2026-12-07 作りなおし）
 srv = ensure_server()
 res = []
 def check(n, ok, note=""):
     res.append(bool(ok)); print(("OK  " if ok else "NG  ") + n + ((" : " + str(note)) if note else ""))
-def veil(page):
-    try: return page.evaluate("!!document.getElementById('dtVeil')")
-    except Exception: return None
-def normal(page):
-    try: return page.evaluate("!document.getElementById('dtVeil') && document.body.children.length>3")
+def on_virus(page):
+    try: return "virus-dev.html" in page.url
     except Exception: return False
+def wait_virus(page, secs):
+    t = time.time()
+    while time.time() - t < secs:
+        if on_virus(page): return True
+        page.wait_for_timeout(150)
+    return on_virus(page)
+def why(page):
+    try: return page.url.split("why=")[1].split("&")[0]
+    except Exception: return ""
+PAGE = "/chat.html"
 with sync_playwright() as p:
-    # ---- 1) 一時停止（デバッガ）で見つける ----
+    # 1) ふだんは飛ばない
     browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
-    page.goto(BASE + "/chat.html"); page.wait_for_timeout(4000)
-    check("ふだんは、画面が消えない（誤反応なし）", normal(page))
-    cdp = ctx.new_cdp_session(page)
-    paused = []
-    def on_paused(_e):
-        paused.append(1); time.sleep(0.35)
-        try: cdp.send("Debugger.resume")
-        except Exception: pass
-    cdp.on("Debugger.paused", on_paused)
-    cdp.send("Debugger.enable")
-    page.wait_for_timeout(3500)
-    kids = page.evaluate("document.body.children.length") if veil(page) else -1
-    check("開いたと見なして、画面の中身を消す", veil(page) is True and kids == 0, "veil=%s bodyChildren=%s pauses=%d" % (veil(page), kids, len(paused)))
-    # ---- 2) 消した画面を、開発者ツールで元に戻そうとしても、すぐ消しなおす ----
-    page.evaluate("document.getElementById('dtVeil').remove()"); page.wait_for_timeout(300)
-    check("覆い（メッセージ）を消しても、すぐ出なおす", veil(page) is True)
-    page.evaluate("document.getElementById('dtVeil').style.cssText='display:none'"); page.wait_for_timeout(300)
-    vis = page.evaluate("(()=>{const v=document.getElementById('dtVeil');const r=v.getBoundingClientRect();return getComputedStyle(v).display!=='none'&&r.width>500&&r.height>500})()")
-    check("覆いを見えなくしても、すぐ見えなおす", vis is True)
-    page.evaluate("document.body.appendChild(Object.assign(document.createElement('div'),{id:'leak',textContent:'secret'}));document.documentElement.appendChild(Object.assign(document.createElement('main'),{id:'leak2',textContent:'x'}))"); page.wait_for_timeout(300)
-    check("あとから足した部品も、すぐ取りのぞく", page.evaluate("!document.getElementById('leak') && !document.getElementById('leak2')"))
-    page.evaluate("document.body.remove()"); page.wait_for_timeout(300)
-    check("body を消されても、覆いは残る", veil(page) is True)
-    cdp.send("Debugger.disable")
-    page.wait_for_timeout(5500)
-    try:
-        page.wait_for_load_state("load", timeout=8000)
-        back = normal(page)
-    except Exception:
-        back = False
-    check("閉じると、自動で もとの画面に もどる", back)
+    page.goto(BASE + PAGE); page.wait_for_timeout(4500)
+    check("1 ふだんは、ウイルス画面へ飛ばない（誤反応なし）", not on_virus(page) and page.evaluate("!document.getElementById('dtVeil')"), page.url)
+    # 2) F12 / Ctrl+Shift+I
+    page.keyboard.press("F12")
+    check("2 F12 で ウイルス画面へ飛ぶ", wait_virus(page, 3) and why(page) == "key", page.url)
+    # 9) ウイルス画面：しばらくして『ごめんなさい』→ もとの画面
+    page.wait_for_timeout(8800)
+    page.evaluate("document.getElementById('vxSorry').click()"); page.wait_for_timeout(2000)
+    check("3 『ごめんなさい』を おすと もとの画面へ もどる", PAGE in page.url and not on_virus(page), page.url)
+    page.keyboard.press("Control+Shift+KeyI")
+    check("4 Ctrl+Shift+I でも ウイルス画面へ", wait_virus(page, 3))
     browser.close()
 
-    # ---- 3) 「ブレークポイントを無効にする」をされても、コンソールのおとりで見つける ----
-    #   （一時停止は すぐ再開＝止まらない。かわりに、開発者ツールが するように、コンソールに出た「おとり」の中身を読みに来る動きをまねる）
+    # 5) 管理者・家族（are_dev_exempt=1）は 飛ばない
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    ctx.add_init_script("try{localStorage.setItem('are_dev_exempt','1')}catch(e){}")
+    page.goto(BASE + PAGE); page.wait_for_timeout(3000); page.keyboard.press("F12"); page.wait_for_timeout(1500)
+    check("5 管理者・家族は F12 でも 飛ばない", not on_virus(page), page.url)
+    browser.close()
+
+    # 6) 一時停止（デバッガ）を見つけて 飛ぶ
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    page.goto(BASE + PAGE); page.wait_for_timeout(3500)
+    cdp = ctx.new_cdp_session(page)
+    def on_paused(_e):
+        time.sleep(0.35)
+        try: cdp.send("Debugger.resume")
+        except Exception: pass
+    cdp.on("Debugger.paused", on_paused); cdp.send("Debugger.enable")
+    check("6 デバッガの一時停止を見つけて ウイルス画面へ", wait_virus(page, 8), page.url)
+    browser.close()
+
+    # 7) 『ブレークポイントを無効』でも、コンソールのおとりを読まれたら 飛ぶ
     browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False, neutral_console=False)
     cdp = ctx.new_cdp_session(page)
     def resume_now(_e):
@@ -63,45 +69,83 @@ with sync_playwright() as p:
                 except Exception: pass
     cdp.on("Runtime.consoleAPICalled", on_console)
     cdp.send("Runtime.enable"); cdp.send("Debugger.enable")
-    page.goto(BASE + "/chat.html", wait_until="commit"); page.wait_for_timeout(5000)
-    check("ブレークポイントを無効にしても、見つけて消す（おとり）", veil(page) is True, "veil=%s" % veil(page))
+    page.goto(BASE + PAGE, wait_until="commit")
+    check("7 コンソールのおとりを読まれたら ウイルス画面へ", wait_virus(page, 9), page.url)
     browser.close()
 
-    # ---- 4) 見張りの関数を「ソース」で書きかえられたら、すぐ気づく ----
+    # 8) 画面の大きさ「だけ」（横にひらいた）でも 飛ぶ
     browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
-    cdp = ctx.new_cdp_session(page)
-    scripts = {}
-    cdp.on("Debugger.scriptParsed", lambda e: scripts.update({e["scriptId"]: e.get("url", "")}))
-    def resume_now2(_e):
-        try: cdp.send("Debugger.resume")
-        except Exception: pass
-    cdp.on("Debugger.paused", resume_now2)
-    cdp.send("Debugger.enable")
-    page.goto(BASE + "/chat.html"); page.wait_for_timeout(3500)
-    check("書きかえる前は、画面が消えない", normal(page))
-    sid = next((k for k, v in scripts.items() if v.endswith("/protect.js")), None)
-    ok_edit = False; skipped = False
-    if sid:
-        src = cdp.send("Debugger.getScriptSource", {"scriptId": sid})["scriptSource"]
-        edited = src.replace("150", "999999", 1)
-        try:
-            cdp.send("Debugger.setScriptSource", {"scriptId": sid, "scriptSource": edited}); ok_edit = edited != src
-        except Exception as e:
-            skipped = "no longer available" in str(e)
-    page.wait_for_timeout(1500)
-    if skipped:
-        print("SKIP 見張りの関数を書きかえると、すぐ画面を消す : この Chrome には、ソースの書きかえ機能（setScriptSource）が無く、再現できません（未確認）")
-    else:
-        check("見張りの関数を書きかえると、すぐ画面を消す", ok_edit and veil(page) is True, "edited=%s veil=%s" % (ok_edit, veil(page)))
+    ctx.add_init_script("Object.defineProperty(window,'outerWidth',{get(){return window.innerWidth+420}});Object.defineProperty(window,'outerHeight',{get(){return window.innerHeight+90}})")
+    page.goto(BASE + PAGE)
+    check("8 横にひらいた大きさだけでも ウイルス画面へ", wait_virus(page, 8), page.url)
     browser.close()
 
-    # ---- 5) 見張りの時計を止められても（clearInterval など）、べつの仕組みが気づく ----
+    # 9) 下にひらいた
     browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
-    page.goto(BASE + "/chat.html"); page.wait_for_timeout(3500)
+    ctx.add_init_script("Object.defineProperty(window,'outerWidth',{get(){return window.innerWidth+16}});Object.defineProperty(window,'outerHeight',{get(){return window.innerHeight+420}})")
+    page.goto(BASE + PAGE)
+    check("9 下にひらいた大きさだけでも ウイルス画面へ", wait_virus(page, 8), page.url)
+    browser.close()
+
+    # 10) 読みこんだあとに、小さめ（250px）の開発者ツールをひらく → 「ふえた分」で見つける
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    ctx.add_init_script("window.__ex=16;Object.defineProperty(window,'outerWidth',{get(){return 1000}});Object.defineProperty(window,'innerWidth',{get(){return 1000-window.__ex}});Object.defineProperty(window,'outerHeight',{get(){return 790}});Object.defineProperty(window,'innerHeight',{get(){return 700}})")
+    page.goto(BASE + PAGE); page.wait_for_timeout(3000)
+    check("10a ふだんの大きさでは 飛ばない", not on_virus(page))
+    page.evaluate("window.__ex=16+240")
+    check("10b あとから 250px ほどの 開発者ツールを ひらいても 飛ぶ（もとの大きさとの差）", wait_virus(page, 6), page.url)
+    browser.close()
+
+    # 11) ブラウザの拡大（innerWidth/innerHeight が いっしょに小さくなる）では 飛ばない
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    ctx.add_init_script("window.__z=1;Object.defineProperty(window,'outerWidth',{get(){return 1000}});Object.defineProperty(window,'outerHeight',{get(){return 790}});Object.defineProperty(window,'innerWidth',{get(){return 1000/window.__z}});Object.defineProperty(window,'innerHeight',{get(){return 700/window.__z}})")
+    page.goto(BASE + PAGE); page.wait_for_timeout(2500); page.evaluate("window.__z=1.5"); page.wait_for_timeout(3500)
+    check("11 ブラウザの拡大では 飛ばない（誤反応なし）", not on_virus(page), page.url)
+    browser.close()
+
+    # 12) スマホ（タッチ）では 大きさの差では 飛ばない
+    browser, ctx, page, logs = new_page(p, width=390, height=700, touch=True)
+    ctx.add_init_script("Object.defineProperty(window,'outerWidth',{get(){return window.innerWidth+420}})")
+    page.goto(BASE + PAGE); page.wait_for_timeout(4000)
+    check("12 スマホでは 大きさだけでは 飛ばない（誤反応なし）", not on_virus(page), page.url)
+    browser.close()
+
+    # 13) スマホ用のひらく道具（eruda）が出たら 飛ぶ
+    browser, ctx, page, logs = new_page(p, width=390, height=700, touch=True)
+    page.goto(BASE + PAGE); page.wait_for_timeout(3000)
+    page.evaluate("document.body.appendChild(Object.assign(document.createElement('div'),{id:'eruda'}))")
+    check("13 スマホ用の ひらく道具（eruda）が 出たら ウイルス画面へ", wait_virus(page, 5), page.url)
+    browser.close()
+
+    # 14) 見張りの時計を止められても、画面を操作すると 気づいて 飛ぶ
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    page.goto(BASE + PAGE); page.wait_for_timeout(3500)
     page.evaluate("for(let i=1;i<20000;i++){clearInterval(i);clearTimeout(i)}")
-    page.wait_for_timeout(4000)
-    page.mouse.move(100, 100); page.mouse.move(200, 220); page.wait_for_timeout(1800)
-    check("時計を止められても、画面を操作すると気づいて消す", veil(page) is True, "veil=%s" % veil(page))
+    page.wait_for_timeout(4000); page.mouse.move(100, 100); page.mouse.move(200, 220)
+    check("14 時計を止められても、画面を操作すると 気づいて 飛ぶ", wait_virus(page, 5), page.url)
+    browser.close()
+
+    # 15) 見張りの関数を『ソース』で書きかえられたら 飛ぶ
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    cdp = ctx.new_cdp_session(page); scripts = {}
+    cdp.on("Debugger.scriptParsed", lambda e: scripts.update({e["scriptId"]: e.get("url", "")}))
+    cdp.on("Debugger.paused", lambda e: cdp.send("Debugger.resume")); cdp.send("Debugger.enable")
+    page.goto(BASE + PAGE); page.wait_for_timeout(3500)
+    sid = next((k for k, v in scripts.items() if v.endswith("/protect.js")), None); skipped = False; ok_edit = False
+    if sid:
+        src = cdp.send("Debugger.getScriptSource", {"scriptId": sid})["scriptSource"]; edited = src.replace("150", "999999", 1)
+        try: cdp.send("Debugger.setScriptSource", {"scriptId": sid, "scriptSource": edited}); ok_edit = edited != src
+        except Exception as e: skipped = "no longer available" in str(e)
+    if skipped: print("SKIP 15 見張りの書きかえ : この Chrome には setScriptSource が無く 再現できません（未確認）")
+    else: check("15 見張りの関数を書きかえると 飛ぶ", ok_edit and wait_virus(page, 5), page.url)
+    browser.close()
+
+    # 16) 飛べなかったとき（location.replace が 失敗する）でも、予備で 飛ぶ
+    browser, ctx, page, logs = new_page(p, width=1000, height=700, touch=False)
+    page.goto(BASE + PAGE); page.wait_for_timeout(3500)
+    page.evaluate("window.__r=0;try{Object.defineProperty(Location.prototype,'replace',{value:function(){window.__r++},configurable:true})}catch(e){}")
+    page.keyboard.press("F12")
+    check("16 location.replace を 止められても、予備で ウイルス画面へ", wait_virus(page, 5), page.url)
     browser.close()
 print(sum(res), "/", len(res))
 sys.exit(0 if all(res) else 1)

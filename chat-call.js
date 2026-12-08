@@ -37,6 +37,7 @@ async function telPost(body, timeout){
 
 // ===== 着信音・呼び出し音（音のファイルは使わず、ブラウザで作ります）=====
 function telUnlockAudio(){
+    try{ if(typeof alMaximize === "function") alMaximize(); }catch(_e){}
     try{
         if(!tel.ac){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return; tel.ac = new A(); }
         if(tel.ac.state === "suspended"){
@@ -59,6 +60,7 @@ function telNow(){ return typeof window.__telNow === "function" ? Number(window.
 function telQuiet(){
     let admin = false;
     try{ admin = (typeof adIsAdmin === "function" && adIsAdmin()) || !!(typeof feat !== "undefined" && feat.isAdmin); }catch(_e){}
+    try{ if(typeof alMuted === "function" && alMuted()) admin = true; }catch(_e){}   // 家庭の区分も、ミュートの着信（音もバイブもなし）
     return admin;   // 管理者は、いつでも「ミュートの着信」（画面には出るが、音もバイブもなし）
 }
 /** "in"＝着信音（にぎやか） ／ "out"＝かけているときの呼び出し音（静か） */
@@ -74,7 +76,7 @@ function telToneStart(kind){
                 telBeep(1319, o, 0.11, 0.55, "square"); telBeep(988, o + 0.1, 0.09, 0.45, "square");
             }
             telBeep(1760, 1.35, 0.5, 0.35, "triangle");
-            try{ if(navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 500, 150, 500]); }catch(_e){}
+            try{ if(navigator.vibrate && (typeof alVibOn !== "function" || alVibOn())) navigator.vibrate([800, 150, 800, 150, 800, 150, 800]); }catch(_e){}
         }else{ telBeep(440, 0, 0.9, 0.12); telBeep(480, 0, 0.9, 0.1); }
     };
     cycle();
