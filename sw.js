@@ -18,7 +18,7 @@
 // ・新しい版が入ったら、古い控えをすべて消す
 
 importScripts("precache-manifest.js", "sw-core.js", "sw-pwa.js");
-const CACHE = "are-v340-20261207";
+const CACHE = "are-v341-20261209";
 // オフライン用: 画面の骨組み（html/js/css/json）を 最初に まとめて保存 / 画像・音楽は「オフライン準備」ボタンで are-media に保存（sw-core.js）
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4)$/i;
@@ -201,6 +201,7 @@ self.addEventListener("push", (event) => {
     }
     const title = String(data.title || "ARE").slice(0, 80);
     const morning = data.type === "morning";
+    const nagType = data.type === "nag";   // 1週間以上 読んでいない未読への、5分ごとの催促（強いバイブ・消えない通知）
     const options = {
         body: String(data.body || "新しいメッセージがあります").slice(0, 140),
         icon: "icon-192.png", badge: "icon-192.png",
@@ -216,16 +217,17 @@ self.addEventListener("push", (event) => {
         }catch(_e){ muted = false; }
         if(quiet) muted = true;      // しずかモード中は、音もバイブもなしの通知にする（通知そのものは出す）
         if(muted){ options.silent = true; }
-        else if(!noVib){ options.vibrate = morning ? [800, 200, 800, 200, 800, 200, 800, 200, 800] : [700, 150, 700, 150, 700]; }
-        if(morning) options.requireInteraction = !muted;
+        else if(!noVib){ options.vibrate = morning || nagType ? [800, 200, 800, 200, 800, 200, 800, 200, 800] : [700, 150, 700, 150, 700]; }
+        if(morning || nagType) options.requireInteraction = !muted;
         const list = await self.clients.matchAll({type: "window", includeUncontrolled: true});
         const apple = /iPhone|iPad|iPod|Macintosh/i.test(self.navigator.userAgent || "");
         const seen = list.some((c) => c.visibilityState === "visible" && c.focused);
         // 画面を開いて見ているときは、アプリ内のポップアップ＋アラーム音に任せる（朝の通知は画面側へ知らせる）
         if(seen && morning) list.forEach((c) => { try{ c.postMessage({type: "morning-alarm"}); }catch(_e){} });
+        if(seen && nagType) list.forEach((c) => { try{ c.postMessage({type: "nag-alarm"}); }catch(_e){} });   // 開いている画面には、アラーム・着信音・通知音を 鳴らしてもらう
         if(!apple && seen && data.tag !== "are-test") return;   // テスト通知は、画面を見ていても必ず出す
         await self.registration.showNotification(title, options);
-        if(data.tag !== "are-test") await swBadgeSet((await swBadgeRead()) + 1);
+        if(data.tag !== "are-test" && !nagType) await swBadgeSet((await swBadgeRead()) + 1);   // 催促は 数に入れない（5分ごとに 数が ふえつづけないように）
     })());
 });
 

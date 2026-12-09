@@ -115,13 +115,19 @@ async function nfRecount(skipReads){
     try{
         const res = await requireClient().from(TABLES.messages).select("room_id,created_at,sender_id").in("room_id", rooms.map((r) => r.id)).neq("sender_id", state.user.id).gt("created_at", since).order("created_at", {ascending:false}).limit(1000);
         if(res.error) return;
-        const counts = {};
-        (res.data || []).forEach((m) => { if(m.created_at > (nf.seen[m.room_id] || "")) counts[m.room_id] = (counts[m.room_id] || 0) + 1; });
+        const counts = {}, oldestBy = {};
+        (res.data || []).forEach((m) => {
+            if(m.created_at > (nf.seen[m.room_id] || "")){
+                counts[m.room_id] = (counts[m.room_id] || 0) + 1;
+                if(!oldestBy[m.room_id] || m.created_at < oldestBy[m.room_id]) oldestBy[m.room_id] = m.created_at;
+            }
+        });
         const cur = state.currentRoom && !document.hidden ? state.currentRoom.id : null;
         const before = nfTotal();
         feat.unread = {};
         Object.keys(counts).forEach((id) => { if(id !== cur) feat.unread[id] = counts[id]; });
         if(cur) nfMarkSeen(cur);
+        nf.oldest = Object.keys(feat.unread).filter((id) => feat.unread[id] > 0 && oldestBy[id]).map((id) => oldestBy[id]).sort()[0] || "";   // いちばん古い未読の時刻（未読の催促 chat-nag.js が使う）
         nfPaint();
         // オフラインだった間などに届いた新着（リアルタイムでは受けとれなかった分）：数えてみたら ふえていたら、ポップアップで知らせる
         const after = nfTotal();

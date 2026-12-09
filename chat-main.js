@@ -202,6 +202,7 @@ const FEATURES = [
     ["linkvideo","動画リンクのプレビュー自動再生",initLkVideo],
     ["photopair","写真のまとめ表示（2枚ずつ）",initPhotoPair],
     ["alarm","通知のアラーム音・毎朝7時・未読のお知らせ",initAlarm],
+    ["nag","未読の催促（音を段階的に大きく・1週間超は5分ごと）",initNag],
     ["prefsync","端末をまたいだ設定の同期",initPrefSync],
     ["story","ストーリー",initStory],
     ["album","アルバム",initAlbum],
