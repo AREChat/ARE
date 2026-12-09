@@ -192,6 +192,8 @@ function isCoarsePointer(){
 // サイドバーの「更新」ボタン：パソコンの Shift+Ctrl+R（強制再読み込み）と同じ役わり。
 // たまった控え（サービスワーカー・キャッシュ）をぜんぶ消してから、ページを読み直す＝いちばん確実に最新版になる。
 async function hardRefreshPage(){
+    // are-pwa.js の areHardReload：控え・サービスワーカーを消し、ブラウザの保管分（HTTPキャッシュ）も取り直してから読み直す（Shift+Ctrl+R と同じ）
+    try{ if(typeof window.areHardReload === "function"){ window.areHardReload(); return; } }catch(_e){ /* 下の従来の方法で続ける */ }
     try{
         if("caches" in window){
             const keys = await caches.keys();
