@@ -1,10 +1,10 @@
 /**
  * ARE 未読の催促メール（AIbot の GAS の中に、あとから つけたすファイル）
  *
- * ・毎朝7時（日本時間）に、Supabase の定期実行（cron）が この GAS へ「未読がある人の一覧」を送ってきます。
+ * ・毎日 朝7時・昼12時・夜9時（21時）（日本時間）の3回、Supabase の定期実行（cron）が この GAS へ「未読がある人の一覧」を送ってきます。
  *   この GAS は、その人たちへ メールを送るだけです（Supabase を、こちらから読みにいくことはありません）。
  * ・未読がたまるほど、日がたつほど、メールの文面を 強くします（5だんかい）。
- * ・1人に 1日 1通まで。1日 30通まで（Google の決まりの範囲内。無料）。
+ * ・1人に 1回（朝・昼・夜）ずつ、1日 3通まで。全体で 1日 30通まで（Google の決まりの範囲内。無料）。
  * ・合言葉は、AIbot の APP_TOKEN をそのまま使います（新しく入れるものは ありません）。
  *
  * 入れかた（くわしくは gas/README-unread.md）
@@ -20,7 +20,7 @@ var UNRM = {
   ADMIN_NAME: 'ともひこ',
   MAX_ITEMS: 40,
   DAILY_MAX: 30,
-  PREFIX_SENT: 'UNRM_SENT_'      // スクリプト プロパティ：送った日の記録（同じ日に 2通 送らないため）
+  PREFIX_SENT: 'UNRM_SENT_'      // スクリプト プロパティ：送った日の記録（同じ時間帯に 2通 送らないため）
 };
 
 // ============================================================
@@ -32,7 +32,7 @@ function unrmHandle_(body) {
     if (token.length < 6 || !unrmSame_(String(body.token || ''), token)) return unrmOut_({ ok: false, code: 'auth' });
     var op = String(body.op || 'send');
     if (op === 'ping') return unrmOut_({ ok: true, name: 'unread-mail', version: '2026-12-09' });
-    if (op === 'send') return unrmOut_(unrmSend_(body.items, body.dry === true));
+    if (op === 'send') return unrmOut_(unrmSend_(body.items, body.dry === true, body.slot));
     return unrmOut_({ ok: false, message: '不明な操作です。' });
   } catch (err) {
     return unrmOut_({ ok: false, message: String(err && err.message ? err.message : err).slice(0, 200) });
@@ -58,9 +58,17 @@ function unrmLevel_(n, days) {
   return Math.max(byCount, byDays);
 }
 
+// 時間帯：朝（〜9:59）／昼（10:00〜16:59）／夜（17:00〜）。cron から slot が来ればそれを使い、なければ 今の時刻で決める
+function unrmSlot_(slot) {
+  if (slot === 'morning' || slot === 'noon' || slot === 'night') return slot;
+  var h = Number(Utilities.formatDate(new Date(), UNRM.TZ, 'H'));
+  return h < 10 ? 'morning' : h < 17 ? 'noon' : 'night';
+}
+function unrmGreet_(slot) { return slot === 'morning' ? 'おはようございます' : slot === 'noon' ? 'こんにちは' : 'こんばんは'; }
+
 function unrmDaysText_(d) { return d <= 0 ? 'きょう' : d + '日前に'; }
 
-function unrmCompose_(it) {
+function unrmCompose_(it, slot) {
   var n = Math.max(1, Math.floor(Number(it.n) || 1));
   var days = Math.max(0, Math.floor(Number(it.days) || 0));
   var adminN = Math.max(0, Math.floor(Number(it.adminN) || 0));
@@ -78,7 +86,7 @@ function unrmCompose_(it) {
   }
   var count = '未読：' + n + '件' + (adminN > 0 && adminN !== n ? '（うち ' + admin + 'から ' + adminN + '件）' : '');
   var subject, lines = [];
-  lines.push(who + '、おはようございます。');
+  lines.push(who + '、' + unrmGreet_(unrmSlot_(slot)) + '。');
   lines.push('');
   if (level === 1) {
     subject = '【ARE】' + (adminN > 0 ? admin + 'から' : '') + 'メッセージが来ています（未読' + n + '件）';
@@ -103,7 +111,7 @@ function unrmCompose_(it) {
     lines.push(phrase + '。');
     lines.push('2週間近く、あるいはそれ以上、読まれていないメッセージがあります。何度も お知らせしています。');
     lines.push('お願いです。いますぐ ARE を開いて、メッセージを読んでください。');
-    lines.push('読むまで、毎朝 このメールが届きます。');
+    lines.push('読むまで、毎日 朝・昼・夜に このメールが届きます。');
   }
   lines.push('');
   lines.push(count);
@@ -112,21 +120,21 @@ function unrmCompose_(it) {
   lines.push(UNRM.SITE_URL);
   lines.push('');
   lines.push('※ メッセージを読むと、このメールは届かなくなります。');
-  lines.push('※ このメールは ARE が 毎朝7時に自動で送っています（返信は不要です）。');
+  lines.push('※ このメールは ARE が 毎日 朝7時・昼12時・夜9時に自動で送っています（返信は不要です）。');
   return { level: level, subject: subject, text: lines.join('\n') };
 }
 
 // ============================================================
 //  送る
 // ============================================================
-function unrmSend_(items, dry) {
+function unrmSend_(items, dry, slotIn) {
   if (!items || !items.length) return { ok: true, sent: 0, skipped: 0 };
   if (items.length > UNRM.MAX_ITEMS) items = items.slice(0, UNRM.MAX_ITEMS);
   var props = PropertiesService.getScriptProperties();
   var day = Utilities.formatDate(new Date(), UNRM.TZ, 'yyyyMMdd');
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  var sent = 0, skipped = 0, failed = 0, preview = [];
+  var slot = unrmSlot_(slotIn), sent = 0, skipped = 0, failed = 0, preview = [];
   try {
     var key = UNRM.PREFIX_SENT + day;
     var done = {};
@@ -136,8 +144,8 @@ function unrmSend_(items, dry) {
       var it = items[i] || {};
       var email = String(it.email || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) { skipped++; continue; }
-      var id = unrmHash_(email.toLowerCase());
-      var msg = unrmCompose_(it);
+      var id = unrmHash_(email.toLowerCase()) + slot;   // 同じ人に、同じ時間帯は 1通まで（朝・昼・夜で 1通ずつ）
+      var msg = unrmCompose_(it, slot);
       if (dry) { preview.push({ to: email.replace(/^(.).*(@.*)$/, '$1***$2'), level: msg.level, subject: msg.subject, text: msg.text }); continue; }
       if (done[id]) { skipped++; continue; }                       // きょうは もう送った
       if (Object.keys(done).length >= UNRM.DAILY_MAX) { skipped++; continue; }   // 1日の上限

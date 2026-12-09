@@ -1,8 +1,8 @@
 -- 未読の催促（2026-12-09）
---  ① 毎朝7時（日本時間）：未読がある人へ、催促メールを GAS（AIbot の中の unread-mail.gs）経由で送る。未読がたまり、日がたつほど文面を強くする
+--  ① 毎日 朝7時・昼12時・夜9時（日本時間）：未読がある人へ、催促メールを GAS（AIbot の中の unread-mail.gs）経由で送る。未読がたまり、日がたつほど文面を強くする
 --  ② 未読のいちばん古いものが 1週間をこえた人へ：5分ごとに「未読件数があります」のプッシュ（閉じていても届く）
 -- Supabase への負荷を小さくするため：
---  ・メールは 1日1回・対象は登録した数人だけ（1回の計算のみ）。
+--  ・メールは 1日3回・対象は登録した数人だけ（1回の計算のみ）。
 --  ・5分ごとの確認は、「対象の人の表（nag_targets_v1）が空でないか」を見るだけ。空なら何もしない。
 --  ・対象の人の表は、1時間に1回だけ作り直す（プッシュを登録している人だけが見る対象）。
 -- ※ メールアドレスは、公開しない（private スキーマ）。このファイルには書かない。
@@ -57,6 +57,8 @@ declare
   items jsonb;
   cfg_url text; cfg_token text;
   jst_today date := (now() at time zone 'Asia/Tokyo')::date;
+  jst_hour int := extract(hour from (now() at time zone 'Asia/Tokyo'))::int;
+  slot text := case when jst_hour < 10 then 'morning' when jst_hour < 17 then 'noon' else 'night' end;
 begin
   select coalesce(jsonb_agg(q.x), '[]'::jsonb) into items from (
     select jsonb_build_object(
@@ -82,7 +84,7 @@ begin
   perform net.http_post(
     url := cfg_url,
     headers := jsonb_build_object('Content-Type', 'text/plain;charset=utf-8'),
-    body := jsonb_build_object('action', 'unreadmail', 'op', 'send', 'token', cfg_token, 'items', items),
+    body := jsonb_build_object('action', 'unreadmail', 'op', 'send', 'token', cfg_token, 'slot', slot, 'items', items),
     timeout_milliseconds := 30000);
   return jsonb_build_object('queued', jsonb_array_length(items));
 end;
