@@ -1,0 +1,7 @@
+-- 2026-12-09 催促メールが 送られていなかった 原因の修正（本番 Supabase「ARE」に適用ずみ）
+-- 原因：pg_net の net.http_post は、JSON の本文には Content-Type: application/json しか 受けつけない。
+--       text/plain で送ろうとして「送る前に」エラーになり、12:00 の回が 届かなかった。
+-- 直し方：Content-Type を application/json にして、リクエスト番号を返す（net._http_response で結果を見られる）。
+-- 関数の中身は supabase の migration「unread_mail_fix_content_type」と同じ。
+-- （unread_mail_3times_v1 の private.unread_mail_run_v1 を、下の1か所だけ変えたもの）
+--   headers := jsonb_build_object('Content-Type', 'application/json')
