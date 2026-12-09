@@ -1,6 +1,6 @@
 /* ARE アプリ化（PWA）の追加機能 ― チャット・ゲーム・学習アプリで 同じファイルを つかいます
  *
- *  ① おしらせ板 …… Google ドライブの 1ファイルを（GAS 経由で）読んで、帯で おしらせを出す。サーバー（Supabase）は つかわない
+ *  ① （おしらせ帯は 廃止しました。版の番号だけ おしらせ板から読みます）
  *  ② 「新しい版があります」ボタン …… おしらせ板の版の番号が かわったとき／あたらしい サービスワーカーが 入ったとき
  *  ③ ゲームパッドを つないだら「🎮 パッド接続」を 出す・アプリとして ひらいたゲームは 横向きに する（game だけ）
  *  ④ ゲームの入口に「☁ セーブのバックアップ（合言葉）」「📥 ゲームごとの ダウンロード」を 足す（game だけ）
@@ -134,20 +134,8 @@
   function bar(id){ var o = document.getElementById(id); if(o) o.remove(); var b = el("div", BASE); b.id = id; b.setAttribute("role", "status"); document.body.appendChild(b); return b; }
   function mkbtn(t, fn, bg){ var b = el("button", "border:0;border-radius:999px;padding:6px 12px;margin-left:6px;font:700 12px system-ui,sans-serif;cursor:pointer;color:#fff;background:" + (bg || "#3d5afe"), t); b.type = "button"; b.addEventListener("click", fn); return b; }
 
-  function showNotice(n){
-    if(!SHOW || !n || !document.body) return;
-    var seen = jget("arepwa.seen", []), list = (n.items || []).filter(function(x){ return (x.app === "all" || x.app === APP) && seen.indexOf(x.id) < 0; });
-    if(!list.length) return;
-    var x = list[0], b = bar("arePwaNotice");
-    b.style.cssText += "bottom:max(14px,env(safe-area-inset-bottom));background:#fff8e1;color:#3b2a00;border:1px solid #ffc107;padding:10px 12px;";
-    var t = el("div", "font-weight:800;margin-bottom:2px", "📢 " + (x.title || tx("notice"))); b.appendChild(t);
-    if(x.body) b.appendChild(el("div", "font-weight:500;white-space:pre-wrap;word-break:break-word", x.body));
-    var row = el("div", "text-align:right;margin-top:6px");
-    function done(){ seen.push(x.id); ls("arepwa.seen", JSON.stringify(seen.slice(-100))); b.remove(); }
-    if(x.url) row.appendChild(mkbtn(T.open, function(){ try{ window.open(x.url, "_blank", "noopener"); }catch(_e){} done(); }));
-    row.appendChild(mkbtn(tx("close"), done, "#6d4c41"));
-    b.appendChild(row);
-  }
+  // おしらせ帯（📢）は 廃止（2026-12-09）：画面には出しません。呼ばれても 何もしません（ほかの機能から呼ばれても こわれないように 関数だけ 残す）
+  function showNotice(n){ return; }
 
   // チャット用：更新データが あるとき。「更新する／あとで」の 帯は 出さず、右上の 更新ボタンを 押すように 知らせる（ボタンも 光らせる）
   function updateHint(){
@@ -415,6 +403,6 @@
 
   ready(function(){
     if(APP === "game" && (HUBPAGE || document.getElementById("recBtn"))) hubTools();
-    if(SHOW){ notice(false).then(function(n){ showNotice(n); checkVersion(n); }).catch(function(){}); }
+    if(SHOW){ notice(false).then(function(n){ checkVersion(n); }).catch(function(){}); }
   });
 })();

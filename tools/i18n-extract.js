@@ -52,7 +52,7 @@ function walk(d){
   for(const n of fs.readdirSync(d, {withFileTypes: true})){
     const p = path.join(d, n.name);
     if(n.isDirectory()){ if(!SKIP_DIR.has(n.name)) walk(p); continue; }
-    if(/^(chat\.bundle\.js|precache-manifest\.js|i18n\.js|chat-lang\.js)$/.test(n.name)) continue;
+    if(/^(chat\.bundle(-\d+)?\.js|precache-manifest\.js|i18n\.js|chat-lang\.js)$/.test(n.name)) continue;
     const rel = p.replace(/^\.\//, "");
     if(/\.html$/.test(n.name)) fromHtml(fs.readFileSync(p, "utf8"), rel);
     else if(/\.js$/.test(n.name)) fromJs(fs.readFileSync(p, "utf8"), rel);
