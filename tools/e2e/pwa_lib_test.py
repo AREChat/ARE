@@ -24,10 +24,9 @@ with sync_playwright() as p:
     ctx.route("**/pwa-config.json", cfg); ctx.route("**/script.google.com/**", gas)
     page.goto(BASE + "/chat.html"); page.wait_for_selector("#roomList"); page.wait_for_timeout(2500)
     bar = page.evaluate("()=>{const b=document.getElementById('arePwaNotice');return b?b.innerText:''}")
-    check("1 おしらせの帯が 出る（ずっと 出さない物は 出ない）", "新しいゲームを足しました" in bar and "学習だけ" not in bar, bar)
+    check("1 おしらせの帯（📢）は 廃止：おしらせが あっても 出ない", bar == "", bar)
     check("2 最初の読みこみでは「新しい版」ボタンは 出ない（静かに覚える）", page.evaluate("()=>!document.getElementById('arePwaUpd')") and page.evaluate("()=>localStorage.getItem('arepwa.ver.chat')")=="1")
-    page.evaluate("()=>[...document.querySelectorAll('#arePwaNotice button')].find(b=>b.textContent==='とじる').click()")
-    check("3 とじると 見たことを 覚える", page.evaluate("()=>JSON.parse(localStorage.getItem('arepwa.seen')).indexOf('n1')>=0") and page.evaluate("()=>!document.getElementById('arePwaNotice')"))
+    check("3 おしらせの「とじる」ボタンは 画面に ない", page.evaluate("()=>!document.querySelector('#arePwaNotice')"))
     state["ver"] = "20261206-0900"
     page.evaluate("()=>localStorage.removeItem('arepwa.notice')")
     page.reload(); page.wait_for_selector("#roomList"); page.wait_for_timeout(2500)
