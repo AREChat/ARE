@@ -9,7 +9,7 @@ function load(withMail){
     MailApp:{sendEmail:(o)=>{mails.push(o)}},
     Session:{getEffectiveUser:()=>({getEmail:()=>'owner@example.com'})},
     Utilities:{DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>[...crypto.createHash('sha256').update(s).digest()].map(b=>b>127?b-256:b),
-      formatDate:(d,tz,f)=>new Date(d).toISOString().slice(0,10).replace(/-/g,'')},
+      formatDate:(d,tz,f)=>f==='H'?String((new Date().getUTCHours()+9)%24):new Date(d).toISOString().slice(0,10).replace(/-/g,'')},
     CacheService:{getScriptCache:()=>({get:()=>null,put(){},remove(){}})}};
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','gas','pwa-extra.gs'),'utf8'),ctx);
@@ -26,18 +26,24 @@ t('合言葉なしは断る', G.post({action:'unreadmail',op:'send',items:[item(
 t('まちがった合言葉は断る', G.post({action:'unreadmail',op:'send',token:'x',items:[item()]}).code==='auth');
 t('断ったときは 送らない', G.mails.length===0);
 // jsonb の順番（items が先・空白あり）でも受け取れる
-let raw='{"items": ['+JSON.stringify(item({email:'b@example.com'}))+'], "op": "send", "token": "'+T+'", "action": "unreadmail"}';
+let raw='{"items": ['+JSON.stringify(item({email:'b@example.com'}))+'], "op": "send", "slot": "morning", "token": "'+T+'", "action": "unreadmail"}';
 let r=G.post(null,raw); t('キーの順番がちがっても 受け取る', r&&r.ok&&r.sent===1);
 t('メールが1通', G.mails.length===1&&G.mails[0].to==='b@example.com');
 // 同じ日に2通 送らない
-r=G.post({action:'unreadmail',op:'send',token:T,items:[item({email:'b@example.com'})]}); t('同じ日の2通目は送らない', r.sent===0&&r.skipped===1&&G.mails.length===1);
+r=G.post({action:'unreadmail',op:'send',token:T,items:[item({email:'b@example.com'})]}); t('同じ時間帯の2通目は送らない', r.sent===0&&r.skipped===1&&G.mails.length===1);
+// 朝・昼・夜は 別々に1通ずつ
+r=G.post({action:'unreadmail',op:'send',token:T,slot:'noon',items:[item({email:'b@example.com'})]}); t('昼は、朝とは別に送る', r.sent===1);
+r=G.post({action:'unreadmail',op:'send',token:T,slot:'night',items:[item({email:'b@example.com'})]}); t('夜も別に送る', r.sent===1);
+r=G.post({action:'unreadmail',op:'send',token:T,slot:'night',items:[item({email:'b@example.com'})]}); t('夜の2通目は送らない', r.sent===0);
+t('あいさつ：朝・昼・夜', G.mails[G.mails.length-2].body.includes('こんにちは')&&G.mails[G.mails.length-1].body.includes('こんばんは')&&G.mails[0].body.includes('おはようございます'));
+t('slot をまちがえても 今の時刻で決まる', G.post({action:'unreadmail',op:'send',token:T,slot:'xx',dry:true,items:[item()]}).ok===true);
 // 別の人は送る／おかしなアドレスは飛ばす
-r=G.post({action:'unreadmail',op:'send',token:T,items:[item({email:'c@example.com'}),item({email:'bad address'}),item({email:'x'.repeat(250)+'@e.com'})]});
+r=G.post({action:'unreadmail',op:'send',token:T,slot:'morning',items:[item({email:'c@example.com'}),item({email:'bad address'}),item({email:'x'.repeat(250)+'@e.com'})]});
 t('よい人だけ 送る', r.sent===1&&r.skipped===2);
 // 1日の上限
 G=load(true);
 const many=[];for(let i=0;i<40;i++)many.push(item({email:'u'+i+'@example.com'}));
-r=G.post({action:'unreadmail',op:'send',token:T,items:many}); t('1日30通まで', r.sent===30&&G.mails.length===30);
+r=G.post({action:'unreadmail',op:'send',token:T,slot:'morning',items:many}); t('1日30通まで', r.sent===30&&G.mails.length===30);
 // dry
 G=load(true);
 r=G.post({action:'unreadmail',op:'send',token:T,dry:true,items:[item()]}); t('dry は送らない', r.ok&&G.mails.length===0&&r.preview.length===1);
@@ -52,7 +58,9 @@ const c3=L({n:4,days:3,adminN:4,adminDays:3});
 t('「ともひこさんから 3日前に メッセージが来て」', c3.text.includes('ともひこさんから 3日前に メッセージが来ています'));
 t('件名に ともひこさん・日数・件数', c3.subject.includes('ともひこさんから3日前に')&&c3.subject.includes('未読4件'));
 t('「今すぐ確認しましょう」', c3.text.includes('今すぐ確認しましょう'));
-t('名前に さん', c3.text.startsWith('ゆうせいさん、おはようございます。'));
+t('名前に さん', /^ゆうせいさん、(おはようございます|こんにちは|こんばんは)。/.test(c3.text));
+t('あいさつ（slot 指定）', G.ctx.unrmCompose_(item(),'night').text.startsWith('ゆうせいさん、こんばんは。')&&G.ctx.unrmCompose_(item(),'noon').text.includes('こんにちは'));
+t('文末の案内が 3回', c3.text.includes('朝7時・昼12時・夜9時'));
 t('リンク', c3.text.includes('https://arechat.github.io/ARE/chat.html'));
 t('きょうの文', L({n:1,days:0,adminN:1,adminDays:0}).text.includes('ともひこさんから、きょう メッセージが来ています'));
 t('ともひこさん以外のとき', L({n:2,days:5,adminN:0,adminDays:null}).text.includes('5日前から 未読のメッセージがあります'));

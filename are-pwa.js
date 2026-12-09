@@ -186,15 +186,33 @@
     try{ var A = window.AudioContext || window.webkitAudioContext; if(A){ var c = new A(); if(c.resume) c.resume(); var o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); setTimeout(function(){ try{ o.stop(); c.close(); }catch(_e){} }, 300); } }catch(_e){}
     try{ var a = window.AREAndroid; if(a){ if(a.canForceUnmute && a.canForceUnmute()) a.forceUnmuteNow(); else if(a.requestDndAccess) a.requestDndAccess(); } }catch(_e){}
   };
+  // 更新ボタン＝パソコンの Shift+Ctrl+R と同じ（2026-12-09）
+  //  ① 控え（キャッシュ）を ぜんぶ消す　② サービスワーカーを やめる　③ ブラウザの保管分（HTTPキャッシュ）も 使わず、ページと 固定名の JS・CSS を 取り直す　④ 読みこみなおす
+  //  ※ ?v=（ハッシュ）つきの ファイルは 中身が かわれば 名前が かわるので、取り直さなくても 古いものは 使われない
+  window.areHardReload = function(){
+    if(window.__areHardGo) return window.__areHardGo;
+    var done = false, finish = function(){ if(done) return; done = true; try{ location.reload(); }catch(_e){} };
+    window.__areHardGo = (async function(){
+      try{ if(window.caches){ var ks = await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); } }catch(_e){}
+      try{ if(navigator.serviceWorker){ var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){ return r.unregister(); })); } }catch(_e){}
+      try{
+        var urls = [location.href];
+        document.querySelectorAll('script[src],link[rel="stylesheet"][href]').forEach(function(n){
+          var u = n.src || n.href; try{ var x = new URL(u, location.href); if(x.origin === location.origin && !/[?&]v=/.test(x.search) && urls.indexOf(x.href) < 0) urls.push(x.href); }catch(_e){}
+        });
+        await Promise.race([Promise.all(urls.map(function(u){ return fetch(u, {cache: "reload"}).catch(function(){ return 0; }); })), new Promise(function(r){ setTimeout(r, 8000); })]);
+      }catch(_e){}
+      finish();
+    })();
+    setTimeout(finish, 12000);
+    return window.__areHardGo;
+  };
   function doUpdate(){
     try{ if(window.areSoundGrant) window.areSoundGrant(); }catch(_e){}
     try{ var w = window.__swWaitingReg && window.__swWaitingReg.waiting; if(w) w.postMessage({type: "SKIP_WAITING"}); }catch(_e){}
-    var go = function(){ try{ location.reload(); }catch(_e){} };
-    try{
-      if("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update() : null; }).catch(function(){}).then(function(){ setTimeout(go, 600); });
-      else go();
-    }catch(_e){ go(); }
-    notice(true).then(function(n){ if(n && n.ver) ls("arepwa.ver." + APP, String(n.ver[APP] || "")); }).catch(function(){});
+    // いまの版の番号をおぼえてから（最大1.5秒）、強制の読みこみなおし（Shift+Ctrl+R と同じ）
+    var mem = notice(true).then(function(n){ if(n && n.ver) ls("arepwa.ver." + APP, String(n.ver[APP] || "")); }).catch(function(){});
+    Promise.race([mem, new Promise(function(r){ setTimeout(r, 1500); })]).then(function(){ window.areHardReload(); });
   }
   function checkVersion(n){
     if(!n || !n.ver) return;

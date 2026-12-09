@@ -112,7 +112,7 @@ async function onPwaToolAction(action, node){
             const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update();
             if(note) note.textContent = "確認しました。1秒後に 読みこみなおします。";
         }catch(_e){ if(note) note.textContent = "確認できませんでした。読みこみなおします。"; }
-        setTimeout(() => location.reload(), 1000);
+        setTimeout(() => { if(window.areHardReload) window.areHardReload(); else location.reload(); }, 1000);
     }
 }
 registerTool("pw", onPwaToolAction);
