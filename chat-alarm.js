@@ -5,6 +5,7 @@
 //     友達（q3）＝アラームの音。いちばん大きい音量で 2回 鳴らす（Androidアプリでは、アラームの音量が小さいときは 最大にして鳴らす）
 //     社員（q2）＝ふつうの音量（大きくも小さくもない）
 //     管理者・家庭・その他＝いままでどおり（管理者・家庭はミュート／その他は小さめ）
+//     ＋ 未読がたまるほど・日がたつほど、どの区分も だんだん大きく（chat-nag.js。管理者・家庭は対象外）
 // ・管理者と「家庭」の人は、通知は ミュート（音なし・ポップアップだけ）。毎朝7時のアラームも 鳴らしません。
 // ・毎朝7時：ARE を開いている間は、画面のポップアップ＋アラーム音。閉じている間は、サーバーからの通知（プッシュ）で知らせます
 //   （サーバー側：cron「morning-alarm-push」＋ Edge Function「morning-push」。sql/morning_alarm_push_v1.sql）。
@@ -55,9 +56,13 @@ function alTone(){
 /** 音の大きさ（WebAudio の gain）と 音色・回数 */
 function alVoice(){
     const tone = alTone();
-    if(tone === "alarm") return {peak: 1.0, type: "square", repeat: 2};
-    if(tone === "normal") return {peak: 0.35, type: "sine", repeat: 1};
-    return {peak: 0.16, type: "sine", repeat: 1};   // いままでどおり（小さめ）
+    let v;
+    if(tone === "alarm") v = {peak: 1.0, type: "square", repeat: 2};
+    else if(tone === "normal") v = {peak: 0.35, type: "sine", repeat: 1};
+    else v = {peak: 0.16, type: "sine", repeat: 1};   // いままでどおり（小さめ）
+    // 未読がたまるほど・日がたつほど、だんだん大きく（chat-nag.js。区分ごとの音量より小さくはならない。管理者・家庭は ミュートのまま）
+    try{ if(typeof nagGain === "function") v.peak = Math.max(v.peak, nagGain()); }catch(_e){ /* 何もしない */ }
+    return v;
 }
 
 function alCtx(){

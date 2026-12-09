@@ -54,6 +54,10 @@ var PWAX = {
 function pwaxHandle_(e) {
   var c = e && e.postData && e.postData.contents;
   if (!c || c.length > 1200 * 1024) return null;
+  // 未読の催促メール（unread-mail.gs）：Supabase の cron から、朝7時に 呼ばれる。unread-mail.gs を入れていなければ 何もしない
+  if (typeof unrmHandle_ === 'function' && c.length < 200 * 1024 && /"action"\s*:\s*"unreadmail"/.test(c)) {
+    try { return unrmHandle_(JSON.parse(c)); } catch (errU) { return pwaxOut_({ ok: false, message: 'input' }); }
+  }
   if (c.charAt(0) !== '{' || c.indexOf('"action"') < 0 || c.indexOf('"action"') > 200) return null;
   var body;
   try { body = JSON.parse(c); } catch (err) { return null; }

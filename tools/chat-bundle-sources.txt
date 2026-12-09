@@ -124,6 +124,7 @@ chat-call-plus.js
 chat-linkvideo.js
 chat-photopair.js
 chat-alarm.js
+chat-nag.js
 chat-prefsync.js
 chat-quick.js
 chat-ai-studio.js
