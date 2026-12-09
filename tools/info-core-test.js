@@ -23,6 +23,8 @@ const fj=(map)=>async(u)=>{for(const k in map) if(u.includes(k)){ if(map[k]==='E
  r=await C.run(r.st,fj({'kind=transit':TR([{name:'浅草線',text:'人身事故のため、運転を見合わせています。'}])}),now); t('同じ内容はくり返さない',r.notes.length===0);
  r=await C.run(r.st,fj({'kind=transit':TR([{name:'浅草線',text:'平常どおり運転しています。'}])}),now); t('回復で印を消す',r.notes.length===0&&r.st.last.t==='');
  r=await C.run(r.st,fj({'kind=transit':TR([{name:'浅草線',text:'遅延が発生しています。'}])}),now); t('また乱れたら出す',r.notes.length===1);
+ for(const tx of ['現在、事故・遅延に関する情報はありません。','遅れの情報は ありません','特になし','事故・遅延情報なし','列車に遅れはございません','問題なし']){ r=await C.run({transit:true,ads:ADS},fj({'kind=transit':TR([{name:'浅草線',text:tx}])}),now); t('「'+tx+'」は通知しない',r.notes.length===0); }
+ r=await C.run({transit:true,ads:ADS},fj({'kind=transit':TR([{name:'三田線',text:'信号トラブルのため、一部列車に遅れが出ています。'}])}),now); t('本物の遅れは通知する',r.notes.length===1);
  r=await C.run({transit:true,ads:ADS},fj({'kind=transit':{ok:false}}),now); t('取れないときは何もしない',r.notes.length===0);
  console.log('OK',ok,'NG',ng);
 })();
