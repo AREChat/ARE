@@ -22,7 +22,13 @@ self.areCore = function(opt){
     }catch(_e){}
     const oldH = [];
     for(const oc of olds){ try{ const r = await oc.match("__shell-hash"); oldH.push(r ? await r.json() : {}); }catch(_e){ oldH.push({}); } }
-    const slow = (() => { try{ const n = self.navigator && self.navigator.connection; return !!(n && (n.saveData || /(^|-)2g$/.test(n.effectiveType || ""))); }catch(_e){ return false; } })();
+    // 細い回線（データ節約モード・2G/3G・下り1.5Mbps未満）かどうか。UQ 節約モード（約300kbps）などは、ここに入る
+    const slow = (() => { try{ const n = self.navigator && self.navigator.connection; return !!(n && (n.saveData || /(^|-)[23]g$/.test(n.effectiveType || "") || (n.downlink && n.downlink < 1.5))); }catch(_e){ return false; } })();
+    // 画面の表示に いちばん大事なものから先に取る（取りきる前に電波が切れても、次の起動が速いように）
+    const first = /^(chat\.|i18n\.js|system\.js|guard\.js|are-pwa\.js|protect\.js|sw-|vendor\/|shared\/|precache-manifest)/;
+    list.sort((a, b) => (first.test(a) ? 0 : 1) - (first.test(b) ? 0 : 1));
+    // 細い回線では、画面を開いた直後の通信（部屋の一覧・メッセージ）を先に通すため、すこし待ってから始める
+    if(slow) await new Promise((res) => setTimeout(res, 12000));
     let i = 0;
     async function worker(){
       while(i < list.length){
@@ -41,8 +47,8 @@ self.areCore = function(opt){
         }catch(_e){}
       }
     }
-    // データ節約モード・2G のときは、ひとつずつ（画面の読み込みをじゃましない）
-    await Promise.all(slow ? [worker()] : [worker(), worker(), worker(), worker()]);
+    // 細い回線では ひとつずつ、ふつうの回線でも 2本まで（4本で一斉に取ると、いま開いている画面の通信を押しのけるため）
+    await Promise.all(slow ? [worker()] : [worker(), worker()]);
     try{ await c.put("__shell-hash", new Response(JSON.stringify(H), {headers: {"Content-Type": "application/json"}})); }catch(_e){}
   }
 
