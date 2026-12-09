@@ -7,6 +7,8 @@
 (function(root){
   "use strict";
   var SNOW = [71, 73, 75, 77, 85, 86];
+  // 「ふつうに 走っている・遅れの 情報は ない」という 意味の 文（これらは 通知しない）
+  var NORMAL = /平常|通常どおり|通常通り|ありません|ございません|情報なし|情報は\s*(ない|なし)|特になし|特に\s*ありません|見られません|正常|問題なし|支障なし/;
   function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function sig(s){ var h = 2166136261; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + "." + s.length; }
   function ok(st){ return !!(st && typeof st === "object" && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(st.ads || ""))); }
@@ -33,7 +35,7 @@
         var t = await fetchJson(st.ads + "?action=info&kind=transit&key=toei");
         var lines = t && t.ok && t.payload && Array.isArray(t.payload.lines) ? t.payload.lines : null;
         if(lines){
-          var bad = lines.filter(function(l){ return l && l.text && !/平常|通常どおり|通常通り/.test(String(l.text)); });
+          var bad = lines.filter(function(l){ return l && l.text && !NORMAL.test(String(l.text)); });   // 「遅れは ありません」「特になし」なども 通知しない（2026-12-09）
           if(!bad.length) last.t = "";
           else{
             var s = sig(bad.map(function(l){ return String(l.name || "") + ":" + String(l.text || ""); }).join("|"));
