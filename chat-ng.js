@@ -84,6 +84,9 @@ function ngSyncExempt(){
     try{
         if(virusNeverFor()) localStorage.setItem("are_dev_exempt", "1");
         else if(typeof segSt !== "undefined" && segSt.flags && !segSt.flags.provisional) localStorage.removeItem("are_dev_exempt");
+        // 「管理者ARE124」の合言葉が使えるのは、区分が「社員（q2）」「友達（q3）」の人だけ（お試し・その他（q4）・ログアウト中は使えない。管理者・家族は もともと飛ばない）
+        const f2 = typeof segSt !== "undefined" && segSt.flags;
+        if(f2 && !f2.provisional){ if(f2.is_admin !== true && (f2.quick === "q2" || f2.quick === "q3")) localStorage.setItem("are_dev_phrase_ok", "1"); else localStorage.removeItem("are_dev_phrase_ok"); }
     }catch(_e){ /* 書けなくても続ける */ }
 }
 /** ウイルス画面へ移動する（管理者・家族のときは、何もせずに false） */

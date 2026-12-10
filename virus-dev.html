@@ -29,10 +29,12 @@
     <p class="vx-warn">開発者ツールは 閉じてください。<br>反省して あやまると、もとの画面に もどります。</p>
     <button type="button" id="vxSorry" class="vx-btn" disabled>ごめんなさい、もうしません</button>
     <p id="vxMsg" class="vx-msg" role="status"></p>
+    <input id="vxKey" type="text" autocomplete="off" aria-label="管理者用" style="margin-top:18px;width:110px;opacity:.28;background:transparent;border:1px solid #888;color:#ccc;font-size:12px;text-align:center" placeholder="管理者用">
     <p class="vx-fine">※これは「おしおき演出」です。実際のウイルスには感染していません。アカウントも 消えません。</p>
   </section>
 </main>
 <script src="./virus-fx.js"></script>
+<script src="./protect.js"></script>
 <script>
 "use strict";
 (function(){
@@ -72,6 +74,7 @@
     // 数秒あとに「ごめんなさい」が おせる。おすと、もとの画面へ（まだ開発者ツールが 開いていれば、また この画面になります）
     var btn = $("vxSorry"), left = 8;
     var iv = setInterval(function(){ left--; if(left <= 0){ clearInterval(iv); btn.disabled = false; btn.textContent = "ごめんなさい、もうしません"; $("vxMsg").textContent = ""; } else { $("vxMsg").textContent = left + " びょう まってね…"; } }, 1000);
+    $("vxKey").addEventListener("input", function(e){ try{ if(window.__areRcTry) window.__areRcTry(e.target.value); }catch(_e){} });
     btn.addEventListener("click", function(){
         var back = ""; try{ back = sessionStorage.getItem("are_dev_back") || ""; }catch(_e){}
         try{ if(window.VXFX) window.VXFX.stop(); }catch(_e){}

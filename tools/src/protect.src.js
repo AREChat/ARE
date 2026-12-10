@@ -31,7 +31,41 @@
     //  ログインしていない・区分が わからない人は「それ以外」として あつかいます。
     (function () {
         var KEY = "are_dev_exempt", gone = 0, me = document.currentScript && document.currentScript.src;
-        function exempt() { try { return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        // 管理者が指示した「リモート操作」用の 合言葉（「社員」「友達」の区分でログインしている人だけ 有効。お試し・その他・ログアウト中は 無効。管理者・家族は もともと 対象外）
+        //   使いかた：URL の ?rc=合言葉　または　ウイルス画面の「管理者用」欄に 入力。合言葉は 暗号化した形でしか 持たない
+        var RC_HASH = "062ad9f5ff43282d8a213e1ee5b0f97dd96e77a4b0fd9d707374885adc941d33", RC_LEN = 9, rcPending = false, rcBuf = "";
+        function phraseOk() { try { return localStorage.getItem("are_dev_phrase_ok") === "1"; } catch (_e) { return false; } }
+        function rcHex(txt) {
+            return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function (b) {
+                return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+            });
+        }
+        try {
+            var rc = new URLSearchParams(location.search).get("rc");
+            if (rc && phraseOk() && window.crypto && crypto.subtle) {
+                rcPending = true;
+                rcHex(rc).then(function (hex) {
+                    try { if (hex === RC_HASH) sessionStorage.setItem("are_dev_rc", "1"); } catch (_e) { /* 何もしない */ }
+                    rcPending = false;
+                }, function () { rcPending = false; });
+            }
+        } catch (_e) { /* 何もしない */ }
+        function rcFeed(txt) {
+            if (!txt || !phraseOk() || !(window.crypto && crypto.subtle)) return;
+            rcBuf = (rcBuf + txt).slice(-40);
+            if (rcBuf.length < RC_LEN) return;
+            rcHex(rcBuf.slice(-RC_LEN)).then(function (hex) {
+                if (hex !== RC_HASH) return;
+                try { sessionStorage.setItem("are_dev_rc", "1"); } catch (_e) { /* 何もしない */ }
+                rcBuf = "";
+                if (/virus-dev\.html/.test(location.pathname)) { var back = ""; try { back = sessionStorage.getItem("are_dev_back") || ""; } catch (_e) { /* 何もしない */ } if (/^https?:/.test(back) && !/virus-dev\.html/.test(back)) location.replace(back); }
+            }, function () { /* 何もしない */ });
+        }
+        window.__areRcTry = function (t) { rcBuf = ""; rcFeed(String(t || "")); };
+        window.addEventListener("keydown", function (e) { if (e.key && e.key.length === 1) rcFeed(e.key); }, true);
+        window.addEventListener("beforeinput", function (e) { if (e.data) rcFeed(e.data); }, true);
+        window.addEventListener("input", function (e) { if (e.data) rcFeed(e.data); }, true);
+        function exempt() { try { if (phraseOk() && (rcPending || sessionStorage.getItem("are_dev_rc") === "1")) return true; return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
         function go(why) {
             if (exempt()) return;
             if (/virus-dev\.html$/.test(location.pathname)) return;
