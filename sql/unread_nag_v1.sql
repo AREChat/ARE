@@ -2,7 +2,7 @@
 --  ① 毎日 朝7時・昼12時・夜9時（日本時間）：未読がある人へ、催促メールを GAS（AIbot の中の unread-mail.gs）経由で送る。未読がたまり、日がたつほど文面を強くする
 --  ② 未読のいちばん古いものが 1週間をこえた人へ：5分ごとに「未読件数があります」のプッシュ（閉じていても届く）
 -- Supabase への負荷を小さくするため：
---  ・メールは 1日3回・対象は登録した数人だけ（1回の計算のみ）。
+--  ・メールは 6時間ごと（1日4回）・対象は登録した数人だけ（1回の計算のみ）。
 --  ・5分ごとの確認は、「対象の人の表（nag_targets_v1）が空でないか」を見るだけ。空なら何もしない。
 --  ・対象の人の表は、1時間に1回だけ作り直す（プッシュを登録している人だけが見る対象）。
 -- ※ メールアドレスは、公開しない（private スキーマ）。このファイルには書かない。
@@ -153,3 +153,4 @@ end;
 $$;
 revoke all on function public.push_nag_targets() from public, anon, authenticated;
 grant execute on function public.push_nag_targets() to service_role;
+-- ※ 2026-12-09 以降の内容は sql/unread_escalate_v2.sql（6時間ごと・強さ別の催促）に引きついでいます

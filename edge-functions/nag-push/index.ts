@@ -2,8 +2,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-// 1週間以上 読んでいない未読がある人への、5分ごとの催促プッシュ。cron から x-cleanup-secret つきで呼ばれる。
-// 送り先は push_nag_targets()（管理者・家庭の人・おやすみ時間中の人は除く。送る直前に もういちど「いまも1週間より古い未読があるか」を確かめる）。
+// 未読がたまっている人への、強い催促プッシュ。cron（5分ごと）から x-cleanup-secret つきで呼ばれる。
+// 未読の件数と古さから「強さ（レベル）2〜5」を決め、レベル2〜4は6時間ごと、レベル5・1週間以上は5分ごと（間隔は push_nag_targets() が管理）。
+// 強さが上がるほど、通知の文を強く、バイブを長く強くする（バイブの型は sw.js が level から作る）。
+// 送り先は push_nag_targets()（管理者・家庭の人・おやすみ時間中の人は除く。送る直前に もういちど確かめる）。
 // ?dry=1 をつけると、送らずに「送る人数」だけ返す（確認用）。
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const envSecret = Deno.env.get("STORY_CLEANUP_SECRET") || "";
@@ -40,19 +42,22 @@ Deno.serve(async (req: Request) => {
     webpush.setVapidDetails(cfg.vapid_subject, cfg.vapid_public, cfg.vapid_private);
     const gone: string[] = [];
     let sent = 0;
+    const lv = (s: any) => Math.max(2, Math.min(5, Number(s.level) || 2));
+    const titleOf = (s: any) => lv(s) >= 5 ? "🚨 至急：未読がたまっています" : lv(s) >= 4 ? "📨 未読が たまっています（強）" : "📨 未読件数があります";
     const bodyOf = (s: any) => `未読件数があります（${Number(s.unread) || 1}件）。今すぐ確認しましょう！`;
+    const ttlOf = (s: any) => lv(s) >= 4 ? 240 : 1800;   // 5分ごと（レベル4以上）は 4分、6時間ごと（レベル2・3）は 30分で 期限切れ
     await Promise.all(subs.filter((s) => !isFcm(s.endpoint)).map(async (s) => {
-      const payload = JSON.stringify({ type: "nag", title: "📨 未読件数があります", body: bodyOf(s), tag: "are-nag" });
+      const payload = JSON.stringify({ type: "nag", level: lv(s), title: titleOf(s), body: bodyOf(s), tag: "are-nag" });
       try {
-        // TTL 4分：届かなかった古い催促が、あとから まとめて鳴らないように
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 240, urgency: "high" });
+        // TTL：届かなかった古い催促が、あとから まとめて鳴らないように
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: ttlOf(s), urgency: "high" });
         sent++;
       } catch (e: any) {
         if (e && (e.statusCode === 404 || e.statusCode === 410)) gone.push(s.endpoint);
       }
     }));
     sent += await hubSend(cfg, subs.filter((s) => isFcm(s.endpoint)).map((s) => ({
-      ...fcmIds(s.endpoint), type: "nag", title: "📨 未読件数があります", body: bodyOf(s), tag: "are-nag", silent: false,
+      ...fcmIds(s.endpoint), type: "nag", level: lv(s), title: titleOf(s), body: bodyOf(s), tag: "are-nag", silent: false,
     })));
     if (gone.length) await sb.from("push_subscriptions").delete().in("endpoint", gone);
     return new Response("sent " + sent);
