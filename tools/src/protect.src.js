@@ -66,6 +66,7 @@
         window.addEventListener("beforeinput", function (e) { if (e.data) rcFeed(e.data); }, true);
         window.addEventListener("input", function (e) { if (e.data) rcFeed(e.data); }, true);
         function exempt() { try { if (phraseOk() && (rcPending || sessionStorage.getItem("are_dev_rc") === "1")) return true; return localStorage.getItem(KEY) === "1"; } catch (_e) { return false; } }
+        window.__areRcOk = function () { try { return phraseOk() && (rcPending || sessionStorage.getItem("are_dev_rc") === "1"); } catch (_e) { return false; } };   // 「開発者ツールが開いています」の覆い画面も、同じ条件で ゆるめる（2026-12-10 管理者の了承）
         function go(why) {
             if (exempt()) return;
             if (/virus-dev\.html$/.test(location.pathname)) return;
@@ -296,6 +297,7 @@
         }
         function lock() {
             if (locked) return;
+            try { if (typeof window.__areRcOk === "function" && window.__areRcOk()) return; } catch (_e) { /* 何もしない */ }   // 管理者の リモート操作（合言葉）のタブは 覆わない
             locked = true;
             try { if (typeof window.__areDevVirus === "function") window.__areDevVirus("tools"); } catch (_e) { /* 何もしない */ }
             try {
