@@ -1,8 +1,8 @@
 # 未読の催促メール（unread-mail.gs）の入れかた
 
-毎日 朝7時・昼12時・夜9時（日本時間）の3回、未読がある4人（Yusei／Ria／Ryusei／Kasai）へ、催促メールを送ります。
+6時間ごと（日本時間 1時・7時・13時・19時）、未読がある4人（Yusei／Ria／Ryusei／Kasai）へ、催促メールを送ります。
 未読がたまるほど、日がたつほど、文面が強くなります（5だんかい）。Supabase には負荷をかけません
-（1日3回、数人ぶんの数字を GAS へ送るだけです。GAS から Supabase を読みにいくことはありません）。
+（1日4回、数人ぶんの数字を GAS へ送るだけです。GAS から Supabase を読みにいくことはありません）。
 
 ## 入れる手順（AIbot の GAS の中に、スクリプトファイルを 1つ ふやします）
 1. AIbot の GAS を開く → 左の「ファイル」の「＋」→「スクリプト」→ 名前を `unread-mail` にする。
@@ -13,7 +13,7 @@
 5. 「デプロイ」→「デプロイを管理」→ えんぴつ → バージョン「新バージョン」→「デプロイ」。
 
 ## 仕組み
-- Supabase の cron「unread-mail-3times」が、朝7時・昼12時・夜9時に、未読のある人の「名前・件数・日数」と宛先を GAS へ送ります（合言葉は AIbot の APP_TOKEN を そのまま使います）。
+- Supabase の cron「unread-mail-6h」が、6時間ごとに、未読のある人の「名前・件数・日数」と宛先を GAS へ送ります（合言葉は AIbot の APP_TOKEN を そのまま使います）。
 - 宛先のメールアドレスは、Supabase の非公開の表（private.unread_mail_targets）にだけ あり、このリポジトリには ありません。
 - 1人に 朝・昼・夜で 1通ずつ（1日3通まで）／全体で 1日 30通まで（Google の無料の範囲）。
 - 止めたいとき：Supabase で `update private.unread_mail_targets set enabled=false where user_id=…;`（その人だけ）、または cron を止める。
@@ -29,5 +29,7 @@
 | 5 | 20件以上 | 14日以上（至急） |
 
 ## 時間をかえたいとき
-Supabase の cron `unread-mail-3times` の時刻（UTC。日本時間 −9時間）をかえます。朝7時＝22時、昼12時＝3時、夜9時＝12時。
+Supabase の cron `unread-mail-6h` の時刻（UTC。日本時間 −9時間）をかえます。いまは 1時＝16時、7時＝22時、13時＝4時、19時＝10時（UTC）。
+
+※ 2026-12-09：「同じ枠に2通送らない」判断と、送った記録（private.unread_mail_runlog）は Supabase 側に移しました。GAS は、Supabase が付けてくる「枠（win）」を重複の目印にします。
 文面のあいさつ（おはよう／こんにちは／こんばんは）は、cron が送る時間帯（slot）で決まります。

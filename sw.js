@@ -18,7 +18,7 @@
 // ・新しい版が入ったら、古い控えをすべて消す
 
 importScripts("precache-manifest.js", "sw-core.js", "sw-pwa.js");
-const CACHE = "are-v346-20261209";
+const CACHE = "are-v349-20261210";
 // オフライン用: 画面の骨組み（html/js/css/json）を 最初に まとめて保存 / 画像・音楽は「オフライン準備」ボタンで are-media に保存（sw-core.js）
 const core = self.areCore({shell: CACHE, root: "./", precache: true, fetch: false});
 const STATIC_RE = /\.(?:js|css|png|webp|jpe?g|gif|svg|ico|json|webmanifest|txt|woff2?|ttf|mp3|mp4)$/i;
@@ -217,7 +217,14 @@ self.addEventListener("push", (event) => {
         }catch(_e){ muted = false; }
         if(quiet) muted = true;      // しずかモード中は、音もバイブもなしの通知にする（通知そのものは出す）
         if(muted){ options.silent = true; }
-        else if(!noVib){ options.vibrate = morning || nagType ? [800, 200, 800, 200, 800, 200, 800, 200, 800] : [700, 150, 700, 150, 700]; }
+        else if(!noVib){
+            let vib = morning ? [800, 200, 800, 200, 800, 200, 800, 200, 800] : [700, 150, 700, 150, 700];
+            if(nagType){   // 未読が ふえるほど、バイブを 長く強く（強さ 2〜5）
+                const lv = Math.max(2, Math.min(5, Number(data.level) || 4));
+                vib = lv >= 5 ? [1200, 150, 1200, 150, 1200, 150, 1200, 150, 1200, 150, 1200] : lv === 4 ? [800, 200, 800, 200, 800, 200, 800, 200, 800] : lv === 3 ? [700, 150, 700, 150, 700, 150, 700] : [600, 150, 600, 150, 600];
+            }
+            options.vibrate = vib;
+        }
         if(morning || nagType) options.requireInteraction = !muted;
         const list = await self.clients.matchAll({type: "window", includeUncontrolled: true});
         const apple = /iPhone|iPad|iPod|Macintosh/i.test(self.navigator.userAgent || "");

@@ -1,10 +1,11 @@
 /**
  * ARE 未読の催促メール（AIbot の GAS の中に、あとから つけたすファイル）
  *
- * ・毎日 朝7時・昼12時・夜9時（21時）（日本時間）の3回、Supabase の定期実行（cron）が この GAS へ「未読がある人の一覧」を送ってきます。
+ * ・6時間ごと（日本時間 1時・7時・13時・19時）、Supabase の定期実行（cron）が この GAS へ「未読がある人の一覧」を送ってきます。
+ *   （いつ・だれに送るかの記録と「同じ6時間に2通送らない」判断は、Supabase 側でします。この GAS は、メールを送る係だけです）
  *   この GAS は、その人たちへ メールを送るだけです（Supabase を、こちらから読みにいくことはありません）。
  * ・未読がたまるほど、日がたつほど、メールの文面を 強くします（5だんかい）。
- * ・1人に 1回（朝・昼・夜）ずつ、1日 3通まで。全体で 1日 30通まで（Google の決まりの範囲内。無料）。
+ * ・1人に 6時間の枠ごとに 1通ずつ、1日 4通まで。全体で 1日 30通まで（Google の決まりの範囲内。無料）。
  * ・合言葉は、AIbot の APP_TOKEN をそのまま使います（新しく入れるものは ありません）。
  *
  * 入れかた（くわしくは gas/README-unread.md）
@@ -31,8 +32,8 @@ function unrmHandle_(body) {
     var token = PropertiesService.getScriptProperties().getProperty('APP_TOKEN') || '';
     if (token.length < 6 || !unrmSame_(String(body.token || ''), token)) return unrmOut_({ ok: false, code: 'auth' });
     var op = String(body.op || 'send');
-    if (op === 'ping') return unrmOut_({ ok: true, name: 'unread-mail', version: '2026-12-09' });
-    if (op === 'send') return unrmOut_(unrmSend_(body.items, body.dry === true, body.slot));
+    if (op === 'ping') return unrmOut_({ ok: true, name: 'unread-mail', version: '2026-12-09b' });
+    if (op === 'send') return unrmOut_(unrmSend_(body.items, body.dry === true, body.slot, body.win, body.force === true));
     return unrmOut_({ ok: false, message: '不明な操作です。' });
   } catch (err) {
     return unrmOut_({ ok: false, message: String(err && err.message ? err.message : err).slice(0, 200) });
@@ -111,7 +112,7 @@ function unrmCompose_(it, slot) {
     lines.push(phrase + '。');
     lines.push('2週間近く、あるいはそれ以上、読まれていないメッセージがあります。何度も お知らせしています。');
     lines.push('お願いです。いますぐ ARE を開いて、メッセージを読んでください。');
-    lines.push('読むまで、毎日 朝・昼・夜に このメールが届きます。');
+    lines.push('読むまで、6時間ごとに このメールが届きます。');
   }
   lines.push('');
   lines.push(count);
@@ -120,18 +121,20 @@ function unrmCompose_(it, slot) {
   lines.push(UNRM.SITE_URL);
   lines.push('');
   lines.push('※ メッセージを読むと、このメールは届かなくなります。');
-  lines.push('※ このメールは ARE が 毎日 朝7時・昼12時・夜9時に自動で送っています（返信は不要です）。');
+  lines.push('※ このメールは ARE が 6時間ごと（1時・7時・13時・19時）に自動で送っています（返信は不要です）。');
   return { level: level, subject: subject, text: lines.join('\n') };
 }
 
 // ============================================================
 //  送る
 // ============================================================
-function unrmSend_(items, dry, slotIn) {
+// winIn＝Supabase が決めた「6時間の枠」（例 2026-12-09T19）。あれば、それを 重複の目印にする（なければ 朝・昼・夜の 3つ）。force＝手動の送りなおし（重複を 見ない）
+function unrmSend_(items, dry, slotIn, winIn, force) {
   if (!items || !items.length) return { ok: true, sent: 0, skipped: 0 };
   if (items.length > UNRM.MAX_ITEMS) items = items.slice(0, UNRM.MAX_ITEMS);
   var props = PropertiesService.getScriptProperties();
-  var day = Utilities.formatDate(new Date(), UNRM.TZ, 'yyyyMMdd');
+  var winOk = /^\d{4}-\d{2}-\d{2}T\d{2}$/.test(String(winIn || ''));
+  var day = winOk ? String(winIn).slice(0, 10).replace(/-/g, '') : Utilities.formatDate(new Date(), UNRM.TZ, 'yyyyMMdd');
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   var slot = unrmSlot_(slotIn), sent = 0, skipped = 0, failed = 0, preview = [];
@@ -144,10 +147,10 @@ function unrmSend_(items, dry, slotIn) {
       var it = items[i] || {};
       var email = String(it.email || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) { skipped++; continue; }
-      var id = unrmHash_(email.toLowerCase()) + slot;   // 同じ人に、同じ時間帯は 1通まで（朝・昼・夜で 1通ずつ）
+      var id = unrmHash_(email.toLowerCase()) + (winOk ? String(winIn) : slot);   // 同じ人に、同じ枠（6時間）は 1通まで
       var msg = unrmCompose_(it, slot);
       if (dry) { preview.push({ to: email.replace(/^(.).*(@.*)$/, '$1***$2'), level: msg.level, subject: msg.subject, text: msg.text }); continue; }
-      if (done[id]) { skipped++; continue; }                       // きょうは もう送った
+      if (done[id] && !force) { skipped++; continue; }              // この枠は もう送った
       if (Object.keys(done).length >= UNRM.DAILY_MAX) { skipped++; continue; }   // 1日の上限
       try {
         MailApp.sendEmail({ to: email, subject: msg.subject, body: msg.text, name: 'ARE（自動のお知らせ）' });
