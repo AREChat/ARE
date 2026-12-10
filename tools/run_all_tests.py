@@ -213,7 +213,7 @@ def verdict(rc, out):
         if re.search(r"ModuleNotFoundError|No module named|Executable doesn't exist|playwright install", text):
             return "warn", "Playwright など道具が足りません: " + tail[0][:80]
         return "fail", tail[0][:140]
-    ng = [l for l in text.splitlines() if re.match(r"^\s*(NG|FAIL|×|✗|✘)\b", l)]
+    ng = [l for l in text.splitlines() if re.match(r"^\s*(NG|FAIL|×|✗|✘)\b", l) and not re.match(r"^\s*NG[ :：]*0\s*/", l)]   # 「NG 0 / OK 35」は 失敗0件の まとめの行
     ratios = re.findall(r"(\d+)\s*/\s*(\d+)(?!\s*[:\d])", text.splitlines()[-1] if text.strip() else "")
     if ng:
         return "fail", ng[0][:140]
@@ -247,7 +247,12 @@ def browser(args):
     port = free_port()
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(0.8)
-    env = {"ARE_SRC": ROOT, "ARE_PORT": str(port), "PYTHONIOENCODING": "utf-8", "PYTHONPATH": E2E}
+    env = {"ARE_SRC": ROOT, "ARE_PORT": str(port), "PYTHONIOENCODING": "utf-8", "PYTHONPATH": E2E, "TZ": "Asia/Tokyo"}   # 日本時間でそろえる（天気の通知などの時刻の試験が、世界のどこで流しても同じ結果になる）
+    # 通話の試験（call_*）が使う ぎじ GAS（8790）を、いっしょに 立てる
+    mock = None
+    if any(os.path.basename(t).startswith("call_") for t in tests) and shutil.which("node"):
+        mock = subprocess.Popen(["node", os.path.join(E2E, "gas_call_mock.js")], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.0)
     if game_dir:
         env["GAME_SRC"] = game_dir
 
@@ -266,6 +271,7 @@ def browser(args):
                 add("ブラウザ", name, r, note, sec)
     finally:
         srv.terminate()
+        if mock: mock.terminate()
 
     # node + Playwright のテスト
     if args.long:

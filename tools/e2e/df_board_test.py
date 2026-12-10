@@ -2,6 +2,9 @@
 """ドリーム・フロンティア：のりこみ演出（動く床で のる／1だいずつ とまる）の 試験。
   GAME_SRC=/…/game python3 tools/e2e/df_board_test.py"""
 import os, subprocess, sys, time, datetime
+if __name__ == "__main__":
+    print("廃止：のりこみ演出（動く床で のる）は 2026-12-07 に やめました（アトラクションごとの キューラインに 置きかえ）。この試験は 役目を おえたので、実行しません。")
+    sys.exit(0)
 from playwright.sync_api import sync_playwright
 GAME = os.environ.get("GAME_SRC", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","..","game"))); PORT = 8774
 BASE = f"http://127.0.0.1:{PORT}/dream-frontier/index.html"

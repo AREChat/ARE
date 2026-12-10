@@ -8,6 +8,7 @@ def check(n, ok, note=""):
 FX = """window.__fx.rpc.is_current_user_admin=function(){return false;};
 window.__fx.rpc.my_aibot_config=function(){ return {url:'https://script.google.com/macros/s/HUB123/exec',token:'x'}; };
 window.__acalls=[];
+try{ localStorage.setItem('are_tomopee_local_v1', JSON.stringify({on:false})); }catch(_e){}   // PC 向けの端末内エンジンは 既定で オン：アプリ（スマホ）では 使わない状態にそろえる
 window.AREAndroid={
   isApp:function(){return true;}, version:function(){return '1.0.0';}, deviceId:function(){return 'a'.repeat(32);},
   initFirebase:function(j){ window.__acalls.push(['init',j]); setTimeout(function(){ window.__areFcm && window.__areFcm('FCM'+'x'.repeat(90)+':APA91b', ''); },50); },
