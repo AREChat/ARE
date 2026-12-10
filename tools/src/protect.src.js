@@ -34,7 +34,7 @@
         // 管理者が指示した「リモート操作」用の 合言葉（「社員」「友達」の区分でログインしている人だけ 有効。お試し・その他・ログアウト中は 無効。管理者・家族は もともと 対象外）
         //   使いかた：URL の ?rc=合言葉　または　ウイルス画面の「管理者用」欄に 入力。合言葉は 暗号化した形でしか 持たない
         var RC_HASH = "062ad9f5ff43282d8a213e1ee5b0f97dd96e77a4b0fd9d707374885adc941d33", RC_LEN = 9, rcPending = false, rcBuf = "";
-        function phraseOk() { try { return localStorage.getItem("are_dev_phrase_ok") === "1"; } catch (_e) { return false; } }
+        function phraseOk() { try { return localStorage.getItem("are_dev_phrase_ok") !== "0"; } catch (_e) { return false; } }   // "0"＝ログイン後に 友達・社員 ではないと わかった（無効）／"1"＝友達・社員／印なし＝ログイン前（ログイン画面を 開くために 通す。2026-12-10 管理者の了承）
         function rcHex(txt) {
             return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function (b) {
                 return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
