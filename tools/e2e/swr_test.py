@@ -2,7 +2,7 @@ import sys, time, shutil
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from h import *
 srv = ensure_server()
-HTML="/home/claude/are/chat.html"
+HTML=__import__("os").path.join(__import__("os").environ.get("ARE_SRC", __import__("os").path.abspath(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", ".."))), "chat.html")
 orig=open(HTML,encoding='utf-8').read()
 try:
     with sync_playwright() as p:
