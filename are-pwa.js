@@ -166,11 +166,11 @@
   // sw-update.js（「新しい版があります」の下の帯）は、この上の帯が ある ページでは 出さず、こちらに まとめる（2つ出ないように）
   if(SHOW) window.arePwaUpdate = function(){ updatePill(T.upd); };
   // 「更新する」を押した瞬間（＝利用者の操作）に、音が マナーモード・消音でも 鳴るように 準備する（2026-12-06）
-  //  ・iPhone／iPad（Safari）：音を「再生」あつかいに（navigator.audioSession）→ 消音スイッチでも アプリの音が 出る（OSの設定そのものは かえられません）
+  //  ・iPhone／iPad（Safari）：音を「再生」あつかい（navigator.audioSession = playback）には しない。YouTube などが 止まるため（2026-12-11）
   //  ・パソコン／スマホ：音の出口を ひらく（操作のあとでないと 鳴らせないため）
   //  ・Android アプリ：「おやすみモード」の許可が あれば、鳴る間だけ マナーモードを 解除して 最大音量に／許可が まだなら 許可の画面を ひらく
   window.areSoundGrant = function(){
-    try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(_e){}
+    try{ if(navigator.audioSession && navigator.audioSession.type === "playback") navigator.audioSession.type = "auto"; }catch(_e){}
     try{ var A = window.AudioContext || window.webkitAudioContext; if(A){ var c = new A(); if(c.resume) c.resume(); var o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); setTimeout(function(){ try{ o.stop(); c.close(); }catch(_e){} }, 300); } }catch(_e){}
     try{ var a = window.AREAndroid; if(a){ if(a.canForceUnmute && a.canForceUnmute()) a.forceUnmuteNow(); else if(a.requestDndAccess) a.requestDndAccess(); } }catch(_e){}
   };

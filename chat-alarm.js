@@ -13,7 +13,7 @@
 // ・ブラウザやOSの仕様で、閉じている間のプッシュ通知の「音」だけは、端末のふつうの通知音になります（Webアプリでは音を選べないため）。
 //   そのかわり、ミュートの人には音もバイブも出さない通知（silent）にしています（sw.js）。
 
-const al = {ctx:null, unreadAt:0, firstDone:false, backFlag:false, hiddenAt:0, timer:0, prefTimer:0};
+const al = {ctx:null, unreadAt:0, firstDone:false, backFlag:false, hiddenAt:0, timer:0, prefTimer:0, idleT:0, idleUntil:0};
 
 /** 通知をミュートにする人か（管理者・家庭） */
 function alMuted(){
@@ -38,9 +38,34 @@ function alVibrate(kind){
     if(alMuted() || !alVibOn()) return;
     try{ if(navigator.vibrate) navigator.vibrate(AL_VIB[kind] || AL_VIB.msg); }catch(_e){ /* バイブのない端末 */ }
 }
-/** 端末が マナーモード／ミュートでも、アプリの音が 出るように（Safari：audioSession を「再生」に。音量は 最大）。ブラウザの しくみ上、OSの設定を 直接 かえることは できません */
+/** 通話・着信のときだけ使う：音を「再生」あつかいに（Safari：audioSession）。ほかのアプリの音（YouTube など）は 止まる */
 function alMaximize(){
     try{ if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; }catch(_e){}
+}
+// ===== 通知音は「ほかの音と まざる」あつかいで 鳴らす（2026-12-11）=====
+//  ・iPhone で「再生」あつかい（playback）にすると、YouTube などの 動画や 音楽が 止まってしまうため、通知音では 使わない。
+//  ・audioSession を「自動」（auto）に しておくと、Safari は 通知音（Web Audio）を「まざる」あつかい（ambient）に する
+//    → 通知音は 鳴り、動画は 止まらない。ただし iPhone の 消音スイッチ（マナーモード）が オンのときは、通知音は 鳴らない
+//    （ブラウザの しくみ上、「消音でも鳴る」と「ほかの音を 止めない」は 両方は できません）。
+//  ・音の出口（AudioContext）は、鳴らすときだけ ひらき、鳴りおわったら 休ませる（suspend）。
+//  ・通話中・着信中は さわらない（通話のほうが 大事なため）。audioSession が ない ブラウザ（Android など）では、何もしない。
+function alInCall(){ try{ return typeof tel !== "undefined" && !!(tel.call || tel.incoming); }catch(_e){ return false; } }
+function alMixMode(){
+    try{ const s = navigator.audioSession; if(s && !alInCall() && s.type === "playback") s.type = "auto"; }catch(_e){}
+}
+/** sec 秒 たったら（鳴りおわったら）音の出口を 休ませる。ほかの音が もっと長く鳴る予定なら、そちらに あわせる */
+function alIdleLater(sec){
+    const until = Date.now() + Math.ceil(sec * 1000) + 300;
+    if(al.idleT && al.idleUntil > until) return;
+    clearTimeout(al.idleT); al.idleUntil = until;
+    al.idleT = setTimeout(() => {
+        al.idleT = 0;
+        const c = al.ctx;
+        try{
+            if(c && c.state === "running" && typeof c.suspend === "function") c.suspend().then(alMixMode, alMixMode);
+            else alMixMode();
+        }catch(_e){ alMixMode(); }
+    }, Math.max(0, until - Date.now()));
 }
 /** 通知音の種類：alarm＝友達 / normal＝社員 / keep＝いままでどおり（管理者・家庭・その他） */
 function alTone(){
@@ -68,7 +93,7 @@ function alVoice(){
 function alCtx(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
-    alMaximize();
+    alMixMode();
     if(!al.ctx){ try{ al.ctx = new AC(); }catch(_e){ return null; } }
     return al.ctx;
 }
@@ -79,7 +104,7 @@ function alPlay(kind){
     alVibrate(kind === "morning" ? "morning" : "msg");
     try{
         const ctx = alCtx(); if(!ctx) return;
-        if(ctx.state === "suspended") ctx.resume().catch(() => {});
+        const rp = ctx.state === "suspended" ? ctx.resume() : null;
         const t0 = ctx.currentTime + 0.03, vo = alVoice();
         // 1回分：高い音を ピ・ピ・ピ・ピッ と4つ
         const burst = (at) => [0, 0.2, 0.4, 0.6].forEach((dt, i) => {
@@ -94,6 +119,9 @@ function alPlay(kind){
         });
         if(kind === "morning"){ burst(t0); burst(t0 + 1.4); burst(t0 + 2.8); burst(t0 + 4.2); }
         else for(let k = 0; k < vo.repeat; k++) burst(t0 + k * 1.1);
+        // 鳴りおわったら 音の出口を 休ませる（休んでいたときは、ひらきおわってから 数える）
+        const idle = () => alIdleLater(kind === "morning" ? 5.2 : vo.repeat * 1.1 + 0.2);
+        if(rp && rp.then) rp.then(idle, () => {}); else idle();
     }catch(_e){ /* 音が鳴らせない端末・まだ操作されていない画面では、そのまま黙る */ }
 }
 
@@ -168,7 +196,8 @@ function alSavePrefs(){
 
 function initAlarm(){
     // 音は「いちど画面を触ったあと」でないと鳴らせないので、最初のタッチ／クリックで準備しておく
-    const unlock = () => { const c = alCtx(); if(c && c.state === "suspended") c.resume().catch(() => {}); };
+    //  （準備だけして すぐ休ませる。「まざる」あつかいなので、このタッチで YouTube などは 止まらない）
+    const unlock = () => { const c = alCtx(); if(c && c.state === "suspended") c.resume().catch(() => {}); alIdleLater(0.2); };
     ["pointerdown", "keydown", "touchstart"].forEach((t) => document.addEventListener(t, unlock, {once:true, passive:true}));
 
     // 新着メッセージのポップアップが出るとき、アラーム音も鳴らす（ミュートの人は鳴らない）
