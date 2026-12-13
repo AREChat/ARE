@@ -146,7 +146,7 @@ function openAiBot(){
     aibRenderMain();
     if(!aibConn()) aibLoadShared().then(() => { if(aibConn() && document.getElementById("aibLog") && !el.profileModal.hidden) aibRenderMain(); });
 }
-/** せってい画面の ローカルエンジン ボタン：オン／オフを きりかえるだけ */
+/** せってい画面の ローカルエンジン ボタン：ふだん（オン）は 出さない。オフになっているときだけ、オンへもどすために 出す */
 function aibLeLabel(){ const L = window.TomopeeLocal; const on = !L || L.cfg().on; return "🖥 ローカルエンジン：" + (on ? "オン" : "オフ"); }
 function aibRenderMain(){
     const a = feat.aib, ready = !!aibConn() || !!(window.TomopeeLocal && window.TomopeeLocal.enabled());
@@ -320,12 +320,12 @@ function aibAppend(role, text){
 
 function aibRenderSettings(){
     const c = feat.aib.cfg;
-    openSheet(toolHead("⚙ " + escapeHtml(aibName()) + " の せってい", "ここに 入れた 内容は、この端末の ブラウザにだけ 保存されます。") +
+    openSheet(toolHead("⚙ カスタマイズAIの設定", "ここに 入れた 内容は、この端末の ブラウザにだけ 保存されます。") +
         '<label for="aibName">bot の 名前（20文字まで）</label><input id="aibName" type="text" maxlength="20" value="' + escapeHtml(aibName()) + '">' +
         '<label for="aibTone">キャラ（ひな形）</label><select id="aibTone" data-t="aibot:tone"><option value="">えらぶと 下の 欄に 入ります</option>' + AIB_TONES.map((t, i) => '<option value="' + i + '">' + escapeHtml(t[0]) + "</option>").join("") + "</select>" +
         '<label for="aibOpen">ひらきかた</label><select id="aibOpen"><option value="sheet"' + (c.open !== "tab" ? " selected" : "") + '>このまま（小さな画面）</option><option value="tab"' + (c.open === "tab" ? " selected" : "") + '>新しいタブ（大きな画面）</option></select>' +
                 '<label for="aibPersona">キャラ設定（' + AIB_MAX_PERSONA + '文字まで。自由に 書きかえられます）</label><textarea id="aibPersona" rows="6" maxlength="' + AIB_MAX_PERSONA + '">' + escapeHtml(aibWho(c.persona)) + "</textarea>" +
-        '<div class="row"><button type="button" class="button-secondary" id="aibLeToggle" data-t="aibot:l-toggle">' + aibLeLabel() + '</button><button type="button" class="button-secondary" id="aibLeOpen" data-t="aibot:l-open">🖥 つなぎかた</button><button type="button" class="button-secondary" id="aibClear" data-t="aibot:clear">🗑 きろくを消す</button></div>' +
+        '<div class="row">' + (window.TomopeeLocal && !window.TomopeeLocal.cfg().on ? '<button type="button" class="button-secondary" id="aibLeToggle" data-t="aibot:l-toggle">' + aibLeLabel() + '</button>' : '') + '<button type="button" class="button-secondary" id="aibClear" data-t="aibot:clear">🗑 きろくを消す</button></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="aibot:back">もどる</button><button type="button" class="button" data-t="aibot:save">保存</button></div>');
 }
 

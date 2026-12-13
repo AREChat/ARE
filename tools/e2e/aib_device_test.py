@@ -54,7 +54,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     check("10 会話は 保存される（既定 true）：aiblog に 経路 local", any(any(e.get('path') == 'local' for e in c.get('entries', [])) for c in calls['log']), [c.get('entries') and c['entries'][0].get('path') for c in calls['log']])
     # 設定画面
-    page.click('[data-t="aibot:settings"]'); page.wait_for_timeout(200); page.click('#aibLeOpen'); page.wait_for_timeout(500)
+    page.click('[data-t="aibot:settings"]'); page.wait_for_timeout(200); page.evaluate("()=>aibLocalAction('l-open')"); page.wait_for_timeout(500)
     s=page.inner_text('#profileSheet'); check("11 設定：住所・接続コード・端末内の 欄", page.locator('#tplUrl').count()==1 and page.locator('#tplCode').count()==1 and page.is_checked('#tplDev'), s[:200])
     page.uncheck('#tplOn'); page.click('[data-t="aibot:l-save"]'); page.wait_for_timeout(400)
     check("12 OFF の トースト：「ローカルエンジンは オフになっています」", 'ローカルエンジンは オフになっています' in page.inner_text('body'))

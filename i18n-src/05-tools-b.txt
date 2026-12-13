@@ -117,6 +117,7 @@ CPUの絵文字を読み取って、しりとりでつなぐ（友だちとの�
 タスク || Tasks || 任务 || 할 일
 アプリを閉じていても、新着をお知らせします（無料） || Notifies you of new messages even when the app is closed (free) || 即使关闭应用，也会通知您新消息（免费） || 앱을 닫아도 새 소식을 알려 줍니다(무료)
 状態：⛔ ブラウザでブロック中 || Status: ⛔ Blocked by the browser || 状态：⛔ 被浏览器屏蔽 || 상태: ⛔ 브라우저에서 차단 중
+⚙ カスタマイズAIの設定 || ⚙ Custom AI settings || ⚙ 自定义 AI 设置 || ⚙ 맞춤 AI 설정
 通知をオンにする || Turn on notifications || 开启通知 || 알림 켜기
 通知をオフにする（管理者の許可ずみ・1回だけ） || Turn off notifications (allowed by the admin, one time only) || 关闭通知（已获管理员许可，仅限一次） || 알림 끄기（관리자 허가 완료・1회만）
 管理者が、通知をオフにすることを許可しています。上のボタンで、1回だけオフにできます。 || The admin has allowed you to turn off notifications. You can turn them off once with the button above. || 管理员已允许您关闭通知。可用上面的按钮关闭一次。 || 관리자가 알림 끄기를 허가했습니다. 위 버튼으로 1회만 끌 수 있습니다.
