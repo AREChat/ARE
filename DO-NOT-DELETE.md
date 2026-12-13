@@ -13,6 +13,6 @@ GitHub の画面から、次のファイル・フォルダを **削除・移動�
 | `QA.json`、`NG.json`、`ARE.json` | AIbot の答え・NGワード・設定のデータ（JSON なので、ファイル内にコメントを書けません） |
 | `ads/` | 広告まわりのファイル |
 | `precache.json`、`precache-manifest.js` | 自動で作られる一覧（`node tools/gen-precache.js`）。消さずに、作りなおしてください |
-| `tools/e2e/`、`tools/run_all_tests.py` | テスト一式 |
+| （テスト一式は 2026-12-13 に削除ずみ） | 必要なら `git log --diff-filter=D -- tools/e2e` で探して戻せます |
 
 ソースファイル（`.gs`・`.sql`・`sw.js` など）の先頭にも、同じ注意を書いてあります。

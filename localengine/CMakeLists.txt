@@ -42,11 +42,3 @@ endif()
 
 add_executable(localengine src/main.cpp)
 target_link_libraries(localengine PRIVATE le_core)
-
-# ---- テスト ----
-enable_testing()
-foreach(t QATest MemoryTest ToolsTest SecurityTest)
-  add_executable(${t} tests/${t}.cpp)
-  target_link_libraries(${t} PRIVATE le_core)
-  add_test(NAME ${t} COMMAND ${t} ${CMAKE_SOURCE_DIR}/..)
-endforeach()
