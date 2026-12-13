@@ -46,7 +46,7 @@ async function andSync(force){
         const reg = await andPost({action: "push", op: "register", token: await andToken(), device, fcm});
         if(!reg || !reg.ok){ AND.state = "error"; AND.msg = (reg && reg.message) || ""; return; }
         const endpoint = andEndpoint(device);
-        const row = {endpoint, user_id: state.user.id, p256dh: "fcm", auth: "fcm", show_body: !(feat.push && feat.push.showBody === false), ua: navigator.userAgent.slice(0, 120)};
+        const row = {endpoint, user_id: state.user.id, p256dh: "fcm", auth: "fcm", show_body: true, ua: navigator.userAgent.slice(0, 120)};
         const res = await requireClient().from("push_subscriptions").upsert(row, {onConflict: "endpoint"});
         if(res.error) throw res.error;
         AND.device = device; AND.endpoint = endpoint; AND.state = "on"; AND.last = Date.now();

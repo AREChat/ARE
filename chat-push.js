@@ -6,7 +6,7 @@
 // ・鍵（公開鍵）はここに書いてあるものを使います。秘密鍵はサーバー側だけにあります。
 
 const PUSH_VAPID_PUBLIC = "BAlH0oPT2cFnXhNuqviP5X4w3IAIT5uv8PLMv3qa15Gh136Xlhv1CNwXBRYCVRzfFWlzjoWAwugxEYFerEHjvK4";
-feat.push = {reg:null, sub:null, showBody:true, mutes:new Set(), installEvent:null, ready:false, offPermit:false};
+feat.push = {reg:null, sub:null, mutes:new Set(), installEvent:null, ready:false, offPermit:false};
 
 function pushIsIos(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
 function pushIsStandalone(){
@@ -74,7 +74,7 @@ async function pushEnable(){
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushKeyBytes(PUSH_VAPID_PUBLIC)});
     const j = sub.toJSON();
-    const row = {endpoint:sub.endpoint, user_id:state.user.id, p256dh:j.keys.p256dh, auth:j.keys.auth, show_body:feat.push.showBody, ua:navigator.userAgent.slice(0, 120)};
+    const row = {endpoint:sub.endpoint, user_id:state.user.id, p256dh:j.keys.p256dh, auth:j.keys.auth, show_body:true, ua:navigator.userAgent.slice(0, 120)};
     const res = await requireClient().from("push_subscriptions").upsert(row, {onConflict:"endpoint"});
     if(res.error){ try{ await sub.unsubscribe(); }catch(_e){} throw res.error; }
     feat.push.sub = sub;
@@ -105,7 +105,7 @@ function pushAutoArm(){
     ["click", "pointerup", "keydown"].forEach((t) => document.addEventListener(t, again, true));
 }
 
-// ===== 通知の「いまの状態」を見せる帯と、診断 =====
+// ===== 通知の「いまの状態」を見せる帯 =====
 function pushBarPaint(){
     let bar = document.getElementById("pushBar");
     let st = "on";
@@ -140,41 +140,6 @@ function pushBarPaint(){
     bar.querySelector("#pushBarGo").textContent = btn;
 }
 
-/** 通知が届くための条件を、ひとつずつ調べる（○なら大丈夫、×ならなおし方つき） */
-async function pushDiagnose(){
-    const out = [];
-    const add = (ok, label, fix) => out.push({ok, label, fix: ok ? "" : (fix || "")});
-    const ios = pushIsIos(), stand = pushIsStandalone();
-    const android = /Android/i.test(navigator.userAgent);
-    if(ios) add(stand, "ホーム画面のアプリとして開いている", "Safari の「共有」ボタン →「ホーム画面に追加」を押し、できたアイコンから開いてください（iPhone の決まりです。iOS 16.4 以上が必要）。");
-    add(pushSupported(), "この端末・ブラウザは、閉じている間の通知に対応している", ios ? "iOS 16.4 以上に更新し、ホーム画面のアプリとして開いてください。" : "Chrome・Edge・Firefox・Safari など、新しいブラウザで開いてください（LINE などのアプリ内ブラウザは非対応です）。");
-    const perm = typeof Notification !== "undefined" ? Notification.permission : "denied";
-    add(perm === "granted", "通知が「許可」されている（いま：" + ({granted:"許可", denied:"ブロック", default:"まだ聞いていない"}[perm] || perm) + "）",
-        perm === "denied" ? (ios ? "「設定」アプリ → 通知 → ARE → 「通知を許可」をオンにしてください。" : android ? "Chrome の ⋮ → 設定 → サイトの設定 → 通知 → このサイトを「許可」にしてください。（アプリの場合は、端末の設定 → アプリ → ARE／Chrome → 通知 をオン）" : "アドレスバーの 🔒（または ⓘ）→ 通知 → 「許可」にしてください。") : "下の「通知をオンにする」を押して、出てきた確認で「許可」を選んでください。");
-    // アイコンの右上の数字（バッジ）：端末ごとに、出る条件がちがう
-    try{
-        const hasBadge = typeof navigator.setAppBadge === "function";
-        if(ios) add(stand && perm === "granted", "アイコンの数字：ホーム画面のアプリで、通知が「許可」されている（iPhone は、許可していないと数字が出ません）", "「設定」アプリ → 通知 → ARE で「バッジ」もオンにしてください。ホーム画面のアプリとして開き、通知を許可すると数字が出ます。");
-        else if(android) add(perm === "granted" && !!feat.push.sub, "アイコンの印：通知が届く設定になっている（Android は、数字ではなく「点」で出ます。通知が残っている間だけ点がつきます）", "「通知をオンにする」を押してください。それでも出ないときは、「設定」→ アプリ → ARE → 通知 →「アイコンバッジ（通知ドット）」をオンにしてください。");
-        else add(hasBadge, "アイコンの数字：このブラウザは、アプリの数字表示に対応している", "アプリとしてインストールした Chrome・Edge で表示されます。");
-    }catch(_e){}
-    add(!!feat.push.sub, "この端末が、通知の受け取りに登録されている", "「通知をオンにする」を押してください。");
-    let saved = false;
-    try{
-        if(feat.push.sub){
-            const r = await requireClient().from("push_subscriptions").select("endpoint").eq("endpoint", feat.push.sub.endpoint).maybeSingle();
-            saved = !!(r && r.data);
-        }
-    }catch(_e){}
-    add(saved, "サーバーにも、この端末が登録されている", "いったん「通知をオフにする」→「通知をオンにする」で、登録し直してください。");
-    let sw = false;
-    try{ const reg = await navigator.serviceWorker.getRegistration(); sw = !!(reg && reg.active); }catch(_e){}
-    add(sw, "通知を受け取る部品（サービスワーカー）が動いている", "ページを一度「強く再読み込み」（またはアプリを閉じて開き直し）してください。");
-    return out;
-}
-function pushDiagHtml(list){
-    return '<div class="meta" style="display:grid;gap:4px">' + list.map((x) => '<div>' + (x.ok ? "✅ " : "❌ ") + escapeHtml(x.label) + (x.fix ? '<div style="margin:2px 0 0 22px;opacity:.9">👉 ' + escapeHtml(x.fix) + '</div>' : "") + '</div>').join("") + '</div>';
-}
 async function pushServerTest(){
     const res = await requireClient().functions.invoke("call-push", {body:{test:true}});
     if(res.error) throw new Error("サーバーに届きませんでした。通信のようすを見て、もう一度お試しください。");
@@ -217,11 +182,10 @@ async function pushDisable(){
 
 async function pushLoadPrefs(){
     try{
-        const res = await requireClient().from("push_subscriptions").select("endpoint,show_body");
+        const res = await requireClient().from("push_subscriptions").select("endpoint");
         if(!res.error && feat.push.sub){
             const mine = (res.data || []).find((r) => r.endpoint === feat.push.sub.endpoint);
-            if(mine) feat.push.showBody = mine.show_body !== false;
-            else if(localStorage.getItem("are_push_" + state.user.id)) await pushEnable().catch(() => {});   // サーバー側から消えていたら登録し直す
+            if(!mine && localStorage.getItem("are_push_" + state.user.id)) await pushEnable().catch(() => {});   // サーバー側から消えていたら登録し直す
         }
     }catch(_e){}
     await pushLoadOffPermit();
@@ -234,13 +198,6 @@ async function pushLoadOffPermit(){
         const r = await requireClient().from("push_off_permits").select("user_id").maybeSingle();
         feat.push.offPermit = !r.error && !!r.data;
     }catch(_e){}
-}
-
-async function pushSetBody(on){
-    feat.push.showBody = Boolean(on);
-    if(!feat.push.sub) return;
-    const res = await requireClient().from("push_subscriptions").update({show_body:feat.push.showBody}).eq("endpoint", feat.push.sub.endpoint);
-    if(res.error) throw res.error;
 }
 
 // ===== ミュート =====
@@ -285,7 +242,6 @@ function roomNameById(id){
 // ===== 設定画面 =====
 function openPushSettings(){
     const st = pushState();
-    const stText = {on:"✅ オン（アプリを閉じていても届きます）", off:"⚪ オフ", denied:"⛔ ブラウザでブロック中", "need-install":"📲 先に「ホーム画面に追加」が必要です", unsupported:"❌ このブラウザは未対応"}[st];
     const standalone = pushIsStandalone();
     let install = "";
     if(standalone) install = '<div class="meta">✅ ホーム画面のアプリとして開いています。</div>';
@@ -293,26 +249,20 @@ function openPushSettings(){
     else if(pushIsIos()) install = '<div class="meta">📲 iPhone / iPad：Safari の「共有」ボタン →「ホーム画面に追加」を押し、ホーム画面のアイコンから開いてください。</div>';
     else install = '<div class="meta">📲 ブラウザのメニュー（⋮）から「アプリをインストール」または「ホーム画面に追加」を選べます。</div>';
     const muted = Array.from(feat.push.mutes);
-    openSheet(toolHead("🔔 通知・ホーム画面", "アプリを閉じていても、新着をお知らせします（無料）") +
-        '<div class="meta">状態：' + stText + '</div>' +
-        '<h4 style="margin:10px 0 4px">通知が来ないとき（診断）</h4><div data-push-diag class="meta">調べています…</div>' +
+    openSheet(toolHead("🔔 通知・ホーム画面", "") +
         '<div class="row"><button type="button" class="button-secondary" data-t="push:servertest">📨 サーバーからテスト送信（登録している全部の端末）</button></div><div data-push-testout></div>' +
         '<div class="row">' + (st === "on"
             ? (feat.push.offPermit ? '<button type="button" data-t="push:off">通知をオフにする（管理者の許可ずみ・1回だけ）</button>' : '') + '<button type="button" class="button-secondary" data-t="push:test">テスト通知</button>'
             : '<button type="button" data-t="push:on"' + (st === "unsupported" || st === "denied" ? " disabled" : "") + '>通知をオンにする</button>') + '</div>' +
         (st === "on" ? '<div class="meta">' + (feat.push.offPermit ? '管理者が、通知をオフにすることを許可しています。上のボタンで、1回だけオフにできます。' : '通知は、一度オンにすると、自分ではオフにできません。オフにしたいときは、管理者に申告してください。管理者が許可すると、ここに「通知をオフにする」ボタンが出ます。') + '</div>' : '') +
-        '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:body"' + (feat.push.showBody ? " checked" : "") + '> 通知に本文を表示する（オフだと「新しいメッセージ」とだけ表示）</label>' +
         (typeof alMuted === "function" && alMuted() ? '' : '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:vib"' + (typeof alVibOn === "function" && alVibOn() ? " checked" : "") + '> 通知・着信で バイブ（強）を 鳴らす（はじめから オン）</label>') +
         '<h4 style="margin:12px 0 4px">ホーム画面に追加</h4>' + install +
-        '<h4 style="margin:12px 0 4px">起動と同時に、裏で受けとる</h4>' +
-        '<div class="meta">・スマホ／タブレット：通知をオンにして「ホーム画面に追加」しておけば、アプリを閉じていても着信・新着が届きます（次に開いたとき、自動でこの設定をやりなおします）。<br>・パソコン（Chrome／Edge）：「📲 アプリとして追加」→ ブラウザで about://apps を開き、ARE を右クリック →「ログイン時にアプリを開く（Start app when you sign in）」。さらに、Chrome の設定 → システム →「Google Chrome を閉じてもバックグラウンド アプリの処理を続行する」をオンにすると、画面を閉じていても通知が届きます。<br>・この「ログイン時に開く」は、パソコンごとのブラウザの設定です。ARE のページから自動で切りかえることは、ブラウザの決まりでできません。</div>' +
         '<h4 style="margin:12px 0 4px">ミュート中のチャット</h4>' +
         (muted.length ? muted.map((id) => '<div class="row"><span>🔕 ' + escapeHtml(roomNameById(id)) + '</span><button type="button" class="button-secondary" data-t="push:unmute" data-room="' + escapeHtml(id) + '">再開</button></div>').join("") : '<div class="meta">ありません（チャット画面の 🔔 で切り替えます）</div>') +
         toolClose());
     // 管理者が許可したばかりのときも すぐ反映する（許可の状態がかわったときだけ、開きなおす）
     const permitBefore = feat.push.offPermit;
-    pushLoadOffPermit().then(() => { if(feat.push.offPermit !== permitBefore && el.profileSheet && el.profileSheet.querySelector("[data-push-diag]")) openPushSettings(); });
-    pushDiagnose().then((list) => { const box = el.profileSheet.querySelector("[data-push-diag]"); if(box) box.innerHTML = pushDiagHtml(list); }).catch(() => {});
+    pushLoadOffPermit().then(() => { if(feat.push.offPermit !== permitBefore && el.profileSheet && el.profileSheet.querySelector("[data-push-testout]")) openPushSettings(); });
 }
 
 async function onPushAction(action, node){
@@ -326,7 +276,6 @@ async function onPushAction(action, node){
         try{ localStorage.setItem("are_push_optout_" + state.user.id, "1"); }catch(_e){}
         await pushDisable(); showToast("通知をオフにしました。"); openPushSettings();
     }
-    else if(action === "body"){ await pushSetBody(node.checked); showToast(node.checked ? "本文を表示します。" : "本文を隠します。"); }
     else if(action === "vib"){ if(typeof alVibSet === "function") alVibSet(node.checked); showToast(node.checked ? "バイブ（強）をオンにしました。" : "バイブをオフにしました。"); if(node.checked){ try{ navigator.vibrate && navigator.vibrate([300, 100, 300]); }catch(_e){} } }
     else if(action === "unmute"){ await muteSet(node.dataset.room, false); openPushSettings(); }
     else if(action === "servertest"){

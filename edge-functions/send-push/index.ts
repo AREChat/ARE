@@ -61,8 +61,8 @@ Deno.serve(async (req: Request) => {
     const gone: string[] = [];
     let failed = 0;
     await Promise.all(webSubs.map(async (s) => {
-      const body = s.show_body ? preview(d.content) : "新しいメッセージがあります";
-      const payload = JSON.stringify({ title: s.show_body ? title : "ARE", body, room: d.room_id, tag: "room-" + d.room_id });
+      const body = preview(d.content);   // 本文は 常に 表示する（オンオフの設定は なくした）
+      const payload = JSON.stringify({ title, body, room: d.room_id, tag: "room-" + d.room_id });
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 3600, urgency: "high" });
       } catch (e: any) {
@@ -72,8 +72,8 @@ Deno.serve(async (req: Request) => {
     }));
     // Android アプリ（Firebase）：GAS ハブへ、まとめて頼む
     const fcmSent = await hubSend(cfg, fcmSubs.map((s) => ({
-      ...fcmIds(s.endpoint), type: "msg", title: s.show_body ? title : "ARE",
-      body: s.show_body ? preview(d.content) : "新しいメッセージがあります", room: d.room_id, tag: "room-" + d.room_id, silent: false,
+      ...fcmIds(s.endpoint), type: "msg", title,
+      body: preview(d.content), room: d.room_id, tag: "room-" + d.room_id, silent: false,
     })));
     if (gone.length) await sb.from("push_subscriptions").delete().in("endpoint", gone);
     return new Response("sent " + (webSubs.length - gone.length - failed + fcmSent) + (failed ? " failed " + failed : "") + (gone.length ? " removed " + gone.length : ""));

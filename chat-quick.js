@@ -279,7 +279,9 @@ function qkMoreFilter(){
         if(item.dataset.tool === "usage" && item.style.display === "none") return;      // 家庭・お試しの人には出さない入口は、数えない
         const key = item.dataset.tool || item.dataset.extra || "";
         const ok = !q || qkMatch(item.textContent + " " + (QK_ALIAS[key] || ""), q);
-        item.classList.toggle("qk-hide", !ok); if(ok) shown++;
+        item.classList.remove("qk-hide");
+        const gone = item.hidden || getComputedStyle(item).display === "none";      // この端末では出ない入口（Android アプリだけの入口など）は、数えない
+        item.classList.toggle("qk-hide", !ok); if(ok && !gone) shown++;
     });
     pane.querySelectorAll(".section-heading").forEach((h, i) => { if(i > 0) h.classList.toggle("qk-hide", !!q); });
     const cnt = document.getElementById("moreCount"), empty = document.getElementById("moreEmpty");
