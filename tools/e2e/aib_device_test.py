@@ -20,7 +20,7 @@ def start(p, cloud, mobile, admin=False, cfg=None):
         r.fulfill(status=200,headers=CORS,content_type='application/json',body='{}')
     ctx.route("https://script.google.com/**", gas)
     def remote(r):
-        h=r.request.headers; calls['remote'].append((r.request.method, r.request.url, h.get('x-tomopee-token')))
+        h=r.request.headers; calls['remote'].append((r.request.method, r.request.url, h.get('x-le-token')))
         if r.request.method=='OPTIONS': return r.fulfill(status=204,headers=CORS,body='')
         u=r.request.url
         if u.endswith('/api/health'): return r.fulfill(status=200,headers=CORS,content_type='application/json',body='{"ok":true,"name":"ARE_LocalEngine","remote":true}')
