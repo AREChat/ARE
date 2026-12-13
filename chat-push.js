@@ -228,6 +228,7 @@ function muteButtonPaint(){
     b.hidden = !room;
     if(!room) return;
     const m = isMuted(room.id);
+    if(!feat.isAdmin && !m){ b.hidden = true; return; }   // 管理者以外は「通知を止める」を出さない（すでに止めているチャットの「再開」だけ残す・2026-12-13）
     b.textContent = m ? "🔕" : "🔔";
     b.title = m ? "このチャットの通知を再開" : "このチャットの通知を止める";
     b.setAttribute("aria-label", b.title);
