@@ -11,6 +11,10 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const isFcm = (endpoint: unknown) => String(endpoint || "").startsWith("fcm:");
+// iPhone / iPad / Mac の Safari（宛先が web.push.apple.com）には「消して」を送らない。
+// Apple の決まりで、届いたのに通知を出さないプッシュ（サイレント）が3回たまると、その端末の通知の登録が消されてしまう
+// （＝それ以降、新着も着信も届かなくなる）。iPhone の通知は、その端末でチャットを開いたときに消える（pushCloseRoomNotifications）。
+const isApple = (endpoint: unknown) => { try { return /(^|\.)push\.apple\.com$/i.test(new URL(String(endpoint || "")).hostname); } catch { return false; } };
 const fcmIds = (endpoint: string) => { const p = String(endpoint).split(":"); return { device: p[1] || "", u8: p[2] || "" }; };
 async function hubSend(cfg: Record<string, string>, items: Record<string, unknown>[]) {
   if (!items.length || !cfg.hub_url || !cfg.hub_secret) return 0;
@@ -66,7 +70,7 @@ Deno.serve(async (req: Request) => {
 
   const payload = JSON.stringify({ type: "clear", room: roomId, tag: "room-" + roomId });
   const gone: string[] = [];
-  const webSubs = subs.filter((s) => !isFcm(s.endpoint));
+  const webSubs = subs.filter((s) => !isFcm(s.endpoint) && !isApple(s.endpoint));
   await Promise.all(webSubs.map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60, urgency: "normal" });

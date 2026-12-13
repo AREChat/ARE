@@ -149,6 +149,7 @@ def checks(args):
         ("禁止語チェック（ゲームの文章）", ["node", "tools/check-words.js"]),
         ("リンク切れ", ["node", "tools/linkcheck.js"]),
         ("管理者の「取り込み中」と通知", ["node", "tools/check-busy-notify.js"]),
+        ("iPhone に通知を出さないプッシュを送らない", ["node", "tools/ios-silent-push-test.js"]),
         ("利用時間レポートの GAS", ["node", "tools/usage-gas-test.js"]),
         ("ハブの GAS（通知・Office・テスト結果の受け口）", ["node", "tools/gas-hub-test.js"]),
         ("意見箱の GAS", ["node", "tools/gas-feedback-test.js"]),
