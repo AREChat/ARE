@@ -162,7 +162,7 @@ function refreshPostAttachName(){
     el.postImageName.textContent = feat.postFiles.length ? feat.postFiles.length + "個（" + formatAttachmentSize(total) + "）" : "";
 }
 
-/** 「📎 ファイル」で選んだものを、一覧に足す（写真・動画・PDF、あわせて10個まで） */
+/** 「📎 ファイル」で選んだものを、一覧に足す（写真・動画・PDF、あわせて20個まで） */
 function postAddFiles(files){
     const result = mediaAcceptFiles(files, feat.postFiles.length, true);
     result.add.forEach((file) => feat.postFiles.push(file));

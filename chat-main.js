@@ -53,7 +53,7 @@ function initPosts(){
     el.postMore.addEventListener("click",() => loadPosts(false));
     el.postSubmit.addEventListener("click",submitPost);
     el.postFeed.addEventListener("click",onFeedClick);
-    // 「📎 ファイル」：写真・動画・PDFを まとめて（あわせて10個まで）選べる。選ぶたびに一覧へ足す
+    // 「📎 ファイル」：写真・動画・PDFを まとめて（あわせて20個まで）選べる。選ぶたびに一覧へ足す
     el.postImage.multiple = true;
     el.postImage.addEventListener("change",() => {
         const files = Array.from(el.postImage.files || []);
