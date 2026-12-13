@@ -5,7 +5,7 @@ import webpush from "npm:web-push@3.6.7";
 // 未読がたまっている人への、強い催促プッシュ。cron（5分ごと）から x-cleanup-secret つきで呼ばれる。
 // 未読の件数と古さから「強さ（レベル）2〜5」を決め、レベル2〜4は6時間ごと、レベル5・1週間以上は5分ごと（間隔は push_nag_targets() が管理）。
 // 強さが上がるほど、通知の文を強く、バイブを長く強くする（バイブの型は sw.js が level から作る）。
-// 送り先は push_nag_targets()（管理者・家庭の人・おやすみ時間中の人は除く。送る直前に もういちど確かめる）。
+// 送り先は push_nag_targets()（管理者・家庭の人は除く。送る直前に もういちど確かめる）。
 // ?dry=1 をつけると、送らずに「送る人数」だけ返す（確認用）。
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const envSecret = Deno.env.get("STORY_CLEANUP_SECRET") || "";

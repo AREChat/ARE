@@ -1,72 +1,11 @@
 "use strict";
-// ===== しずかモード（予定つき）／やさしい表示モード／ミニ検定 =====
-// ・しずかモード：決めた時間（毎日・曜日ごと）や「あと1時間だけ」のあいだ、通知の音・ポップアップ・バイブを止めます。メッセージは ふつうに届きます（未読には数えます）。
-//   閉じているあいだに届くサーバーからの通知は、音とバイブなしの「しずかな通知」になります。通話の着信は、ふつうに鳴ります。
-//   設定は、この端末に保存し（ログインした端末どうしで同期）、サービスワーカー（閉じている間の通知）にも伝えます。
+// ===== やさしい表示モード／ミニ検定 =====
 // ・やさしい表示：文字・ボタンを大きく、行間を広く、動きを少なく。新しいメッセージの自動読み上げ（ブラウザの音声）もできます。
 // ・ミニ検定：自分でクイズ（最大10問・4択）をつくって、チャットに出します。答えはメッセージの中に入っているので、友だち同士の遊びむけです。
 
-// =====================================================================
-// 7) しずかモード
-// =====================================================================
-const qt = {timer:null, last:null};
-const QT_DAYS = "日月火水木金土";
-function qtMin(s){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || "")); return m ? Math.min(23, Number(m[1])) * 60 + Math.min(59, Number(m[2])) : 0; }
-function quietCfg(){
-    const c = (state.user && cfRead("quiet", null)) || {};
-    return {on:!!c.on, from:/^\d{1,2}:\d{2}$/.test(c.from || "") ? c.from : "22:00", to:/^\d{1,2}:\d{2}$/.test(c.to || "") ? c.to : "07:00",
-        days:Array.isArray(c.days) ? c.days.filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6], until:Number(c.until) || 0};
-}
-function quietIn(cfg, now){
-    if(cfg.until > now.getTime()) return true;
-    if(!cfg.on) return false;
-    const mins = now.getHours() * 60 + now.getMinutes(), f = qtMin(cfg.from), t = qtMin(cfg.to), dow = now.getDay();
-    if(f === t) return false;
-    if(f < t) return cfg.days.includes(dow) && mins >= f && mins < t;
-    if(mins >= f) return cfg.days.includes(dow);                 // 夜のはじまり（その日が はじまりの曜日）
-    if(mins < t) return cfg.days.includes((dow + 6) % 7);        // 日付がかわったあとの朝（前の日が はじまりの曜日）
-    return false;
-}
-function quietActive(){ try{ return !!state.user && quietIn(quietCfg(), new Date()); }catch(_e){ return false; } }
-function quietEnd(cfg, now){   // いまの しずかな時間が、何時に おわるか（表示用）
-    if(cfg.until > now.getTime()) return new Date(cfg.until);
-    const e = new Date(now), t = qtMin(cfg.to); e.setHours(Math.floor(t / 60), t % 60, 0, 0);
-    if(e.getTime() <= now.getTime()) e.setDate(e.getDate() + 1);
-    return e;
-}
-function quietSave(c){
-    cfWrite("quiet", c);
-    try{ if(typeof alSavePrefs === "function") alSavePrefs(); }catch(_e){}
-    quietApply();
-}
-function quietApply(){
-    const act = quietActive(), bar = $("quietBar");
-    document.body.classList.toggle("quiet-on", act);
-    if(act){
-        const cfg = quietCfg(), end = quietEnd(cfg, new Date()), hm = String(end.getHours()).padStart(2, "0") + ":" + String(end.getMinutes()).padStart(2, "0");
-        const html = '🌙 しずかモード中（' + hm + 'まで）<small> タップして変える</small>';
-        if(bar){ if(bar.innerHTML !== html) bar.innerHTML = html; }
-        else if(el.roomList && el.roomList.parentNode){
-            const b = document.createElement("button"); b.type = "button"; b.id = "quietBar"; b.className = "quiet-bar"; b.innerHTML = html;
-            b.addEventListener("click", () => runTool(openQuiet));
-            el.roomList.parentNode.insertBefore(b, el.roomList);
-        }
-    }else if(bar) bar.remove();
-    if(qt.last !== null && qt.last !== act){ try{ if(typeof alSavePrefs === "function") alSavePrefs(); }catch(_e){} }
-    qt.last = act;
-}
 function initCalm(){
-    registerTool("qt", onQuietAction);
     registerTool("ez", onEasyAction);
     registerTool("qz", onQuizAction);
-    // 新着のポップアップ（と、そのあとに鳴る音）を、しずかな時間は出さない。あとから包んだものが先に呼ばれるように、いちばん最後に包む
-    if(typeof nfPopup === "function"){
-        const orig = nfPopup;
-        nfPopup = function(){ if(quietActive()) return undefined; return orig.apply(this, arguments); };
-    }
-    quietApply();
-    clearInterval(qt.timer); qt.timer = setInterval(quietApply, 30000);
-    document.addEventListener("visibilitychange", () => { if(!document.hidden) quietApply(); });
     ezInit();
     extraBubbles.quiz = (item) => {
         if(item && item.id) qz.cache[item.id] = item;
@@ -75,33 +14,6 @@ function initCalm(){
             '<button type="button" class="button-secondary" data-openquiz="' + escapeHtml(String(item.id || "")) + '">挑戦する</button></div>';
     };
     el.messages.addEventListener("click", (e) => { const b = e.target.closest("[data-openquiz]"); if(b) runTool(() => quizTake(b.dataset.openquiz)); });
-}
-
-function openQuiet(){
-    const cfg = quietCfg(), now = new Date(), act = quietIn(cfg, now);
-    const until = cfg.until > now.getTime();
-    openSheet(toolHead("🌙 しずかモード", "決めた時間は、通知の音・ポップアップ・バイブをお休みします（メッセージは ふつうに届きます）") +
-        '<div class="admin-card"><b>いま：' + (act ? "🌙 しずかモード中（" + String(quietEnd(cfg, now).getHours()).padStart(2, "0") + ":" + String(quietEnd(cfg, now).getMinutes()).padStart(2, "0") + "まで）" : "ふつうのモード") + '</b>' +
-        '<div class="row" style="flex-wrap:wrap;justify-content:flex-start">' + [[1, "1時間"], [3, "3時間"], [8, "8時間"]].map((x) => '<button type="button" class="button-secondary" data-t="qt:for" data-h="' + x[0] + '">あと' + x[1] + 'だけ</button>').join("") +
-        '<button type="button" class="button-secondary" data-t="qt:morning">あしたの朝まで</button>' + (until ? '<button type="button" class="button-danger" data-t="qt:stop">今すぐ もどす</button>' : "") + '</div></div>' +
-        '<div class="admin-card"><label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="qt:on"' + (cfg.on ? " checked" : "") + '> <b>毎日、決めた時間に しずかモードにする</b></label>' +
-        '<div class="row" style="flex-wrap:wrap"><label>はじまり <input type="time" id="qtFrom" data-t="qt:from" value="' + escapeHtml(cfg.from.padStart(5, "0")) + '"></label><label>おわり <input type="time" id="qtTo" data-t="qt:to" value="' + escapeHtml(cfg.to.padStart(5, "0")) + '"></label></div>' +
-        '<div class="meta">しずかに「はじまる」曜日（夜から朝をまたぐときは、はじまった日の ほうの曜日です）</div>' +
-        '<div class="row" style="flex-wrap:wrap;justify-content:flex-start">' + Array.from(QT_DAYS).map((w, i) => '<label class="qt-day"><input type="checkbox" data-t="qt:day" data-d="' + i + '"' + (cfg.days.includes(i) ? " checked" : "") + '> ' + w + '</label>').join("") + '</div></div>' +
-        '<div class="meta">・止まるもの：新着のポップアップ・音・ブラウザの通知・「未読があります」「おはよう」のお知らせ。<br>・閉じているときにスマホへ届く通知は、音とバイブなしの「しずかな通知」になります（通知そのものは出ます）。<br>・通話の着信は、ふつうに鳴ります。<br>・相手には、しずかモードは 見えません。メッセージの送受信は とまりません。</div>' + toolClose());
-}
-function onQuietAction(action, node){
-    const cfg = quietCfg();
-    if(action === "for"){ cfg.until = Date.now() + Number(node.dataset.h) * 3600000; }
-    else if(action === "morning"){ const d = new Date(); d.setHours(7, 0, 0, 0); if(d.getTime() <= Date.now() + 600000) d.setDate(d.getDate() + 1); cfg.until = d.getTime(); }
-    else if(action === "stop"){ cfg.until = 0; }
-    else if(action === "on"){ cfg.on = !!node.checked; }
-    else if(action === "from"){ if(!node.value) return; cfg.from = node.value; }
-    else if(action === "to"){ if(!node.value) return; cfg.to = node.value; }
-    else if(action === "day"){ const d = Number(node.dataset.d); cfg.days = cfg.days.filter((x) => x !== d); if(node.checked) cfg.days.push(d); cfg.days.sort(); }
-    else return;
-    quietSave(cfg);
-    if(["for", "morning", "stop"].includes(action)) openQuiet();
 }
 
 // =====================================================================
@@ -124,7 +36,7 @@ function ezAfterRender(){
     const msgs = state.messages || [], lastAt = msgs.length ? msgs[msgs.length - 1].created_at : "";
     if(!ez.ready){ ez.ready = true; ez.at = lastAt || new Date().toISOString(); return; }      // 開いた直後に出ている分は 読み上げない
     const cfg = easyCfg();
-    if(!cfg.auto || document.hidden || !speakSupported() || quietActive()){ if(lastAt > ez.at) ez.at = lastAt; return; }
+    if(!cfg.auto || document.hidden || !speakSupported()){ if(lastAt > ez.at) ez.at = lastAt; return; }
     const fresh = ezIncoming().filter((x) => x.m.created_at > ez.at && x.item && x.item.type === "text" && String(x.item.text || "").trim());
     if(lastAt > ez.at) ez.at = lastAt;
     if(!fresh.length) return;

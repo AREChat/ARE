@@ -1,4 +1,4 @@
-// 未読の催促（chat-nag.js）の確認：強さ・音の大きさ・5分ごとの催促・対象外（管理者・家庭）・しずかモード・バイブ
+// 未読の催促（chat-nag.js）の確認：強さ・音の大きさ・5分ごとの催促・対象外（管理者・家庭）・バイブ
 const fs=require('fs'),vm=require('vm'),path=require('path');
 function mk(opts={}){
   const log={osc:[],vib:[],pops:[],notes:[],timers:[]};
@@ -7,7 +7,7 @@ function mk(opts={}){
   const ctx={console,Math,JSON,Object,Array,Number,String,isNaN,Date:DateStub,
     state:{user:{id:'u1'}}, feat:{unread:opts.unread||{r1:1}, timers:log.timers}, nf:{oldest:opts.oldest||''},
     alMuted:()=>!!opts.muted, nfTotal:()=>Object.values(ctx.feat.unread).reduce((a,b)=>a+b,0),
-    quietActive:()=>!!opts.quiet, alVibOn:()=>opts.vib!==false,
+    alVibOn:()=>opts.vib!==false,
     alCtx:()=>({state:'running',currentTime:0,destination:{},resume(){return Promise.resolve()},
       createOscillator:()=>{const o={type:'',frequency:{value:0},connect(){},start(){},stop(){}};log.osc.push(o);return o},
       createGain:()=>({gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}})}),
@@ -54,9 +54,6 @@ B.now.t+=4*60*1000; t('4分では まだ',B.run('nagFire(false)')===false);
 B.now.t+=61*1000; t('5分すぎたら また出す',B.run('nagFire(false)')===true&&B.log.pops.length===2);
 // 読んだら とまる
 B.ctx.feat.unread={}; B.now.t+=10*60*1000; t('読んだら（未読0）とまる',B.run('nagFire(false)')===false&&B.log.pops.length===2);
-// しずかモード
-const Q=mk({quiet:true,unread:{r:2},oldest:'2020-01-01T00:00:00Z'}); Q.run('nag.lastAt=0');
-t('しずかモード中は 出さない',Q.run('nagFire(false)')===false&&Q.log.pops.length===0);
 // バイブを切っている人
 const V=mk({vib:false,unread:{r:2},oldest:'2020-01-01T00:00:00Z'}); V.run('nag.lastAt=0'); V.run('nagFire(false)');
 t('設定でバイブ オフなら ふるえない（音は鳴る）',V.log.vib.length===0&&V.log.osc.length>0);

@@ -105,51 +105,6 @@ with sync_playwright() as p:
     click_t(page, "[data-t='dg:refresh']"); page.wait_for_selector(".dg-bars"); page.wait_for_timeout(200)
     page.evaluate("closeSheet()")
 
-    # ---- 7) しずかモード ----
-    q = page.evaluate("""() => { const mk = (d, h, m) => new Date(2026, 10, 25 + d, h, m); // 2026-11-25 は水曜
-      const base = {on:true, from:'22:00', to:'07:00', days:[0,1,2,3,4,5,6], until:0};
-      const out = {};
-      out.night = quietIn(base, mk(0,23,0)); out.early = quietIn(base, mk(1,3,0)); out.noon = quietIn(base, mk(0,12,0)); out.edgeStart = quietIn(base, mk(0,22,0)); out.edgeEnd = quietIn(base, mk(1,7,0)); out.justBeforeEnd = quietIn(base, mk(1,6,59));
-      const wk = Object.assign({}, base, {days:[1,2,3,4,5]});   // 月〜金の夜はじまり
-      out.friNight = quietIn(wk, mk(2,23,0)); /* 11/27 金 */ out.satNight = quietIn(wk, mk(3,23,0)); /* 土 */ out.satEarly = quietIn(wk, mk(3,3,0)); /* 土の朝＝金の夜のつづき */ out.sunEarly = quietIn(wk, mk(4,3,0)); /* 日の朝＝土の夜のつづき → 土ははじまりでない */
-      const day = {on:true, from:'09:00', to:'17:00', days:[3], until:0}; out.wedNoon = quietIn(day, mk(0,12,0)); out.thuNoon = quietIn(day, mk(1,12,0)); out.wedEvening = quietIn(day, mk(0,18,0));
-      out.off = quietIn(Object.assign({}, base, {on:false}), mk(0,23,0)); out.same = quietIn(Object.assign({}, base, {from:'10:00', to:'10:00'}), mk(0,10,0));
-      out.untilFuture = quietIn({on:false, from:'22:00', to:'07:00', days:[], until:mk(0,13,0).getTime()}, mk(0,12,0)); out.untilPast = quietIn({on:false, from:'22:00', to:'07:00', days:[], until:mk(0,11,0).getTime()}, mk(0,12,0));
-      out.nodays = quietIn({on:true, from:'22:00', to:'07:00', days:[], until:0}, mk(0,23,0));
-      return out; }""")
-    exp = dict(night=True, early=True, noon=False, edgeStart=True, edgeEnd=False, justBeforeEnd=True, friNight=True, satNight=False, satEarly=True, sunEarly=False, wedNoon=True, thuNoon=False, wedEvening=False, off=False, same=False, untilFuture=True, untilPast=False, nodays=False)
-    check("しずかモード：時間・曜日・日またぎ・境目の判定（18通り）", q == exp, {k: (q[k], exp[k]) for k in exp if q[k] != exp[k]})
-    page.evaluate("openQuiet()"); page.wait_for_timeout(300)
-    check("しずかモード：最初は「ふつうのモード」・バナーなし", "ふつうのモード" in sheet_text(page) and page.locator("#quietBar").count() == 0)
-    click_t(page, "[data-t='qt:for'][data-h='1']"); page.wait_for_timeout(400)
-    check("しずかモード：1時間だけ→バナーが出る", page.locator("#quietBar").count() == 1 and "しずかモード中" in page.inner_text("#quietBar") and page.evaluate("document.body.classList.contains('quiet-on')"))
-    # 新着ポップアップが出ない・音が鳴らない
-    page.evaluate("window.__pops=0; const o = nfPopup; ")
-    page.evaluate("""() => { window.__sound = 0; const orig = alPlay; alPlay = function(){ window.__sound++; return orig.apply(this, arguments); }; }""")
-    page.evaluate("nfPopup(state.rooms[0], {sender_id:'u1', content: JSON.stringify({type:'text', text:'こんにちは'}), created_at:new Date().toISOString()})"); page.wait_for_timeout(300)
-    check("しずかモード：新着ポップアップが出ない", page.locator(".nf-pop").count() == 0)
-    page.evaluate("alPlay('msg')")
-    prefs = page.evaluate("""async () => { alSavePrefs(); await new Promise(r => setTimeout(r, 400)); const c = await caches.open('are-prefs'); const r = await c.match(new URL('are-prefs.json', location.href).href); return r ? await r.json() : null; }""")
-    check("しずかモード：サービスワーカーに設定が渡る（quiet.until が未来）", prefs and prefs.get("quiet") and prefs["quiet"]["until"] > __import__("time").time() * 1000, prefs)
-    click_t(page, "[data-t='qt:stop']"); page.wait_for_timeout(400)
-    check("しずかモード：「今すぐ もどす」でバナーが消える", page.locator("#quietBar").count() == 0 and not page.evaluate("document.body.classList.contains('quiet-on')"))
-    page.evaluate("nfPopup(state.rooms[0], {sender_id:'u1', content: JSON.stringify({type:'text', text:'こんにちは'}), created_at:new Date().toISOString()})"); page.wait_for_timeout(300)
-    check("しずかモード：もどせば、ポップアップがまた出る", page.locator(".nf-pop").count() == 1)
-    page.evaluate("document.querySelectorAll('.nf-pop').forEach(n=>n.remove())")
-    # 予定つき：いまを含む時間にする
-    now = datetime.datetime.now(); frm = (now - datetime.timedelta(hours=1)).strftime("%H:%M"); to = (now + datetime.timedelta(hours=1)).strftime("%H:%M")
-    page.evaluate("openQuiet()"); page.wait_for_timeout(200)
-    page.locator("#profileSheet [data-t='qt:on']").check(); page.wait_for_timeout(200)
-    page.fill("#qtFrom", frm); page.dispatch_event("#qtFrom", "change"); page.fill("#qtTo", to); page.dispatch_event("#qtTo", "change"); page.wait_for_timeout(500)
-    if frm < to:
-        check("しずかモード：毎日の予定（いまを含む）でバナーが出る", page.locator("#quietBar").count() == 1)
-        page.locator("#profileSheet [data-t='qt:day'][data-d='%d']" % ((now.weekday() + 1) % 7)).uncheck(); page.wait_for_timeout(500)
-        check("しずかモード：今日の曜日のチェックを外すと、止まる", page.locator("#quietBar").count() == 0)
-        page.locator("#profileSheet [data-t='qt:day'][data-d='%d']" % ((now.weekday() + 1) % 7)).check(); page.wait_for_timeout(500)
-    page.locator("#profileSheet [data-t='qt:on']").uncheck(); page.wait_for_timeout(500)
-    check("しずかモード：予定をオフにするとバナーが消える", page.locator("#quietBar").count() == 0)
-    page.evaluate("closeSheet()")
-
     # ---- 11) やさしい表示 ----
     page.evaluate("window.__fx.tables.messages = window.__fx.tables.messages.filter(m => !/^(g\\d+|old)$/.test(m.id))")
     page.evaluate("window.__fx.tables.messages.sort((a,b)=> a.created_at < b.created_at ? 1 : -1)")   # 本物は order で新しい順に返る（テスト用の偽サーバーは並べかえないので先に並べる）
@@ -166,7 +121,7 @@ with sync_playwright() as p:
     page.evaluate("window.__fx.tables.messages.unshift({id:'in1', room_id:'r3', sender_id:'u1', content:JSON.stringify({type:'text', text:'あたらしい連絡です'}), created_at:new Date(Date.now()+600000).toISOString(), edited_at:null, expires_at:null, is_auto_reply:false})")
     page.evaluate("loadMessages(false)"); page.wait_for_timeout(1200)
     said = page.evaluate("window.__said")
-    check("やさしい表示：新しいメッセージを自動で読み上げる（送り主つき）", any("あたらしい連絡です" in s and "みどり" in s for s in said), [said, page.evaluate("JSON.stringify([ez, easyCfg(), document.hidden, quietActive(), speakSupported(), state.messages.length, state.messages.map(m=>m.id), window.__fx.tables.messages.filter(m=>m.room_id==\"r3\").map(m=>m.id)])")])
+    check("やさしい表示：新しいメッセージを自動で読み上げる（送り主つき）", any("あたらしい連絡です" in s and "みどり" in s for s in said), [said, page.evaluate("JSON.stringify([ez, easyCfg(), document.hidden, speakSupported(), state.messages.length, state.messages.map(m=>m.id), window.__fx.tables.messages.filter(m=>m.room_id==\"r3\").map(m=>m.id)])")])
     n0 = len(said)
     page.evaluate("loadMessages(false)"); page.wait_for_timeout(900)
     check("やさしい表示：同じメッセージを二度読まない", len(page.evaluate("window.__said")) == n0, [page.evaluate("window.__said"), n0, page.evaluate("JSON.stringify(ez)"), page.evaluate("state.messages.map(m=>m.id+'@'+m.created_at.slice(11,19))")])

@@ -8,7 +8,7 @@ function mk(flags, o){
     window: {}, navigator: {vibrate: (p) => { calls.vib.push(p); return true; }, audioSession: {type: "auto"}}, document: {addEventListener(){}, getElementById(){ return null; }},
     localStorage: {getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; }},
     state: {user: {id: "u1"}}, feat: {isAdmin: !!o.admin, unread: {}}, segSt: {flags}, nf: {}, setTimeout, clearTimeout, setInterval(){}, console,
-    quietActive: () => false, caches: undefined, escapeHtml: (s) => s,
+    caches: undefined, escapeHtml: (s) => s,
   };
   ctx.window = ctx; ctx.window.AudioContext = function(){ this.state = "running"; this.currentTime = 0; this.destination = {}; this.createOscillator = () => ({frequency: {}, connect(){}, start(){}, stop(){}}); this.createGain = () => ({gain: {setValueAtTime(){}, exponentialRampToValueAtTime(v){ calls.gains.push(v); }}, connect(){}}); this.resume = () => Promise.resolve(); };
   vm.createContext(ctx); vm.runInContext(src + "\n;this.__t = {alTone, alVoice, alMuted, alVibrate, alPlay, alVibOn, alVibSet, alIsGuest};", ctx);

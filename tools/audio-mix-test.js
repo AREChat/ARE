@@ -31,7 +31,7 @@ function mk(withCall){
     document: {addEventListener(){}, getElementById(){ return null; }, title: ""},
     localStorage: {getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; }},
     state: {user: {id: "u1"}}, feat: {isAdmin: false, unread: {}}, segSt: {flags: {quick: "q3"}}, nf: {}, setInterval(){ return 0; }, clearInterval(){}, console,
-    quietActive: () => false, caches: undefined, escapeHtml: (s) => s, Date: {now: () => now}, Promise,
+    caches: undefined, escapeHtml: (s) => s, Date: {now: () => now}, Promise,
     setTimeout: fake.setTimeout, clearTimeout: fake.clearTimeout, AudioContext: AC,
   };
   ctx.window = ctx;

@@ -21,11 +21,15 @@ async function openEditUser(userId){
     openSheet('<div class="empty-list">読み込み中...</div>');
     try{
         const client = requireClient();
-        const [p,contact] = await Promise.all([client.from(TABLES.profiles).select("*").eq("id",userId).maybeSingle(),client.rpc("admin_get_user_contact",{p_user_id:userId})]);
+        const [p,contact,permit] = await Promise.all([client.from(TABLES.profiles).select("*").eq("id",userId).maybeSingle(),client.rpc("admin_get_user_contact",{p_user_id:userId}),client.from("push_off_permits").select("user_id").eq("user_id",userId).maybeSingle()]);
+        const permitted = !permit.error && !!permit.data;
         if(p.error || !p.data) throw (p.error || new Error("ユーザーが見つかりません。"));
         const row = (contact.data && contact.data[0]) || {};
         openSheet('<h3 style="margin:0">✏️ アカウントを編集</h3><div class="meta">連絡先の閲覧は監査ログに記録されました。</div>' +
             userForm("eu",{name:p.data.display_name,status:p.data.status_message,bio:p.data.bio,phone:row.phone_number,email:row.contact_email}) +
+            '<div class="admin-card"><b>🔔 通知オフの許可</b><div class="meta">通知は、一度オンにすると、本人はオフにできません。本人から申告があったときだけ、許可してください（許可は1回きりで、本人がオフにすると使いきりになります）。</div>' +
+            '<div class="meta">いま：' + (permitted ? "許可中（本人が、オフにできます）" : "許可なし（本人は、オフにできません）") + '</div>' +
+            '<div class="row"><button type="button" class="button-secondary" data-a="pushoff" data-allow="' + (permitted ? "0" : "1") + '" data-id="' + escapeHtml(userId) + '">' + (permitted ? "許可を取り消す" : "通知オフを許可する") + '</button></div></div>' +
             '<div class="row"><button type="button" class="button-secondary" data-a="resetpw" data-id="' + escapeHtml(userId) + '">パスワード再設定</button><button type="button" class="button-secondary" data-pm="close">キャンセル</button><button type="button" class="button" data-a="update" data-id="' + escapeHtml(userId) + '">保存</button></div>');
     }catch(error){ closeSheet(); showToast(featError(error)); }
 }
@@ -50,6 +54,12 @@ async function onAdminAction(event){
             closeSheet();
             showToast("更新しました。");
             renderAdmin();
+        }else if(b.dataset.a === "pushoff"){
+            const allow = b.dataset.allow === "1";
+            const r = await requireClient().rpc("admin_set_push_off_permit",{p_user:b.dataset.id,p_allowed:allow});
+            if(r.error) throw r.error;
+            showToast(allow ? "通知オフを許可しました（本人の画面に、オフにするボタンが出ます）。" : "通知オフの許可を取り消しました。");
+            openEditUser(b.dataset.id);
         }else if(b.dataset.a === "resetpw"){
             const pw = window.prompt("新しいパスワード（8文字以上・大文字／小文字／数字か記号を含む）を入力してください。本人には通知が表示されます。","");
             if(pw === null){ b.disabled = false; return; }

@@ -45,7 +45,6 @@ function initDaily(){
 /** 開いたとき：今日・あしたの誕生日／月曜はじまりの週に1回のダイジェスト を、画面の上に そっと知らせる */
 function dyStartup(){
     if(!state.user || document.hidden) return;
-    if(typeof quietActive === "function" && quietActive()) return;
     const t = dayKey(new Date()), s = cfRead("bday", {}) || {};
     if(s.shown !== t){
         const list = bdList(), today = list.filter((x) => bdNext(x).days === 0), tom = list.filter((x) => bdNext(x).days === 1);

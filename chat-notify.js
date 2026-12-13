@@ -257,7 +257,7 @@ function nfOnInsert(m){
 // ===== 「編集したよ」「アップしたよ」のお知らせ（sql/notice_events_v1.sql が必要。なければ何も起きない）=====
 // ・メッセージの編集／投稿・ストーリーズのアップロード・編集 → 見られる人の画面にポップアップ（＋音）。ブラウザの通知が許可されていて画面を見ていないときは、ブラウザの通知も出す
 // ・管理者が編集したときは、サーバー側で お知らせ自体が作られない（管理者かどうかは 画面には出ない）
-// ・ブロック・ミュートした相手／しずかモード中は 出さない。ストーリーズを まとめて何枚も上げたときは、45秒に1回だけ
+// ・ブロック・ミュートした相手は 出さない。ストーリーズを まとめて何枚も上げたときは、45秒に1回だけ
 const NF_NOTICE = {
     msg_edit: {title: "✏️ メッセージの編集", text: "{name}さんがメッセージを編集しました"},
     post_new: {title: "📝 投稿", text: "{name}さんが投稿をアップロードしました"},
@@ -281,7 +281,6 @@ async function nfOnNotice(row){
     try{
         if(!row || !NF_NOTICE[row.kind] || !state.user || row.actor_id === state.user.id) return;
         if(nfSilencedSender(row.actor_id)) return;
-        if(typeof quietActive === "function" && quietActive()) return;
         const key = row.kind + ":" + row.actor_id, now = Date.now();
         if(nf.noticeLast[key] && now - nf.noticeLast[key] < 45000) return;
         nf.noticeLast[key] = now;

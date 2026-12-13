@@ -45,10 +45,8 @@ async function infoTick(){
   const st = await infoRead();
   if(!st || (!st.weather && !st.transit) || !self.Notification || Notification.permission !== "granted") return;
   const r = await self.AREInfoCore.run(st, async (u) => { const res = await fetch(u, {cache: "no-store"}); return res.json(); }, new Date());
-  let quiet = false;
-  try{ const c = await caches.open("are-prefs"), p = await c.match(new URL("are-prefs.json", self.registration.scope).href); if(p){ const j = await p.json(); quiet = quietNow(j && j.quiet); } }catch(_e){}
   for(const n of r.notes){
-    await self.registration.showNotification(n.title, {body: n.body, tag: n.tag, icon: "icon-192.png", badge: "icon-192.png", silent: quiet, data: {room: ""}});
+    await self.registration.showNotification(n.title, {body: n.body, tag: n.tag, icon: "icon-192.png", badge: "icon-192.png", data: {room: ""}});
   }
   await infoWrite(r.st);
 }

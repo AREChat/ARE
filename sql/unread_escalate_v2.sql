@@ -4,7 +4,7 @@
 --       強さ（レベル）：件数 1〜2＝1 ／ 3〜5＝2 ／ 6〜9＝3 ／ 10〜19＝4 ／ 20以上＝5、いちばん古い未読 2日＝2 ／ 4日＝3 ／ 7日＝4 ／ 14日＝5（強いほう）
 --       レベル1：通知なし（メールだけ） ／ レベル2〜4：6時間ごと ／ レベル5、または 1週間以上の未読：5分ごと
 --       バイブ：レベルが上がるほど 長く強く（アプリ側 sw.js）
---  ・管理者・家庭の区分・おやすみ時間中の人は 除く（今までどおり）
+--  ・管理者・家庭の区分の人は 除く（今までどおり）
 --  ・Supabase への負荷：5分ごとの確認は「対象の人の表が空でなければ」だけ。表は 1時間に 1回 作り直す。送る直前の確認も 数人分だけ。
 
 create or replace function private.unread_level_v1(n int, days numeric)
@@ -58,7 +58,6 @@ begin
     where st.n > 0
       and not private.is_admin_user(t.user_id)
       and private.seg_of(t.user_id) <> 'home'
-      and not private.in_quiet_hours_v1(t.user_id)
   ), due as (
     select * from cand
     where lvl >= 2 and (

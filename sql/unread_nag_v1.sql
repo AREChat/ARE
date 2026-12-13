@@ -146,8 +146,7 @@ begin
   where st.n > 0
     and st.oldest < now() - interval '7 days'
     and not private.is_admin_user(t.user_id)
-    and private.seg_of(t.user_id) <> 'home'
-    and not private.in_quiet_hours_v1(t.user_id);
+    and private.seg_of(t.user_id) <> 'home';
   return res;
 end;
 $$;

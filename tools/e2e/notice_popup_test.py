@@ -36,10 +36,6 @@ with sync_playwright() as p:
     # 知らない種類は無視（エラーにならない）
     emit(page, "weird", actor="u2"); page.wait_for_timeout(300)
     check("知らない種類は 無視", pop(page) == "")
-    # しずかモード
-    page.evaluate("()=>{window.quietActive = function(){ return true; };}")
-    emit(page, "story_new", actor="u2"); page.wait_for_timeout(300)
-    check("しずかモード中は 出ない", pop(page) == "")
     errs = [l for l in logs if "error" in str(l).lower() and "favicon" not in str(l).lower()]
     check("コンソールエラーなし", not errs and not page.evaluate("window.__fakeErrors"), (errs[:2], page.evaluate("window.__fakeErrors")))
     browser.close()

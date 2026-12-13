@@ -6,7 +6,7 @@ const infoSrc=fs.readFileSync(require('path').join(__dirname,'..','are-info-core
 const self={location:{origin:'https://x.test'},registration:{scope:'https://x.test/ARE/',showNotification:async(t,o)=>shown.push([t,o])},addEventListener:(n,f)=>{(L[n]=L[n]||[]).push(f)},Notification:{permission:'granted'}};
 const today=new Date();const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ctx={self,caches:{open:async()=>cache,delete:async()=>{store.clear();return true}},Response:Resp,URL,Date,Math,JSON,Promise,console,Notification:self.Notification,
- importScripts:()=>{vm.runInContext(infoSrc,ctx)},quietNow:()=>false,
+ importScripts:()=>{vm.runInContext(infoSrc,ctx)},
  fetch:async(u)=>({json:async()=>u.includes('kind=weather')?{ok:true,payload:{name:'東京都',daily:{time:[ymd(today)],precipitation_probability_max:[90],weather_code:[63]}}}:{ok:true,payload:{lines:[]}}})};
 ctx.self=Object.assign(self,{});vm.createContext(ctx);vm.runInContext('var self=this.self;',ctx);
 vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..','sw-pwa.js'),'utf8'),ctx);

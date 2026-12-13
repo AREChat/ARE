@@ -4,18 +4,18 @@ import datetime, json
 with sync_playwright() as p:
     browser, ctx, page, logs = open_chat(p)
     enter(page, "r3")
-    # ---- 全12個の入口がそろい、開ける ----
+    # ---- 全11個の入口がそろい、開ける ----
     ids = page.evaluate("TOOL_LIST.map(t=>t[0])")
-    for k in ["yose","capsule","todo","omikuji","trip","oneline","quiet","secret","digest","bday","easy","quizmk"]:
+    for k in ["yose","capsule","todo","omikuji","trip","oneline","secret","digest","bday","easy","quizmk"]:
         check("入口あり：" + k, k in ids)
-    openers = {"yose":"openYoseList","capsule":"openCapsule","todo":"openTodo","omikuji":"openOmikuji","trip":"openTrip","oneline":"openOneLine","quiet":"openQuiet","secret":"openSecretRoom","digest":"openDigest","bday":"openBirthdays","easy":"openEasy","quizmk":"openQuizMaker"}
+    openers = {"yose":"openYoseList","capsule":"openCapsule","todo":"openTodo","omikuji":"openOmikuji","trip":"openTrip","oneline":"openOneLine","secret":"openSecretRoom","digest":"openDigest","bday":"openBirthdays","easy":"openEasy","quizmk":"openQuizMaker"}
     for k, fn in openers.items():
         ok = page.evaluate("typeof window['%s'] === 'function' || typeof %s === 'function'" % (fn, fn))
         check("開く関数あり：" + fn, ok)
     # ---- 「その他」の画面にボタンが出る ----
     page.evaluate("document.querySelector('.pane-more') && 1")
-    n = page.evaluate("[...document.querySelectorAll('.pane-more [data-tool]')].filter(b=>['yose','capsule','todo','omikuji','trip','oneline','quiet','secret','digest','bday','easy','quizmk'].includes(b.dataset.tool)).length")
-    check("「その他」に12個のボタン", n == 12, n)
+    n = page.evaluate("[...document.querySelectorAll('.pane-more [data-tool]')].filter(b=>['yose','capsule','todo','omikuji','trip','oneline','secret','digest','bday','easy','quizmk'].includes(b.dataset.tool)).length")
+    check("「その他」に11個のボタン", n == 11, n)
 
     # ---- 1) 寄せ書きカード ----
     page.evaluate("openYoseList()"); page.wait_for_selector("#yoBody"); page.wait_for_timeout(500)

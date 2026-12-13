@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 // 毎朝7時（日本時間）の「おはようございます」プッシュ。cron から x-cleanup-secret つきで呼ばれる。
-// 送り先は push_morning_targets()（管理者・家庭の人・おやすみ時間中の人を除く）
+// 送り先は push_morning_targets()（管理者・家庭の人を除く）
 // ※ 2026-11-26：Android アプリ（Firebase）の宛先（fcm:…）を、GAS ハブ経由で送る処理を追加。ほかは今までどおり。
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const envSecret = Deno.env.get("STORY_CLEANUP_SECRET") || "";

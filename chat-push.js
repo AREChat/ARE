@@ -6,7 +6,7 @@
 // ・鍵（公開鍵）はここに書いてあるものを使います。秘密鍵はサーバー側だけにあります。
 
 const PUSH_VAPID_PUBLIC = "BAlH0oPT2cFnXhNuqviP5X4w3IAIT5uv8PLMv3qa15Gh136Xlhv1CNwXBRYCVRzfFWlzjoWAwugxEYFerEHjvK4";
-feat.push = {reg:null, sub:null, showBody:true, mutes:new Set(), installEvent:null, ready:false, quiet:{enabled:false,start:"22:00",end:"08:00",timezone:""}};
+feat.push = {reg:null, sub:null, showBody:true, mutes:new Set(), installEvent:null, ready:false, offPermit:false};
 
 function pushIsIos(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
 function pushIsStandalone(){
@@ -170,14 +170,6 @@ async function pushDiagnose(){
     let sw = false;
     try{ const reg = await navigator.serviceWorker.getRegistration(); sw = !!(reg && reg.active); }catch(_e){}
     add(sw, "通知を受け取る部品（サービスワーカー）が動いている", "ページを一度「強く再読み込み」（またはアプリを閉じて開き直し）してください。");
-    try{
-        const q = feat.push.quiet;
-        if(q && q.enabled){
-            const now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-            const inq = q.start > q.end ? (hm >= q.start || hm < q.end) : (hm >= q.start && hm < q.end);
-            add(!inq, "「おやすみ時間」ではない（設定：" + q.start + "〜" + q.end + "）", "いまは「おやすみ時間」のため、通知は送られません。下の設定を変えてください。");
-        }
-    }catch(_e){}
     return out;
 }
 function pushDiagHtml(list){
@@ -232,9 +224,15 @@ async function pushLoadPrefs(){
             else if(localStorage.getItem("are_push_" + state.user.id)) await pushEnable().catch(() => {});   // サーバー側から消えていたら登録し直す
         }
     }catch(_e){}
+    await pushLoadOffPermit();
+}
+
+/** 管理者が「通知オフ」を許可しているか（許可がなければ、通知は オフにできない） */
+async function pushLoadOffPermit(){
+    feat.push.offPermit = false;
     try{
-        const result = await requireClient().from("notification_preferences").select("quiet_enabled,quiet_start,quiet_end,timezone").maybeSingle();
-        if(!result.error && result.data) feat.push.quiet = {enabled:result.data.quiet_enabled,start:String(result.data.quiet_start).slice(0,5),end:String(result.data.quiet_end).slice(0,5),timezone:result.data.timezone || ""};
+        const r = await requireClient().from("push_off_permits").select("user_id").maybeSingle();
+        feat.push.offPermit = !r.error && !!r.data;
     }catch(_e){}
 }
 
@@ -243,26 +241,6 @@ async function pushSetBody(on){
     if(!feat.push.sub) return;
     const res = await requireClient().from("push_subscriptions").update({show_body:feat.push.showBody}).eq("endpoint", feat.push.sub.endpoint);
     if(res.error) throw res.error;
-}
-
-async function pushSaveQuiet(node){
-    const box = el.profileSheet;
-    const enabled = Boolean(box.querySelector('[data-t="push:quiet"]')?.checked);
-    const start = tpValue(box, "quiet-start") || feat.push.quiet.start || "22:00";
-    const end = tpValue(box, "quiet-end") || feat.push.quiet.end || "08:00";
-    if(start === end){ showToast("開始と終了が同じ時刻です。ちがう時刻にしてください。"); return; }
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Tokyo";
-    const button = box.querySelector('[data-t="push:quiet-save"]');
-    if(button) button.disabled = true;
-    try{
-        const result = await requireClient().from("notification_preferences").upsert({user_id:state.user.id,quiet_enabled:enabled,quiet_start:start,quiet_end:end,timezone,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-        if(result.error) throw result.error;
-    }finally{
-        if(button) button.disabled = false;
-    }
-    feat.push.quiet = {enabled,start,end,timezone};
-    tpNote(box.querySelector("[data-quiet-note]"), start, end, true, enabled ? "この時間は通知を送りません" : "いまはオフです");
-    showToast(enabled ? "おやすみ時間を " + start + "〜" + end + " に決定しました。" : "おやすみ時間はオフです（時刻 " + start + "〜" + end + " は保存しました）。");
 }
 
 // ===== ミュート =====
@@ -320,36 +298,36 @@ function openPushSettings(){
         '<h4 style="margin:10px 0 4px">通知が来ないとき（診断）</h4><div data-push-diag class="meta">調べています…</div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="push:servertest">📨 サーバーからテスト送信（登録している全部の端末）</button></div><div data-push-testout></div>' +
         '<div class="row">' + (st === "on"
-            ? '<button type="button" data-t="push:off">通知をオフにする</button><button type="button" class="button-secondary" data-t="push:test">テスト通知</button>'
+            ? (feat.push.offPermit ? '<button type="button" data-t="push:off">通知をオフにする（管理者の許可ずみ・1回だけ）</button>' : '') + '<button type="button" class="button-secondary" data-t="push:test">テスト通知</button>'
             : '<button type="button" data-t="push:on"' + (st === "unsupported" || st === "denied" ? " disabled" : "") + '>通知をオンにする</button>') + '</div>' +
+        (st === "on" ? '<div class="meta">' + (feat.push.offPermit ? '管理者が、通知をオフにすることを許可しています。上のボタンで、1回だけオフにできます。' : '通知は、一度オンにすると、自分ではオフにできません。オフにしたいときは、管理者に申告してください。管理者が許可すると、ここに「通知をオフにする」ボタンが出ます。') + '</div>' : '') +
         '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:body"' + (feat.push.showBody ? " checked" : "") + '> 通知に本文を表示する（オフだと「新しいメッセージ」とだけ表示）</label>' +
         (typeof alMuted === "function" && alMuted() ? '' : '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:vib"' + (typeof alVibOn === "function" && alVibOn() ? " checked" : "") + '> 通知・着信で バイブ（強）を 鳴らす（はじめから オン）</label>') +
-        '<h4 style="margin:12px 0 4px">おやすみ時間</h4><label class="row" style="gap:8px"><input type="checkbox" data-t="push:quiet"' + (feat.push.quiet.enabled ? " checked" : "") + '> この時間はプッシュ通知を送らない</label>' +
-        '<div class="tp-box">' + tpHtml("quiet-start", "開始", feat.push.quiet.start, "22:00") + tpHtml("quiet-end", "終了", feat.push.quiet.end, "08:00") +
-        '<div class="meta tp-note" data-quiet-note></div><button type="button" class="button tp-ok" data-t="push:quiet-save">決定</button></div>' +
-        '<div class="meta">端末のタイムゾーン：' + escapeHtml(feat.push.quiet.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Tokyo") + '</div>' +
         '<h4 style="margin:12px 0 4px">ホーム画面に追加</h4>' + install +
         '<h4 style="margin:12px 0 4px">起動と同時に、裏で受けとる</h4>' +
         '<div class="meta">・スマホ／タブレット：通知をオンにして「ホーム画面に追加」しておけば、アプリを閉じていても着信・新着が届きます（次に開いたとき、自動でこの設定をやりなおします）。<br>・パソコン（Chrome／Edge）：「📲 アプリとして追加」→ ブラウザで about://apps を開き、ARE を右クリック →「ログイン時にアプリを開く（Start app when you sign in）」。さらに、Chrome の設定 → システム →「Google Chrome を閉じてもバックグラウンド アプリの処理を続行する」をオンにすると、画面を閉じていても通知が届きます。<br>・この「ログイン時に開く」は、パソコンごとのブラウザの設定です。ARE のページから自動で切りかえることは、ブラウザの決まりでできません。</div>' +
         '<h4 style="margin:12px 0 4px">ミュート中のチャット</h4>' +
         (muted.length ? muted.map((id) => '<div class="row"><span>🔕 ' + escapeHtml(roomNameById(id)) + '</span><button type="button" class="button-secondary" data-t="push:unmute" data-room="' + escapeHtml(id) + '">再開</button></div>').join("") : '<div class="meta">ありません（チャット画面の 🔔 で切り替えます）</div>') +
         toolClose());
-    // 時刻は、「決定」ボタンを押したときに保存する。チェック（オン／オフ）は、押したらすぐ保存する
+    // 管理者が許可したばかりのときも すぐ反映する（許可の状態がかわったときだけ、開きなおす）
+    const permitBefore = feat.push.offPermit;
+    pushLoadOffPermit().then(() => { if(feat.push.offPermit !== permitBefore && el.profileSheet && el.profileSheet.querySelector("[data-push-diag]")) openPushSettings(); });
     pushDiagnose().then((list) => { const box = el.profileSheet.querySelector("[data-push-diag]"); if(box) box.innerHTML = pushDiagHtml(list); }).catch(() => {});
-    const quietNote = () => tpNote(el.profileSheet.querySelector("[data-quiet-note]"), tpValue(el.profileSheet, "quiet-start"), tpValue(el.profileSheet, "quiet-end"), false);
-    tpNote(el.profileSheet.querySelector("[data-quiet-note]"), feat.push.quiet.start, feat.push.quiet.end, true, feat.push.quiet.enabled ? "この時間は通知を送りません" : "いまはオフです");
-    tpBind(el.profileSheet, ["quiet-start", "quiet-end"], quietNote);
-    const quietBox = el.profileSheet.querySelector('[data-t="push:quiet"]');
-    if(quietBox) quietBox.addEventListener("change", () => { pushSaveQuiet().catch((error) => showToast(featError(error))); });
 }
 
 async function onPushAction(action, node){
     if(action === "on"){ await pushEnable(); showToast("通知をオンにしました。"); pushBarPaint(); openPushSettings(); }
-    else if(action === "off"){ try{ localStorage.setItem("are_push_optout_" + state.user.id, "1"); }catch(_e){} await pushDisable(); showToast("通知をオフにしました。"); openPushSettings(); }
+    else if(action === "off"){
+        // 管理者の許可がないと、オフにできない（許可は 1回きり）
+        let okUse = false;
+        try{ const r = await requireClient().rpc("push_off_use"); okUse = !r.error && r.data === true; }catch(_e){}
+        if(!okUse){ feat.push.offPermit = false; showToast("通知は、管理者の許可がないとオフにできません。管理者に申告してください。"); openPushSettings(); return; }
+        feat.push.offPermit = false;
+        try{ localStorage.setItem("are_push_optout_" + state.user.id, "1"); }catch(_e){}
+        await pushDisable(); showToast("通知をオフにしました。"); openPushSettings();
+    }
     else if(action === "body"){ await pushSetBody(node.checked); showToast(node.checked ? "本文を表示します。" : "本文を隠します。"); }
     else if(action === "vib"){ if(typeof alVibSet === "function") alVibSet(node.checked); showToast(node.checked ? "バイブ（強）をオンにしました。" : "バイブをオフにしました。"); if(node.checked){ try{ navigator.vibrate && navigator.vibrate([300, 100, 300]); }catch(_e){} } }
-    else if(action === "quiet-save"){ await pushSaveQuiet(node); }
-    else if(action === "quiet"){ feat.push.quiet.enabled = node.checked; }
     else if(action === "unmute"){ await muteSet(node.dataset.room, false); openPushSettings(); }
     else if(action === "servertest"){
         const out = el.profileSheet.querySelector("[data-push-testout]");

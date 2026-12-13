@@ -118,17 +118,17 @@ CPUの絵文字を読み取って、しりとりでつなぐ（友だちとの�
 アプリを閉じていても、新着をお知らせします（無料） || Notifies you of new messages even when the app is closed (free) || 即使关闭应用，也会通知您新消息（免费） || 앱을 닫아도 새 소식을 알려 줍니다(무료)
 状態：⛔ ブラウザでブロック中 || Status: ⛔ Blocked by the browser || 状态：⛔ 被浏览器屏蔽 || 상태: ⛔ 브라우저에서 차단 중
 通知をオンにする || Turn on notifications || 开启通知 || 알림 켜기
+通知をオフにする（管理者の許可ずみ・1回だけ） || Turn off notifications (allowed by the admin, one time only) || 关闭通知（已获管理员许可，仅限一次） || 알림 끄기（관리자 허가 완료・1회만）
+管理者が、通知をオフにすることを許可しています。上のボタンで、1回だけオフにできます。 || The admin has allowed you to turn off notifications. You can turn them off once with the button above. || 管理员已允许您关闭通知。可用上面的按钮关闭一次。 || 관리자가 알림 끄기를 허가했습니다. 위 버튼으로 1회만 끌 수 있습니다.
+通知は、一度オンにすると、自分ではオフにできません。オフにしたいときは、管理者に申告してください。管理者が許可すると、ここに「通知をオフにする」ボタンが出ます。 || Once notifications are on, you cannot turn them off yourself. If you want them off, tell the admin. When the admin allows it, a "Turn off notifications" button appears here. || 通知一旦开启，您无法自行关闭。如需关闭，请向管理员申报。管理员许可后，这里会出现“关闭通知”按钮。 || 알림은 한 번 켜면 직접 끌 수 없습니다. 끄고 싶을 때는 관리자에게 알려 주세요. 관리자가 허가하면 여기에 "알림 끄기" 버튼이 나타납니다.
+通知は、管理者の許可がないとオフにできません。管理者に申告してください。 || Notifications can't be turned off without the admin's permission. Please tell the admin. || 没有管理员许可，无法关闭通知。请向管理员申报。 || 관리자의 허가 없이는 알림을 끌 수 없습니다. 관리자에게 알려 주세요.
 通知に本文を表示する（オフだと「新しいメッセージ」とだけ表示） || Show message text in notifications (if off, only "New message" is shown) || 在通知中显示正文（关闭后只显示“新消息”） || 알림에 본문 표시(끄면 '새 메시지'만 표시)
-おやすみ時間 || Quiet hours || 免打扰时间 || 방해 금지 시간
-この時間はプッシュ通知を送らない || No push notifications during this time || 此时间段不发送推送通知 || 이 시간에는 푸시 알림을 보내지 않음
 開始 || Start || 开始 || 시작
 時 || h || 时 || 시
 分 || min || 分 || 분
 終了 || End || 结束 || 종료
 決定ずみ：{a}〜{b}（いまはオフです） || Set: {a}–{b} (currently off) || 已设置：{a}～{b}（当前为关闭） || 설정됨: {a}~{b}(지금은 꺼져 있습니다)
-決定ずみ：{a}〜{b}（いまは おやすみ中です） || Set: {a}–{b} (quiet hours are on now) || 已设置：{a}～{b}（当前处于免打扰中） || 설정됨: {a}~{b}(지금은 방해 금지 중입니다)
 決定 || Set || 确定 || 결정
-端末のタイムゾーン：{tz} || Device time zone: {tz} || 设备时区：{tz} || 기기 시간대: {tz}
 ホーム画面に追加 || Add to home screen || 添加到主屏幕 || 홈 화면에 추가
 ブラウザのメニュー（⋮）から「アプリをインストール」または「ホーム画面に追加」を選べます。 || From the browser menu (⋮) you can choose "Install app" or "Add to Home screen". || 可以从浏览器菜单（⋮）中选择“安装应用”或“添加到主屏幕”。 || 브라우저 메뉴(⋮)에서 '앱 설치' 또는 '홈 화면에 추가'를 선택할 수 있습니다.
 ミュート中のチャット || Muted chats || 已静音的聊天 || 음소거 중인 채팅

@@ -1,4 +1,4 @@
-# ===== 12の新機能（寄せ書き・タイムカプセル・当番表・おみくじ・しおり・日記・しずかモード・秘密の部屋・ダイジェスト・誕生日・やさしい表示・ミニ検定） =====
+# ===== 12の新機能（寄せ書き・タイムカプセル・当番表・おみくじ・しおり・日記・秘密の部屋・ダイジェスト・誕生日・やさしい表示・ミニ検定） =====
 寄せ書きカード || Group message card || 留言卡 || 롤링페이퍼 카드
 みんなでひとことずつ書いて、1枚のカードに（画像で保存もできます） || Everyone writes a line to make one card (can also be saved as an image). || 大家各写一句，合成一张卡片（也可保存为图片）。 || 모두가 한마디씩 써서 한 장의 카드로(이미지로 저장도 가능).
 タイムカプセル || Time capsule || 时间胶囊 || 타임캡슐
@@ -11,7 +11,6 @@
 みんなで持ち物をチェック。日ごとの予定も共有 || Check packing together and share the plan for each day. || 一起检查行李，并共享每天的计划。 || 함께 짐을 체크하고 날짜별 일정도 공유해요.
 ひとこと日記・ふりかえり || One-line diary & review || 一句话日记与回顾 || 한 줄 일기·돌아보기
 1日ひとこと＋気分。週・月・年のふりかえりと「去年の今日」 || One line and a mood a day. Weekly, monthly and yearly reviews, and "this day last year". || 每天一句话加心情。周、月、年回顾和“去年的今天”。 || 하루 한 줄＋기분. 주·월·연 돌아보기와 '작년 오늘'.
-しずかモード || Quiet mode || 静音模式 || 조용 모드
 決めた時間（曜日つき）は、通知の音やポップアップをお休み || Pause notification sounds and pop-ups during the times (and weekdays) you choose. || 在设定的时间（含星期）暂停通知声音和弹窗。 || 정한 시간(요일 포함)에는 알림 소리와 팝업을 쉽니다.
 合言葉の秘密の部屋 || Secret room with a passphrase || 暗号秘密房间 || 암호 비밀 방
 部屋コードと合言葉を知っている人だけが入れるグループ || A group only people who know the room code and passphrase can join. || 只有知道房间代码和暗号的人才能加入的群组。 || 방 코드와 암호를 아는 사람만 들어올 수 있는 그룹.

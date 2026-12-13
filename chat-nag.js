@@ -11,7 +11,6 @@
 // ・ARE を閉じている間は、サーバーから 5分ごとに プッシュ（Edge Function「nag-push」＋ cron「nag-push-5min」。sql/unread_nag_v1.sql）。
 //   ※ 閉じている間の「音」は、ブラウザやスマホの決まりで、端末のふつうの通知音になります（強いバイブは 出ます）。
 // ・Supabase への負荷：この画面は、新しく問い合わせません（未読を数えるときの結果を、そのまま使います）。
-// ・「しずかモード」（おやすみ設定）の間は、鳴らさない・出しません（ご自分の設定を 優先します）。
 
 const nag = {lastAt:0, timer:0};
 const NAG_EVERY = 5 * 60 * 1000;          // 催促の間隔：5分
@@ -81,7 +80,6 @@ function nagBlast(){
 /** 催促を 1回 出す。force：サーバーの催促が 画面に届いたとき（古さの確認は しない）。出したら true */
 function nagFire(force){
     if(!nagOn()) return false;
-    if(typeof quietActive === "function" && quietActive()) return false;   // しずかモード中は、鳴らさない・出さない
     const total = typeof nfTotal === "function" ? nfTotal() : 0;
     if(!total) return false;
     if(!force && nagOldestDays() < NAG_WEEK_DAYS) return false;
