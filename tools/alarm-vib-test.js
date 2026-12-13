@@ -38,5 +38,8 @@ for(const [name, f, tone, muted] of cases){
 { // バイブを オフにできる／デフォルトは オン
   const m = mk({quick: "q3"}); check(m.t.alVibOn() === true, "バイブは はじめから オン"); m.t.alVibSet(false); m.t.alPlay("msg"); check(m.calls.vib.length === 0, "オフにすると バイブしない"); m.t.alVibSet(true); m.t.alPlay("msg"); check(m.calls.vib.length === 1, "オンに もどす");
 }
-{ const m = mk({quick: "q3"}); m.t.alPlay("msg"); check(m.ctx.navigator.audioSession.type === "playback", "iPhone：音を「再生」あつかい（消音スイッチでも 鳴らす）"); }
+{ // iPhone：通知音で「再生」あつかい（playback）に しない＝YouTube などを 止めない（2026-12-11）
+  const m = mk({quick: "q3"}); m.t.alPlay("msg"); check(m.ctx.navigator.audioSession.type === "auto", "iPhone：通知音は「自動」のまま（再生あつかいに しない） " + m.ctx.navigator.audioSession.type);
+  const m2 = mk({quick: "q3"}); m2.ctx.navigator.audioSession.type = "playback"; m2.t.alPlay("msg"); check(m2.ctx.navigator.audioSession.type === "auto", "通話のあとに のこった「再生」を、通知音の前に「自動」へ もどす");
+}
 console.log("alarm-vib-test: OK " + ok + " / NG " + ng); process.exit(ng ? 1 : 0);

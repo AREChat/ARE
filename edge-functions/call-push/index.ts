@@ -13,6 +13,9 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const isFcm = (endpoint: unknown) => String(endpoint || "").startsWith("fcm:");
+// iPhone / iPad / Mac の Safari（宛先が web.push.apple.com）には、着信の取り消し（通知を出さない「消して」）を送らない。
+// Apple の決まりで、通知を出さないプッシュが3回たまると、その端末の通知の登録が消されてしまう（＝新着も着信も届かなくなる）。
+const isApple = (endpoint: unknown) => { try { return /(^|\.)push\.apple\.com$/i.test(new URL(String(endpoint || "")).hostname); } catch { return false; } };
 const fcmIds = (endpoint: string) => { const p = String(endpoint).split(":"); return { device: p[1] || "", u8: p[2] || "" }; };
 async function hubSend(cfg: Record<string, string>, items: Record<string, unknown>[]) {
   if (!items.length || !cfg.hub_url || !cfg.hub_secret) return 0;
@@ -78,7 +81,7 @@ Deno.serve(async (req: Request) => {
     const gone: string[] = [];
     const title = "📞 着信：" + String(d.caller || "ARE").slice(0, 40);
     const bodyText = (video ? "ビデオ通話" : "音声通話") + "の着信です。タップして出る";
-    const webSubs = subs.filter((s) => !isFcm(s.endpoint));
+    const webSubs = subs.filter((s) => !isFcm(s.endpoint) && !(cancel && isApple(s.endpoint)));
     await Promise.all(webSubs.map(async (s) => {
       const payload = JSON.stringify(cancel
         ? { type: "clear", tag: "are-call", room }

@@ -37,7 +37,11 @@ async function telPost(body, timeout){
 
 // ===== 着信音・呼び出し音（音のファイルは使わず、ブラウザで作ります）=====
 function telUnlockAudio(){
-    try{ if(typeof alMaximize === "function") alMaximize(); }catch(_e){}
+    // 着信中・通話中だけ「再生」あつかい。ふだんの タッチでは「まざる」あつかいにして、YouTube などを 止めない（2026-12-11）
+    try{
+        if(tel.incoming || tel.call){ if(typeof alMaximize === "function") alMaximize(); }
+        else if(typeof alMixMode === "function") alMixMode();
+    }catch(_e){}
     try{
         if(!tel.ac){ const A = window.AudioContext || window.webkitAudioContext; if(!A) return; tel.ac = new A(); }
         if(tel.ac.state === "suspended"){
@@ -90,7 +94,11 @@ function telTitleFlash(on){
         tel.flash = setInterval(() => { document.title = (k++ % 2 === 0) ? telTr("📞 着信中！") : tel.title0; }, 700);
     }catch(_e){}
 }
-function telToneStop(){ telTitleFlash(false); tel.toneMuted = false; if(tel.tone){ clearInterval(tel.tone); tel.tone = null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_e){} }
+function telToneStop(){
+    telTitleFlash(false); tel.toneMuted = false; if(tel.tone){ clearInterval(tel.tone); tel.tone = null; } try{ if(navigator.vibrate) navigator.vibrate(0); }catch(_e){}
+    // 着信・通話が おわったら、音の あつかいを「自動」に もどす（「再生」のままだと、このあとの タッチで YouTube などが 止まるため）
+    try{ if(!tel.call && !tel.incoming && typeof alMixMode === "function") alMixMode(); }catch(_e){}
+}
 
 // ===== 画面（着信・通話中）=====
 function telCss(){

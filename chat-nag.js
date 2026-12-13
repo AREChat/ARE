@@ -51,7 +51,7 @@ function nagBlast(){
     try{ if(navigator.vibrate && (typeof alVibOn !== "function" || alVibOn())) navigator.vibrate(NAG_VIBE); }catch(_e){ /* バイブが ない端末 */ }   // 設定で バイブを切っている人は ふるえない
     try{
         const ctx = alCtx(); if(!ctx) return;
-        if(ctx.state === "suspended") ctx.resume().catch(() => {});
+        const rp = ctx.state === "suspended" ? ctx.resume() : null;
         const t0 = ctx.currentTime + 0.05;
         const tone = (freq, at, dur, vol, wave) => {
             const o = ctx.createOscillator(), g = ctx.createGain(), s = t0 + at, e = s + dur;
@@ -72,6 +72,9 @@ function nagBlast(){
             const base = 3.2 + b * 1.4;
             [0, 0.2, 0.4, 0.6].forEach((dt, i) => tone(i === 3 ? 1318 : 1046, base + dt, 0.12, 0.8));
         }
+        // 鳴りおわったら 音の出口を 休ませる（chat-alarm.js）
+        const idle = () => { if(typeof alIdleLater === "function") alIdleLater(7.2); };
+        if(rp && rp.then) rp.then(idle, () => {}); else idle();
     }catch(_e){ /* 音が鳴らせない端末・まだ操作されていない画面では、そのまま黙る */ }
 }
 
