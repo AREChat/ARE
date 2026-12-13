@@ -1,9 +1,9 @@
 "use strict";
-// ===== 投稿・ストーリー共通：1つの投稿（ストーリー）に、写真・動画を最大10個 =====
+// ===== 投稿・ストーリー共通：1つの投稿（ストーリー）に、写真・動画を最大20個 =====
 // ・選んだファイルの一覧（サムネイル・外す・並べかえ）／ドライブ優先のアップロード／めくって見られるギャラリー を共通にしています。
 // ・保存のしかた：1つ目は image_path、2つ目以降は media_extra（配列）に入ります（古い版でも1つ目は見られます）。
 
-const MEDIA_MAX = 10;
+const MEDIA_MAX = 20;
 
 /** 投稿・ストーリーの行から、写真・動画の保存先を ならび順で取り出す */
 function mediaPathsOf(row){
@@ -30,7 +30,7 @@ function mediaFileKind(file){
     return "";
 }
 
-/** 選んだファイルのうち、使えるものだけを 上限（10個）まで足す。{add, skipped, over} を返す */
+/** 選んだファイルのうち、使えるものだけを 上限（20個）まで足す。{add, skipped, over} を返す */
 function mediaAcceptFiles(files, currentCount, allowPdf){
     const add = []; let skipped = 0, over = 0;
     for(const file of files || []){

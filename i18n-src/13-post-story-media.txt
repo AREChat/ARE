@@ -136,7 +136,7 @@ https:// で始まるリンクを入れてください。 || Please enter a link
 カウントダウンは、イベント名と日時を入力してください。 || Please enter an event name and date/time for the countdown. || 请输入倒计时的活动名称和日期时间。 || 카운트다운의 이벤트 이름과 일시를 입력해 주세요.
 一度に調べる件数が多すぎます。 || Too many items to check at once. || 一次查询的数量过多。 || 한 번에 조회하는 개수가 너무 많습니다.
 入力の内容が正しくありません。 || The input is not valid. || 输入的内容不正确。 || 입력 내용이 올바르지 않습니다.
-写真・動画は1つにつき10個までです。 || You can add up to 10 photos/videos per post. || 每条最多可添加10张照片/视频。 || 하나당 사진·동영상은 10개까지입니다.
+写真・動画は1つにつき20個までです。 || You can add up to 20 photos/videos per post. || 每条最多可添加20张照片/视频。 || 하나당 사진·동영상은 20개까지입니다.
 投票は、質問と2つの選択肢を入力してください。 || For a poll, enter a question and two choices. || 投票需要填写问题和两个选项。 || 투표는 질문과 두 개의 선택지를 입력해 주세요.
 質問ボックスの質問を入力してください。 || Please enter the question for the question box. || 请输入提问框的问题。 || 질문 상자의 질문을 입력해 주세요.
 飾りと機能の設定が大きすぎます。 || The decoration and feature settings are too large. || 装饰与功能的设置过大。 || 꾸미기와 기능 설정이 너무 큽니다.
