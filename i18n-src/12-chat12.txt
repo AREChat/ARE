@@ -22,3 +22,6 @@
 大きな文字とボタン。新しいメッセージの自動読み上げ || Large text and buttons. New messages can be read aloud automatically. || 大字和大按钮。可自动朗读新消息。 || 큰 글자와 버튼. 새 메시지를 자동으로 읽어 줍니다.
 ミニ検定をつくる || Make a mini quiz || 制作迷你测验 || 미니 퀴즈 만들기
 4択クイズをつくって、チャットに出します || Make a 4-choice quiz and post it to the chat. || 制作四选一测验并发到聊天中。 || 4지선다 퀴즈를 만들어 채팅에 올려요.
+そのメッセージは、見つかりませんでした。 || That message could not be found. || 找不到那条消息。 || 그 메시지를 찾지 못했어요.
+そのメッセージは、見つかりませんでした（消された可能性があります）。 || That message could not be found (it may have been deleted). || 找不到那条消息（可能已被删除）。 || 그 메시지를 찾지 못했어요（삭제되었을 수 있어요）.
+そのメッセージまで読み込めませんでした。もう一度ためしてください。 || Could not load up to that message. Please try again. || 无法加载到那条消息。请再试一次。 || 그 메시지까지 불러오지 못했어요. 다시 시도해 주세요.

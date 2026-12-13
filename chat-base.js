@@ -868,7 +868,7 @@ async function selectRoom(room,partner){
 
     state.currentRoom = room;
     state.currentPartner = partner || room.partner || null;
-    state.messages = [];
+    state.messages = []; feat.histFrom = null;
     if(typeof runRoomHooks === "function") runRoomHooks();
     feat.partnerReadAt = null; feat.readTimes = []; feat.readKey = ""; feat.pending = new Set(); feat.editingId = null; feat.msgSelect = new Set(); el.schedulePanel.hidden = true;
 
@@ -905,8 +905,9 @@ async function loadMessages(showFeedback,quiet){
             .from(TABLES.messages)
             .select("id,room_id,sender_id,content,created_at,edited_at,expires_at,is_auto_reply")
             .eq("room_id",state.currentRoom.id)
+            .gte("created_at",feat.histFrom || "1970-01-01T00:00:00Z")   // 古いメッセージへ たどり着いたあとは、そこから いまの分まで（2026-12-13）
             .order("created_at",{ascending:false})
-            .limit(500);
+            .limit(feat.histFrom ? 2000 : 500);
 
         if(result.error) throw result.error;
         if(!state.currentRoom || state.currentRoom.id !== requestedRoomId) return;

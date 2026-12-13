@@ -115,13 +115,40 @@ function senderName(message){
     return profileDisplayName(feat.known.get(message.sender_id) || (state.currentPartner && state.currentPartner.id === message.sender_id ? state.currentPartner : null));
 }
 
-function jumpToMessage(id){
+function jumpToMessage(id,createdAt){
     const row = el.messages.querySelector('article[data-mid="' + String(id).replace(/[^0-9a-z-]/gi,"") + '"]');
-    if(!row){ showToast("そのメッセージは、いま表示されている範囲にありません。"); return false; }
+    if(!row){ jumpToMessageFar(id,createdAt); return false; }   // 読み込んでいる範囲より古いとき：その日時から読み込み直して、たどり着く（2026-12-13）
     row.scrollIntoView({block:"center",behavior:"smooth"});
     row.classList.add("flash");
     setTimeout(() => row.classList.remove("flash"),1800);
     return true;
+}
+
+// 読み込んでいる範囲（新しい500件）より古いメッセージへ：そのメッセージの少し前から読み込み直して、見つけて光らせる
+async function jumpToMessageFar(id,createdAt){
+    const room = state.currentRoom;
+    if(!room || feat.jumpFar) return false;
+    feat.jumpFar = true;
+    try{
+        let at = createdAt;
+        if(!at){
+            const one = await requireClient().from(TABLES.messages).select("created_at").eq("id",id).eq("room_id",room.id).maybeSingle();
+            at = one && one.data ? one.data.created_at : "";
+        }
+        const t = at ? new Date(at).getTime() : NaN;
+        if(!isFinite(t)){ showToast("そのメッセージは、見つかりませんでした。"); return false; }
+        feat.histFrom = new Date(t - 1000).toISOString();
+        for(let i = 0; i < 20 && state.loadingMessages; i++) await new Promise((res) => setTimeout(res,100));
+        await loadMessages(false,true);
+        if(!state.currentRoom || state.currentRoom.id !== room.id) return false;
+        const row = el.messages.querySelector('article[data-mid="' + String(id).replace(/[^0-9a-z-]/gi,"") + '"]');
+        if(!row){ showToast("そのメッセージは、見つかりませんでした（消された可能性があります）。"); return false; }
+        row.scrollIntoView({block:"center"});
+        row.classList.add("flash");
+        setTimeout(() => row.classList.remove("flash"),1800);
+        return true;
+    }catch(_e){ showToast("そのメッセージまで読み込めませんでした。もう一度ためしてください。"); return false; }
+    finally{ feat.jumpFar = false; }
 }
 
 function escapeRegExp(text){ return String(text).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }

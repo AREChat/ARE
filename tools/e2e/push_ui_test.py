@@ -30,6 +30,12 @@ with sync_playwright() as p:
         pg.evaluate("()=>{feat.push.offPermit=true; requireClient().rpc=async(n)=>({data:n==='push_off_use',error:null}); openPushSettings();}"); pg.wait_for_timeout(500)
         pg.click('[data-t="push:off"]'); pg.wait_for_timeout(500)
         check(tag + " 8 許可が使えたとき（サーバーが true）は、オフになる（1回）", pg.evaluate("()=>window.__off") == 1)
+        # 「通知を止める」は管理者だけ（管理者以外は、すでに止めているチャットの「再開」だけ残る）
+        pg.evaluate("()=>{const r=(state.rooms||[])[0]; window.__rid=r?r.id:'r-x'; state.currentRoom=r||{id:'r-x'};}")
+        for adm, muted, want_menu, want_btn in ((False, False, 0, True), (True, False, 1, False), (False, True, 1, False)):
+            pg.evaluate("([a,m])=>{feat.isAdmin=a; feat.push.mutes.clear(); if(m) feat.push.mutes.add(window.__rid); muteButtonPaint(); openRoomMenu(window.__rid);}", [adm, muted]); pg.wait_for_timeout(300)
+            r = pg.evaluate("()=>({menu:document.querySelectorAll('[data-t=\"fd:mute\"]').length, hid:document.getElementById('muteBtn').hidden})")
+            check(tag + " 9 管理者=%s・停止中=%s：メニューの通知ボタン %d個・上部🔔の非表示=%s" % (adm, muted, want_menu, want_btn), r["menu"] == want_menu and r["hid"] == want_btn, r)
         errs = [x for x in lg if x[0] == "pageerror"]
         check(tag + " 4 ページのエラーなし", not errs, errs[:2])
         ctx.close()

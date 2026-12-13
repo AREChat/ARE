@@ -36,7 +36,7 @@ async function runSearch(){
         const rows = result.data || [];
         box.innerHTML = rows.length ? rows.map((row) => {
             const room = state.rooms.find((r) => r.id === row.room_id);
-            return '<button type="button" class="admin-card sr-item" data-sr-room="' + escapeHtml(row.room_id) + '" data-sr-msg="' + escapeHtml(row.message_id) + '">' +
+            return '<button type="button" class="admin-card sr-item" data-sr-room="' + escapeHtml(row.room_id) + '" data-sr-msg="' + escapeHtml(row.message_id) + '" data-sr-at="' + escapeHtml(row.created_at || "") + '">' +
                 '<span class="meta">' + escapeHtml(room ? roomTitle(room) : "チャット") + ' ・ ' + escapeHtml(row.sender_name || "") + ' ・ ' + escapeHtml(new Date(row.created_at).toLocaleString("ja-JP")) + '</span><br>' + escapeHtml(String(row.snippet || "")) + '</button>';
         }).join("") : '<div class="empty-list">見つかりませんでした。</div>';
     }catch(error){ box.innerHTML = '<div class="empty-list">' + escapeHtml(featError(error)) + '</div>'; }
@@ -49,5 +49,5 @@ async function onSearchClick(event){
     if(!room){ showToast("そのチャットを開けませんでした。チャット一覧の「更新」を押してください。"); return; }
     closeSheet();
     await selectRoom(room,room.partner);
-    setTimeout(() => { jumpToMessage(item.dataset.srMsg); },200);
+    setTimeout(() => { jumpToMessage(item.dataset.srMsg,item.dataset.srAt); },200);
 }
