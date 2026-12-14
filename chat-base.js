@@ -736,6 +736,14 @@ function renderRecommendations(){
     });
 }
 
+// 同じ部屋のメンバー（room_id と user_id だけ）。sql/read_receipt_privacy_v1.sql のあとは、表からは自分の行しか読めないので 関数で受け取る。
+// ・関数がまだ無いとき（SQL を流す前）は、今までどおり表から読む。
+async function loadRoomMemberIds(client,roomIds){
+    const viaRpc = await client.rpc("get_room_member_ids",{p_room_ids:roomIds});
+    if(!viaRpc.error) return viaRpc;
+    return client.from(TABLES.members).select("room_id,user_id").in("room_id",roomIds);
+}
+
 async function loadRooms(){
     if(state.loadingRooms) return;
     state.loadingRooms = true;
@@ -763,7 +771,7 @@ async function loadRooms(){
         // 「部屋の情報」と「メンバー一覧」は、たがいに待つ必要がないので 同時に取る（問い合わせ 1 回ぶん速い）
         const [roomsResult,membersResult] = await Promise.all([
             client.from(TABLES.rooms).select("*").in("id",roomIds).order("created_at",{ascending:false}),
-            client.from(TABLES.members).select("room_id,user_id").in("room_id",roomIds)
+            loadRoomMemberIds(client,roomIds)
         ]);
         if(roomsResult.error) throw roomsResult.error;
         if(membersResult.error) throw membersResult.error;
