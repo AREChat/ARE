@@ -59,12 +59,12 @@
 
     // ---------- 声（Kokoro）----------
     let duck = 0;
-    function setBgVol(){ if(bg) bg.volume = duck ? .09 : .28; }
+    function setBgVol(){ if(bg) bg.volume = duck ? 3 / 7 : 1; }   // 声あり＝声7：BGM3、声なし＝BGM10（最大）
     function voice(id, force){
         const l = vlang(); if(!cfg.vo || !l) return null; const now = Date.now(); if(!force && now - vLast < 8000) return null; vLast = now;
         try{ if(vAud){ vAud.pause(); } }catch(_e){}
         let a; try{ a = new Audio(VB + l + "_" + id + ".mp3"); }catch(_e){ return null; }
-        a.volume = .95; duck = 1; setBgVol();
+        a.volume = 1; duck = 1; setBgVol();
         const done = () => { duck = 0; setBgVol(); };
         a.addEventListener("ended", done); a.addEventListener("error", done); a.play().catch(done); vAud = a; return a;
     }
@@ -80,7 +80,7 @@
     }
     function bgmStop(){
         if(!bg) return; const b = bg; try{ sessionStorage.setItem("are_plz_bgp", String(b.currentTime || 0)); }catch(_e){}
-        let v = b.volume; const iv = setInterval(() => { v -= .04; if(v <= .01 || b.paused){ clearInterval(iv); try{ b.pause(); b.volume = .28; }catch(_e){} } else b.volume = v; }, 60);
+        let v = b.volume; const iv = setInterval(() => { v -= .04; if(v <= .01 || b.paused){ clearInterval(iv); try{ b.pause(); b.volume = 1; }catch(_e){} } else b.volume = v; }, 60);
     }
 
     // ---------- 絵（つぶ・ランタン・ハート・紙ふぶき）----------
