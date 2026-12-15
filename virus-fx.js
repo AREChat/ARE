@@ -143,20 +143,110 @@
     }
 
     // 偽の警告ウィンドウ（さわれない・数に上限あり）
-    var POP = ["ファイルを 暗号化しています… 87%", "言葉づかい を 監視中", "あなたの発言ログを 保存しました", "セキュリティ警報 #0451", "反省度： ゼロ", "ARE警察が みています", "感染が ひろがっています", "やさしさ.dat が みつかりません"];
+    var LN = window.VXLINES || {}, POP = LN.pop && LN.pop.length ? LN.pop : ["ファイルを 暗号化しています… 87%", "言葉づかい を 監視中", "ARE警察が みています"];
+    function rnd(a){ return a[(Math.random() * a.length) | 0]; }
     function popups(){
         if(reduce) return;
         var n = 0, layer = el("div", "vx-pops", null, $("vx")); layer.setAttribute("aria-hidden", "true");
         (function spawn(){
             if(stopped) return;
             var w = el("div", "vx-win", null, layer), tb = el("div", "vx-win-t", null, w);
-            el("span", "", "⚠ ARE", tb); el("i", "", "✕", tb); el("div", "vx-win-b", POP[n++ % POP.length], w);
+            el("span", "", "⚠ ARE", tb); el("i", "", "✕", tb); el("div", "vx-win-b", (n++ % 3 === 0) ? POP[(Math.random() * POP.length) | 0] : POP[n % POP.length], w);
             var room = Math.max(4, layer.clientWidth - w.offsetWidth - 8); w.style.left = (4 + Math.random() * room) + "px"; w.style.top = (14 + Math.random() * 62) + "%"; w.style.transform = "rotate(" + ((Math.random() * 8 - 4).toFixed(1)) + "deg)";
             beep(660, .06, .08, "square");
-            while(layer.children.length > 6) layer.removeChild(layer.firstChild);
-            later(spawn, 1500 + Math.random() * 1100);
+            while(layer.children.length > 10) layer.removeChild(layer.firstChild);
+            later(spawn, 700 + Math.random() * 700);
         })();
         (function wobble(){ if(stopped) return; later(function(){ shake(320); beep(90, .25, .3, "sawtooth"); vibe(60); wobble(); }, 3800 + Math.random() * 3600); })();
+    }
+
+
+    // ---------- 超派手の追加演出（2026-12-15）：電光ニュース・さけびのふきだし・大見出し・ふってくる警告マーク・自爆カウントダウン ----------
+    //   ※ 画面ぜんたいの 点滅は 1秒に 2回 以下（光に 敏感な人への 配慮）。「動きを減らす」設定のときは 出さない
+    function ticker(){
+        if(reduce || !LN.ticker) return;
+        ["t", "b"].forEach(function(pos, k){
+            var bar = el("div", "vx-tick " + pos, null, $("vx")); bar.setAttribute("aria-hidden", "true");
+            var arr = LN.ticker.slice(), n = arr.length, out = "";
+            for(var q = 0; q < n; q++){ var idx = (q * 7 + k * 11) % n; out += "　★　" + arr[idx]; }
+            var span = el("span", "", out + out, bar); span.style.animationDuration = (160 + k * 40) + "s"; if(k) span.style.animationDirection = "reverse";
+        });
+    }
+    function shouts(){
+        if(reduce || !LN.shout) return;
+        var layer = el("div", "vx-shouts", null, $("vx")); layer.setAttribute("aria-hidden", "true");
+        (function go(){
+            if(stopped) return;
+            var b = el("div", "vx-shout", rnd(LN.shout), layer), side = Math.random() < .5;
+            b.style.left = (side ? 2 + Math.random() * 22 : 40 + Math.random() * 22) + "%"; b.style.top = (14 + Math.random() * 70) + "%";
+            b.style.transform = "rotate(" + ((Math.random() * 10 - 5).toFixed(1)) + "deg)";
+            beep(520 + Math.random() * 300, .07, .09, "triangle");
+            later(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 2600);
+            while(layer.children.length > 4) layer.removeChild(layer.firstChild);
+            later(go, 1500 + Math.random() * 900);
+        })();
+    }
+    function banner(){
+        if(reduce || !LN.big) return;
+        var b = el("div", "vx-banner", null, $("vx")); b.setAttribute("aria-hidden", "true");
+        var i = 0;
+        (function go(){
+            if(stopped) return;
+            b.textContent = LN.big[i++ % LN.big.length]; b.className = "vx-banner"; void b.offsetWidth; b.className = "vx-banner vx-banner-on";
+            vibe(40); later(go, 3200);
+        })();
+    }
+    function emojiRain(){
+        if(reduce) return;
+        var layer = el("div", "vx-emos", null, $("vx")); layer.setAttribute("aria-hidden", "true");
+        var E = ["⚠️", "🚨", "🔥", "💥", "❗", "⛔", "🆘", "💣", "🛑", "📛"];
+        (function go(){
+            if(stopped) return;
+            if(layer.children.length < 22){
+                var d = el("span", "vx-emo", rnd(E), layer); d.style.left = (Math.random() * 96) + "%"; d.style.fontSize = (18 + Math.random() * 30) + "px"; d.style.animationDuration = (3.2 + Math.random() * 3) + "s";
+                later(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 6600);
+            }
+            later(go, 260);
+        })();
+    }
+    function countdown(){
+        var body = document.querySelector(".vx-body"), head = document.querySelector(".vx-head"); if(!body) return;
+        var c = el("div", "vx-count", null, null); c.setAttribute("aria-hidden", "true");
+        el("span", "", "システム 完全破壊まで", c); var t = el("b", "", "00:59", c);
+        body.insertBefore(c, body.firstChild);
+        var left = 59;
+        (function go(){
+            if(stopped) return;
+            var m = ("0" + Math.floor(left / 60)).slice(-2), sec = ("0" + (left % 60)).slice(-2); t.textContent = m + ":" + sec;
+            c.classList.toggle("vx-count-hot", left < 15);
+            if(left < 15) beep(880, .05, .1, "square");
+            left = left <= 0 ? 59 : left - 1; later(go, 1000);
+        })();
+    }
+    function extras(){ ticker(); shouts(); banner(); emojiRain(); countdown(); }
+
+    // ---------- おわびの 演出（ごめんなさいを 押したあと）----------
+    //   大きな「ごめんなさい」が 何どもあらわれ、おわびのことば→「許しましょう」→ cb() で 次へ（ログイン画面など）
+    function apology(cb, soundOk){
+        var sorry = LN.sorry || ["ごめんなさい！"], forgive = LN.forgive || ["許します。"];
+        stopped = true; for(var q = 0; q < timers.length; q++) clearTimeout(timers[q]); timers = [];
+        sirenStop(); if(beatTimer){ clearInterval(beatTimer); beatTimer = 0; }
+        ["vx-pops", "vx-shouts", "vx-emos", "vx-banner", "vx-tick"].forEach(function(c){ var n = document.querySelectorAll("." + c); for(var i = 0; i < n.length; i++) if(n[i].parentNode) n[i].parentNode.removeChild(n[i]); });
+        stopped = false;
+        var box = el("div", "vx-sorry", null, document.body); box.setAttribute("aria-live", "polite");
+        var big = el("div", "vx-sorry-big", "", box), sub = el("div", "vx-sorry-sub", "", box), hearts = el("div", "vx-sorry-fall", null, box);
+        var n = 0, total = reduce ? 6 : 14;
+        var tm = setInterval(function(){ if(hearts.children.length < 40){ var h = el("span", "", rnd(["🙇", "💦", "🌸", "✨", "💮", "🙏", "⭐"]), hearts); h.style.left = (Math.random() * 96) + "%"; h.style.fontSize = (16 + Math.random() * 26) + "px"; h.style.animationDuration = (2.2 + Math.random() * 2) + "s"; } }, 140);
+        (function step(){
+            if(n < total){
+                var line = rnd(sorry); big.textContent = line; big.className = "vx-sorry-big"; void big.offsetWidth; big.className = "vx-sorry-big vx-sorry-pop";
+                sub.textContent = (n + 1) + " / " + total; beep(420 + n * 30, .12, .14, "sine"); vibe(30); n++; setTimeout(step, reduce ? 500 : 420);
+            }else{
+                big.className = "vx-sorry-big vx-sorry-ok"; big.textContent = rnd(forgive); sub.textContent = "";
+                beep(660, .2, .2, "sine"); setTimeout(function(){ beep(880, .3, .2, "sine"); }, 180);
+                setTimeout(function(){ clearInterval(tm); if(cb) cb(); }, 2600);
+            }
+        })();
     }
 
     function stop(){
@@ -172,7 +262,7 @@
         ["pointerdown", "touchstart", "keydown"].forEach(function(t){ document.addEventListener(t, function(){ if(stopped) return; audioResume(); if(ac && ac.state === "running"){ siren(); heartbeat(); } }, true); });
         try{ audioInit(); if(ac && ac.state === "running"){ siren(); heartbeat(); } }catch(_e){}
         buildPanels();
-        intro(function(){ audioResume(); if(ac && ac.state === "running"){ siren(); heartbeat(); } popups(); });
+        intro(function(){ audioResume(); if(ac && ac.state === "running"){ siren(); heartbeat(); } popups(); extras(); });
     }
-    window.VXFX = { start: start, stop: stop, setMuted: setMuted };
+    window.VXFX = { start: start, stop: stop, setMuted: setMuted, apology: apology, shake: shake, beep: beep };
 })();

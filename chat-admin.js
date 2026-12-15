@@ -537,10 +537,51 @@ function formatDateTime24(value){
 }
 
 async function renderAdminSecurity(client){
-    const result = await client.rpc("admin_list_login_events",{p_limit:100});
+    // メモ・削除に 対応した一覧（admin_list_login_events_v2）。まだ SQL を 入れていない間は、これまでの一覧だけ 出す
+    const showDel = !!feat.secShowDeleted;
+    let result = await client.rpc("admin_list_login_events_v2",{p_limit:200,p_show_deleted:showDel});
+    let v2 = !result.error;
+    if(!v2) result = await client.rpc("admin_list_login_events",{p_limit:100});
     if(result.error) throw result.error;
-    el.adminBody.innerHTML = '<div class="admin-card meta">既存のアカウントに対して、ログインに2回以上失敗した記録です（直近90日）。5回ごとに、回数と同じ分数（5回=5分、10回=10分…）だけ、ログインできなくなります。顔写真などは取得していません。入力されたパスワードも記録していません。本人にもマイページで通知されます。</div>' +
-        (result.data.length ? result.data.map((r) => '<div class="admin-card"><b>' + escapeHtml(r.display_name || "ユーザー") + '</b> <span class="meta">ID：' + escapeHtml(r.login_id || "-") + ' ・ ' + escapeHtml(formatDateTime24(r.occurred_at)) + '</span><div>' + escapeHtml(String(r.failed_count)) + '回失敗' + (r.lock_minutes > 0 ? '　→　' + escapeHtml(String(r.lock_minutes)) + '分間ログイン不可' : '') + '</div></div>').join("") : '<div class="empty-list">ログイン失敗の記録はありません。</div>');
+    const rows = (result.data || []).map((x) => (x && typeof x === "object" && "admin_list_login_events_v2" in x) ? x.admin_list_login_events_v2 : x);
+    feat.secRows = rows;
+    const head = '<div class="admin-card meta">既存のアカウントに対して、ログインに2回以上失敗した記録です（直近90日）。5回ごとに、回数と同じ分数（5回=5分、10回=10分…）だけ、ログインできなくなります。顔写真などは取得していません。入力されたパスワードも記録していません。本人にもマイページで通知されます。' +
+        (v2 ? '<div class="row" style="margin-top:8px"><button type="button" class="button-secondary" data-secact="toggledel">' + (showDel ? "削除ずみを かくす" : "削除ずみも 見る") + '</button></div>' : '<br><b>メモ・削除は、データベースの更新（admin_login_events_v1.sql）を 入れると 使えます。</b>') + '</div>';
+    el.adminBody.innerHTML = head +
+        (rows.length ? rows.map((r, i) => '<div class="admin-card"' + (r.deleted ? ' style="opacity:.55"' : '') + '><b>' + escapeHtml(r.display_name || "ユーザー") + '</b> <span class="meta">ID：' + escapeHtml(r.login_id || "-") + ' ・ ' + escapeHtml(formatDateTime24(r.occurred_at)) + (r.deleted ? ' ・ 削除ずみ' : '') + '</span><div>' + escapeHtml(String(r.failed_count)) + '回失敗' + (r.lock_minutes > 0 ? '　→　' + escapeHtml(String(r.lock_minutes)) + '分間ログイン不可' : '') + '</div>' +
+            (v2 ? (r.memo ? '<div class="meta" style="white-space:pre-wrap;margin-top:4px">📝 ' + escapeHtml(r.memo) + '</div>' : '') +
+                '<div class="row" style="margin-top:6px"><button type="button" class="button-secondary" data-secact="memo" data-i="' + i + '">📝 メモ</button>' +
+                '<button type="button" class="' + (r.deleted ? "button-secondary" : "button-danger") + '" data-secact="' + (r.deleted ? "undel" : "del") + '" data-i="' + i + '">' + (r.deleted ? "↩ 戻す" : "🗑 削除") + '</button></div>' : '') + '</div>').join("") : '<div class="empty-list">ログイン失敗の記録はありません。</div>');
+    if(!el.adminBody.__secBound){ el.adminBody.__secBound = true; el.adminBody.addEventListener("click", onSecurityClick); }
+}
+
+function onSecurityClick(event){
+    const b = event.target.closest("[data-secact]");
+    if(!b || feat.adminView !== "security") return;
+    const act = b.dataset.secact;
+    if(act === "toggledel"){ feat.secShowDeleted = !feat.secShowDeleted; renderAdmin(); return; }
+    const r = (feat.secRows || [])[parseInt(b.dataset.i, 10)];
+    if(!r) return;
+    const client = requireClient();
+    if(act === "memo"){
+        openSheet('<h3 style="margin:0">📝 メモ</h3><div class="meta">' + escapeHtml(r.display_name || "ユーザー") + '（ID：' + escapeHtml(r.login_id || "-") + '）・' + escapeHtml(formatDateTime24(r.occurred_at)) + '</div>' +
+            '<textarea id="secMemoText" rows="5" maxlength="1000" style="width:100%;box-sizing:border-box;margin-top:8px" placeholder="例：本人に確認ずみ／不審なので様子を見る">' + escapeHtml(r.memo || "") + '</textarea>' +
+            '<div class="row"><button type="button" class="button" id="secMemoSave">保存</button><button type="button" class="button-secondary" data-pm="close">やめる</button></div>');
+        const save = document.getElementById("secMemoSave");
+        if(save) save.addEventListener("click", async () => {
+            save.disabled = true;
+            const t = document.getElementById("secMemoText");
+            const res = await client.rpc("admin_set_login_event_memo",{p_login_id:r.login_id,p_occurred_at:r.occurred_at,p_memo:t ? t.value : ""});
+            if(res.error){ save.disabled = false; showToast(featError(res.error)); return; }
+            closeSheet(); showToast("メモを保存しました。"); renderAdmin();
+        });
+        return;
+    }
+    const del = act === "del";
+    if(del && !window.confirm("この記録を 一覧から 削除しますか？（「削除ずみも 見る」から 戻せます）")) return;
+    client.rpc("admin_delete_login_event",{p_login_id:r.login_id,p_occurred_at:r.occurred_at,p_deleted:del}).then((res) => {
+        if(res.error) showToast(featError(res.error)); else { showToast(del ? "削除しました。" : "戻しました。"); renderAdmin(); }
+    });
 }
 
 async function renderAdminAcctDel(client){

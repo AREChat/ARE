@@ -84,3 +84,42 @@ h1::after{color:#ff00a0;mix-blend-mode:screen;transform:translate(3px,0);animati
 .vx-mute{position:fixed;right:8px;bottom:26px;z-index:2147483200;appearance:none;border:1px solid #ff8a8a;background:#220000e6;color:#fff;border-radius:18px;padding:6px 12px;font-size:12px;cursor:pointer}
 @media (max-width:420px){.vx-gauge{flex-basis:96px;height:96px}.vx-gauge b{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.vx-shake,.vx-burst,.vx-boot,.vx-win{animation:none}}
+
+/* ---- 超派手・追加（2026-12-15）：電光ニュース／さけびのふきだし／大見出し／ふってくる警告マーク／カウントダウン／反省の誓い／おわびの演出 ---- */
+.vx-tick{position:absolute;left:0;right:0;z-index:5;height:30px;overflow:hidden;pointer-events:none;background:#150000e6;border-top:1px solid #ff5a5a;border-bottom:1px solid #ff5a5a;color:#ffe14d;font-weight:700;font-size:15px;line-height:30px;white-space:nowrap}
+.vx-tick.t{top:16px}.vx-tick.b{bottom:16px}
+.vx-tick span{display:inline-block;padding-left:100%;animation:vxtk 160s linear infinite;will-change:transform}
+@keyframes vxtk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.vx-shouts{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.vx-shout{position:absolute;max-width:min(74vw,320px);padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#a00000;font-weight:900;font-size:clamp(14px,3.4vw,20px);line-height:1.5;border:3px solid #ff2a2a;box-shadow:0 6px 20px #000b,0 0 22px #f00;animation:vxsy 2.6s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes vxsy{0%{transform:scale(.2);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(.96)}}
+.vx-banner{position:absolute;left:0;right:0;top:36%;z-index:5;pointer-events:none;text-align:center;font:900 clamp(34px,11vw,92px)/1.1 system-ui,sans-serif;color:#fff;opacity:0;text-shadow:0 0 18px #f00,0 0 50px #f00,3px 0 #0ff,-3px 0 #f0a;letter-spacing:.04em;white-space:nowrap;overflow:hidden}
+.vx-banner-on{animation:vxbn 3.1s ease-out both}
+@keyframes vxbn{0%{opacity:0;transform:scale(3) rotate(-4deg)}10%{opacity:.95;transform:scale(1) rotate(0)}70%{opacity:.8}100%{opacity:0;transform:scale(.92)}}
+.vx-emos{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.vx-emo{position:absolute;top:-12%;animation:vxem 4s linear forwards;filter:drop-shadow(0 0 8px #f00)}
+@keyframes vxem{to{transform:translateY(120vh) rotate(260deg)}}
+.vx-count{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:#ffd0d0;font-size:clamp(13px,3vw,18px);border:2px solid #ff5a5a;border-radius:10px;padding:6px 10px;background:#000a}
+.vx-count b{font:900 clamp(26px,7vw,42px)/1 ui-monospace,Menlo,Consolas,monospace;color:#ffe14d;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #f00}
+.vx-count-hot b{color:#ff4a4a;animation:vxpulse 1s ease-in-out infinite}
+.vx-oath{border:3px double #ffe14d;border-radius:14px;padding:12px;background:#2a0000cc;display:flex;flex-direction:column;gap:8px}
+.vx-oath h2{margin:0;font-size:clamp(15px,3.4vw,20px);color:#ffe14d;text-align:center}
+.vx-oath-lead{margin:0;font-size:clamp(12px,2.6vw,15px);line-height:1.7;color:#ffd0d0;text-align:center}
+.vx-oath-text{font:800 clamp(15px,3.6vw,22px)/1.5 system-ui,sans-serif;text-align:center;padding:8px;border-radius:10px;background:#000a;word-break:break-all}
+.vx-oath-text .ok{color:#7dff9a}.vx-oath-text .ng{color:#ff4a4a;text-decoration:underline}.vx-oath-text .todo{color:#ffffff66}
+.vx-oath input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:10px;border:3px solid #ff6a6a;background:#fff;color:#300;-webkit-user-select:text;user-select:text}
+.vx-oath input:focus{outline:3px solid #ffe14d}
+.vx-meter{height:18px;border-radius:9px;background:#300;overflow:hidden;border:1px solid #ff8a8a}
+.vx-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b3b,#ffd24d,#7dff9a);transition:width .25s}
+.vx-meter-t{text-align:center;font-weight:800;color:#ffe14d;font-size:clamp(13px,3vw,17px);min-height:1.4em}
+.vx-oath-hint{text-align:center;min-height:1.4em;font-size:clamp(12px,2.8vw,15px);color:#ffd0d0}
+.vx-btn.vx-ready{background:#009a3a;border-color:#caffd8;box-shadow:0 0 30px #7dff9a;animation:vxp .9s ease-in-out infinite}
+.vx-sorry{position:fixed;inset:0;z-index:2147483640;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#fff6e0 0%,#ffd0d0 45%,#7a0000 100%);text-align:center;padding:20px;box-sizing:border-box;overflow:hidden}
+.vx-sorry-big{font:900 clamp(34px,10vw,84px)/1.25 system-ui,sans-serif;color:#b00000;text-shadow:0 4px 0 #fff,0 0 30px #fff}
+.vx-sorry-pop{animation:vxsp .42s cubic-bezier(.2,1.6,.3,1) both}
+@keyframes vxsp{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.vx-sorry-ok{color:#007a2e;font-size:clamp(24px,7vw,56px);animation:vxsp .6s both}
+.vx-sorry-sub{font-size:16px;color:#600;font-weight:700;min-height:1.4em}
+.vx-sorry-fall{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.vx-sorry-fall span{position:absolute;top:-10%;animation:vxem 3s linear forwards}
+@media (prefers-reduced-motion:reduce){.vx-tick span,.vx-shout,.vx-banner-on,.vx-emo,.vx-count-hot b,.vx-btn.vx-ready,.vx-sorry-pop,.vx-sorry-fall span{animation:none}.vx-banner{display:none}}

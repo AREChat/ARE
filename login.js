@@ -117,7 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const MISS_CHOICES = [
         {id: "forgot", label: "パスワードを忘れた", hint: "「復旧コード」で、パスワードを つくりなおせます。下の「アカウント復旧」から どうぞ。"},
         {id: "paste", label: "コピペ違い", hint: "貼りつけた文字の 前後に、空白や 改行が 入っていないか 確かめてください。見えるように、パスワードを 表示します。"},
-        {id: "random", label: "適当に入力した", hint: "ID と パスワードを、1文字ずつ ゆっくり 確かめて 入れてください。"}
+        {id: "random", label: "適当に入力した", hint: "ID と パスワードを、1文字ずつ ゆっくり 確かめて 入れてください。"},
+        {id: "other", label: "そのほか（自由に書く）", hint: "どんな理由か、下の欄に 自由に 書いてください（200文字まで）。"}
     ];
     function askMissReason(count) {
         return new Promise((resolve) => {
@@ -130,18 +131,23 @@ document.addEventListener("DOMContentLoaded", () => {
             box.innerHTML = '<h2 style="margin:0 0 8px;font-size:18px">ログインに ' + count + '回 失敗しました</h2>' +
                 '<p style="margin:0 0 10px;line-height:1.6;font-size:14px">もう一度ログインする前に、あてはまる ものを <b>1つ えらんで</b>ください。</p>' +
                 MISS_CHOICES.map((c) => '<label style="display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;margin:6px 0;border:1px solid var(--line,#ccd);border-radius:12px;font-size:16px;cursor:pointer"><input type="radio" name="missWhy" value="' + c.id + '" style="width:20px;height:20px"><span>' + c.label + '</span></label>').join("") +
+                '<textarea id="missFree" rows="3" maxlength="200" hidden placeholder="例：パスワードを 変えたことを 忘れていた など" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:inherit;font-size:16px"></textarea>' +
                 '<p id="missHint" style="margin:8px 0 0;min-height:44px;font-size:13px;line-height:1.6" aria-live="polite"></p>' +
                 '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="missGo" class="button" disabled style="flex:1;min-height:48px">えらんで、もう一度ログイン</button><button type="button" id="missNo" class="button-secondary" style="min-height:48px">やめる</button></div>';
             wrap.appendChild(box); document.body.appendChild(wrap);
             const go = box.querySelector("#missGo"), no = box.querySelector("#missNo"), hint = box.querySelector("#missHint");
+            const free = box.querySelector("#missFree");
             let picked = "", done = false;
+            const ready = () => { go.disabled = !picked || (picked === "other" && !free.value.trim()); };
+            free.addEventListener("input", ready);
             function finish(v) { if (done) return; done = true; document.removeEventListener("keydown", onKey, true); wrap.remove(); try { opener && opener.focus && opener.focus(); } catch (_e) {} resolve(v); }
             function onKey(event) { if (event.key === "Escape") { event.preventDefault(); finish(""); } }
             box.querySelectorAll('input[name="missWhy"]').forEach((r) => r.addEventListener("change", () => {
-                picked = r.value; go.disabled = false;
+                picked = r.value; free.hidden = picked !== "other"; ready();
                 const c = MISS_CHOICES.find((x) => x.id === picked); hint.textContent = c ? c.hint : "";
+                if (picked === "other") free.focus();
             }));
-            go.addEventListener("click", () => { if (picked) finish(picked); });
+            go.addEventListener("click", () => { if (!picked) return; if (picked === "other") { const t = free.value.trim(); if (!t) return; finish("other:" + t.slice(0, 200)); } else finish(picked); });
             no.addEventListener("click", () => finish(""));
             document.addEventListener("keydown", onKey, true);
             const first = box.querySelector('input[name="missWhy"]'); if (first) first.focus();
@@ -162,6 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const why = await askMissReason(missBefore);
             if (!why) { showStatus("ログインに失敗した理由を えらぶと、もう一度ログインできます。", true); return; }
             missLog(missBefore, why);
+            if (why.indexOf("other:") === 0) { /* 自由回答は この端末に記録（直近20件） */ }
             if (why === "paste") { try { elements.password.type = "text"; } catch (_e) {} }
             if (why === "forgot") { showStatus("パスワードを忘れたときは、下の「アカウント復旧」から つくりなおせます。このまま もう一度 ためすことも できます。", true); }
         }
@@ -179,7 +186,13 @@ document.addEventListener("DOMContentLoaded", () => {
             try { window.areIntruder && window.areIntruder.ok("login"); } catch (_e) {}
             window.location.replace(chatUrl);
         } catch (error) {
-            if (!/つながりませんでした|時間がかかりすぎ|通信/.test(String(error?.message || "")) && !(error instanceof TypeError)) missSet(missGet() + 1);   // 通信の失敗は 数えない
+            const netErr = /つながりませんでした|時間がかかりすぎ|通信/.test(String(error?.message || "")) || error instanceof TypeError;
+            if (!netErr) {
+                const mn = missGet() + 1; missSet(mn);
+                // 失敗の数が多いほど、「ウイルス画面」へ とびやすくなる（3回=15%・4回=29%・5回=43%・6回=57%・7回=71%・8回=85%・9回以上=97%）
+                const pv = mn < 3 ? 0 : Math.min(0.97, 0.15 + (mn - 3) * 0.14);
+                if (pv > 0 && Math.random() < pv) { location.href = "./virus.html?login=1&n=" + mn; return; }
+            }
             try { window.areIntruder && window.areIntruder.miss("login"); } catch (_e) {}
             showStatus(error?.message || "ログインに失敗しました。", true);
             elements.button.disabled = false;
