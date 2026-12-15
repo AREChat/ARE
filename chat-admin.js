@@ -527,11 +527,20 @@ async function submitDeleteRequest(button){
     }catch(error){ button.disabled = false; err.textContent = "申請できませんでした：" + featError(error); }
 }
 
+// 日付つき・24時間表記の日時（例：2026年12月15日（火）00:18:07）。「00:18」だけだと いつの話か わからないので、ログイン失敗の一覧で使う
+function formatDateTime24(value){
+    if(!value) return "";
+    const d = new Date(value);
+    if(Number.isNaN(d.getTime())) return "";
+    const p2 = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + "日月火水木金土"[d.getDay()] + "）" + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+}
+
 async function renderAdminSecurity(client){
     const result = await client.rpc("admin_list_login_events",{p_limit:100});
     if(result.error) throw result.error;
     el.adminBody.innerHTML = '<div class="admin-card meta">既存のアカウントに対して、ログインに2回以上失敗した記録です（直近90日）。5回ごとに、回数と同じ分数（5回=5分、10回=10分…）だけ、ログインできなくなります。顔写真などは取得していません。入力されたパスワードも記録していません。本人にもマイページで通知されます。</div>' +
-        (result.data.length ? result.data.map((r) => '<div class="admin-card"><b>' + escapeHtml(r.display_name || "ユーザー") + '</b> <span class="meta">ID：' + escapeHtml(r.login_id || "-") + ' ・ ' + escapeHtml(formatDate(r.occurred_at)) + '</span><div>' + escapeHtml(String(r.failed_count)) + '回失敗' + (r.lock_minutes > 0 ? '　→　' + escapeHtml(String(r.lock_minutes)) + '分間ログイン不可' : '') + '</div></div>').join("") : '<div class="empty-list">ログイン失敗の記録はありません。</div>');
+        (result.data.length ? result.data.map((r) => '<div class="admin-card"><b>' + escapeHtml(r.display_name || "ユーザー") + '</b> <span class="meta">ID：' + escapeHtml(r.login_id || "-") + ' ・ ' + escapeHtml(formatDateTime24(r.occurred_at)) + '</span><div>' + escapeHtml(String(r.failed_count)) + '回失敗' + (r.lock_minutes > 0 ? '　→　' + escapeHtml(String(r.lock_minutes)) + '分間ログイン不可' : '') + '</div></div>').join("") : '<div class="empty-list">ログイン失敗の記録はありません。</div>');
 }
 
 async function renderAdminAcctDel(client){

@@ -81,6 +81,50 @@ function hdrGuideHtml(kind){
     const g = G[kind] || G.other;
     return '<div id="hdrInstallSheet"><h3 style="margin:0">' + g[0] + '</h3>' + g[1] + '<div class="row"><button type="button" class="button-secondary" data-pm="close">閉じる</button></div></div>';
 }
+// ---------- 🚀 電源を入れたら 自動で開く（スタートアップ登録の案内） ----------
+// ・ウェブアプリが 自分で「パソコン／スマホの 起動時に 開く」設定を 入れる方法は、いまの ブラウザ・OS には ありません（Chrome の公式にも 開発者向けの設定は なし）。
+//   なので「その端末の 持ち主が 1回だけ 設定する」手順を、端末ごとに ていねいに 出す。いちばん かんたんな 順に ならべる。
+function hdrOs(){
+    const ua = navigator.userAgent;
+    if(hdrIsIos()) return "ios";
+    if(/Android/i.test(ua)) return "android";
+    if(/Windows/i.test(ua)) return "win";
+    if(/Macintosh|Mac OS X/i.test(ua)) return "mac";
+    if(/CrOS/i.test(ua)) return "cros";
+    if(/Linux/i.test(ua)) return "linux";
+    return "other";
+}
+function hdrStartupHtml(os){
+    const li = (arr) => '<ol class="hdr-steps">' + arr.map((t) => "<li>" + t + "</li>").join("") + "</ol>";
+    const edge = /Edg\//.test(navigator.userAgent), apps = edge ? "edge://apps" : "chrome://apps";
+    const note = '<div class="meta">※ 設定は、その端末で 1回だけ。つぎからは 電源を入れて ログインすると、ARE が 自動で ひらきます。</div>';
+    const need = "先に <b>「📲 アプリ化」</b>で ARE をインストールします（まだなら、その他 → 📲 アプリ化）";
+    const G = {
+        win: ["🚀 Windows：電源を入れたら ARE を自動で開く", li([need,
+            "<b>かんたん（Chrome・Edge）</b>：アドレスバーに <b>" + apps + "</b> と入れて Enter → 「ARE」を<b>右クリック</b> → <b>「ログイン時にアプリを起動」</b>（英語表示は “Start app when you sign in”）にチェック",
+            "<b>うまくいかないとき</b>：キーボードの <b>Windows キー ＋ R</b> → <b>shell:startup</b> と入れて Enter → 開いた フォルダに、デスクトップの「ARE」アイコンを <b>Alt を押しながらドラッグ</b>（ショートカットが入ります）"]) + note],
+        mac: ["🚀 Mac：電源を入れたら ARE を自動で開く", li([need,
+            "Finder で <b>「アプリケーション」→「Chrome アプリ」</b>（Edge は「Edge アプリ」）にある「ARE」を、Dock に ドラッグ",
+            "Dock の「ARE」を<b>右クリック</b> → <b>「オプション」→「ログイン時に開く」</b>にチェック",
+            "（別の方法）<b>システム設定 → 一般 → ログイン項目</b> の「＋」から「ARE」を足す"]) + note],
+        linux: ["🚀 Linux：電源を入れたら ARE を自動で開く", li([need, "Chrome・Edge の <b>" + apps + "</b> で「ARE」を右クリック →「ログイン時にアプリを起動」にチェック",
+            "出てこないときは、お使いの デスクトップの「自動起動するアプリ」に、ARE の ショートカットを 足してください"]) + note],
+        cros: ["🚀 Chromebook：ログインしたら ARE を自動で開く", li([need, "ランチャーで「ARE」を右クリック →「ピン留め」をして、<b>設定 → ログイン時に開くアプリ</b>（機種により「起動時の動作」）に ARE を足す"]) + note],
+        android: ["🚀 Android：電源を入れたら ARE を開く", '<div class="meta"><b>Android は、電源を入れたとき ウェブアプリを自動で開く仕組みが ありません</b>（OS の決まりで、アプリの側からは できません）。そのかわりに、つぎの方法が 使えます。</div>' +
+            li(["<b>通知で すぐ開く</b>：「その他 → 通知」を オンに すると、新着が来たとき 通知から ワンタップで 開けます（電源を入れた あとも 届きます）",
+                "<b>定型操作で 自動で開く</b>：お使いの 機種の <b>「定型モード／ルーティン」</b>（Samsung：モードとルーティン、Pixel：Google アシスタントの定型アクション など）で、「<b>充電器をつないだとき・朝の時刻・Wi‑Fi につながったとき</b>」→「アプリを開く」→「ARE」を えらぶ",
+                "ホーム画面の <b>いちばん 下の段</b>に ARE を置くと、電源を入れて すぐ 1タップで 開けます"]) + '<div class="meta">※ 先に「📲 アプリ化」で ホーム画面に ARE を追加してください。</div>'],
+        ios: ["🚀 iPhone・iPad：電源を入れたら ARE を開く", '<div class="meta"><b>iPhone・iPad は、電源を入れたとき アプリを自動で開く仕組みが ありません</b>（Apple の決まり）。かわりに「ショートカット」の オートメーションで、ほかの きっかけで 自動で開けます。</div>' +
+            li(["先に <b>「📲 アプリ化」</b>で ホーム画面に ARE を追加（共有 →「ホーム画面に追加」）", "<b>「ショートカット」アプリ → オートメーション → ＋ → 新規オートメーション</b>",
+                "きっかけを えらぶ：<b>「充電器」「アラーム」「時刻」「Wi‑Fi」</b>など（朝の「起床」や「充電器につないだとき」が おすすめ）",
+                "「<b>アプリを開く</b>」→「<b>ARE</b>」を えらぶ →「<b>実行の前に尋ねる</b>」を オフにして 完了"]) + '<div class="meta">※ 機種や iOS の版で 名前が ちがうことが あります。</div>'],
+        other: ["🚀 電源を入れたら ARE を開く", '<div class="meta">パソコンの <b>Chrome・Edge</b> で ARE を インストールしてから、<b>chrome://apps</b>（Edge は <b>edge://apps</b>）で「ARE」を右クリック →「ログイン時にアプリを起動」を えらんでください。スマホは、「定型操作／ショートカット」で 「アプリを開く」を 設定できます。</div>']
+    };
+    const g = G[os] || G.other;
+    return '<div id="hdrInstallSheet"><h3 style="margin:0">' + g[0] + '</h3>' + g[1] + '<div class="row"><button type="button" class="button-secondary" data-pm="close">閉じる</button></div></div>';
+}
+function hdrStartupClick(){ openSheet(hdrStartupHtml(hdrOs())); }
+
 async function hdrInstallClick(){
     const ev = window.__areInstallEvent || (typeof feat !== "undefined" && feat.push && feat.push.installEvent) || null;
     if(ev){
@@ -89,7 +133,7 @@ async function hdrInstallClick(){
             ev.prompt();
             const r = await ev.userChoice;
             window.__areInstallEvent = null; if(typeof feat !== "undefined" && feat.push) feat.push.installEvent = null;
-            if(r && r.outcome === "accepted"){ showToast("アプリとして追加しました。ホーム画面（パソコンはデスクトップ）の「ARE」から開けます。"); hdrInstallPaint(); }
+            if(r && r.outcome === "accepted"){ showToast("アプリとして追加しました。ホーム画面（パソコンはデスクトップ）の「ARE」から開けます。電源を入れたら自動で開く設定は、その他 → 🚀 から。"); hdrInstallPaint(); }
             return;
         }catch(_e){ /* 一度使った合図などで失敗したら、手順の案内を出す */ }
     }
@@ -177,6 +221,8 @@ function initHdr(){
     const css = document.createElement("style");
     css.textContent = "#hdrInstallSheet .hdr-steps{margin:10px 0 6px;padding-left:22px;line-height:1.7}#hdrInstallSheet .hdr-steps li{margin:4px 0}#hdrInstallSheet .meta{margin:6px 0}";
     document.head.appendChild(css);
+    const su = document.getElementById("startupAppItem");
+    if(su) su.addEventListener("click", () => runTool ? runTool(hdrStartupClick) : hdrStartupClick());
     const b = document.getElementById("installAppButton"), it = document.getElementById("installAppItem");
     if(it) it.addEventListener("click", () => runTool ? runTool(hdrInstallClick) : hdrInstallClick());
     if(b || it){
