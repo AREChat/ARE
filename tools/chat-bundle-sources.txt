@@ -111,7 +111,6 @@ chat-filedrop.js
 chat-moreorg.js
 chat-sharefile.js
 chat-shop.js
-chat-lock.js
 chat-admin2.js
 chat-fun.js
 chat-rpg.js

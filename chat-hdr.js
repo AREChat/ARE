@@ -125,6 +125,69 @@ function hdrStartupHtml(os){
 }
 function hdrStartupClick(){ openSheet(hdrStartupHtml(hdrOs())); }
 
+// ===== パスワードを変える（ログアウトしないで、その他タブから）=====
+// 本人確認：ログインID＋今のパスワードで、ログインの関数に問い合わせる（セッションは そのまま。別のアカウントなら 止める）。そのあと 認証の updateUser で 新しいパスワードに変える。
+function hdrPwProblem(p){
+    p = String(p || "");
+    if(window.AREPasswordPolicy && window.AREPasswordPolicy.problem) return window.AREPasswordPolicy.problem(p);
+    if(p.length < 8) return "パスワードは8文字以上にしてください。";
+    if(p.length > 72) return "パスワードは72文字以内にしてください。";
+    if(!/[A-Z]/.test(p)) return "パスワードに大文字（A〜Z）を1文字以上含めてください。";
+    if(!/[a-z]/.test(p)) return "パスワードに小文字（a〜z）を1文字以上含めてください。";
+    if(!/[0-9]|[^A-Za-z0-9]/.test(p)) return "パスワードに数字または記号を1文字以上含めてください。";
+    return null;
+}
+function hdrJwtSub(tok){
+    try{ const b = String(tok || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(b + "===".slice((b.length + 3) % 4))))).sub || ""; }catch(_e){ return ""; }
+}
+function hdrPasswordClick(){
+    const u = state.user || {};
+    if(u.is_anonymous || (u.user_metadata && u.user_metadata.guest === true)){ showToast("お試しアカウントには パスワードがありません。登録すると パスワードを決められます。"); return; }
+    openSheet('<h3 style="margin:0">🔑 パスワードを変える</h3>' +
+        '<div class="meta">ログアウトしなくても 変えられます。まず 本人かどうかを たしかめるため、ログインIDと「今の」パスワードを 入れてください。</div>' +
+        '<label for="pwId">ログインID</label><input id="pwId" type="text" maxlength="50" autocomplete="username" autocapitalize="off" spellcheck="false">' +
+        '<label for="pwOld">今のパスワード</label><input id="pwOld" type="password" autocomplete="current-password">' +
+        '<label for="pwNew">新しいパスワード</label><input id="pwNew" type="password" autocomplete="new-password">' +
+        '<div class="meta">8〜72文字・大文字・小文字・数字か記号を それぞれ1文字以上</div>' +
+        '<label for="pwNew2">新しいパスワード（もう一度）</label><input id="pwNew2" type="password" autocomplete="new-password">' +
+        '<label style="display:flex;gap:6px;align-items:center"><input id="pwShow" type="checkbox"> パスワードを表示する</label>' +
+        '<div id="pwMsg" class="meta" role="alert" style="min-height:1.4em"></div>' +
+        '<div class="row"><button type="button" class="button-secondary" data-pm="close">キャンセル</button><button type="button" class="button" id="pwGo">パスワードを変える</button></div>');
+    const g = (id) => document.getElementById(id), msg = (t) => { const m = g("pwMsg"); if(m) m.textContent = t; };
+    g("pwShow").addEventListener("change", () => { const t = g("pwShow").checked ? "text" : "password"; ["pwOld", "pwNew", "pwNew2"].forEach((id) => { g(id).type = t; }); });
+    const go = g("pwGo");
+    go.addEventListener("click", async () => {
+        const id = g("pwId").value.trim(), oldP = g("pwOld").value, n1 = g("pwNew").value, n2 = g("pwNew2").value;
+        if(!id || !oldP){ msg("ログインIDと、今のパスワードを 入れてください。"); return; }
+        const prob = hdrPwProblem(n1); if(prob){ msg(prob); return; }
+        if(n1 !== n2){ msg("新しいパスワードが 2回で ちがっています。"); return; }
+        if(n1 === oldP){ msg("今のパスワードと ちがうものに してください。"); return; }
+        go.disabled = true; msg("たしかめています…");
+        try{
+            const sys = window.ARESystem, cfg = sys.getConfig();
+            const r = await sys.callFunction(cfg.functions.login, {loginId: id, password: oldP});
+            const sub = hdrJwtSub(r && (r.accessToken || r.access_token));
+            if(!sub) throw new Error("本人確認の返事が読めませんでした。もう一度ためしてください。");
+            if(!state.user || sub !== state.user.id) throw new Error("そのログインIDは、いま ログインしているアカウントのものではありません。");
+            msg("変えています…");
+            const up = await sys.client.auth.updateUser({password: n1});
+            if(up.error) throw up.error;
+            ["pwOld", "pwNew", "pwNew2"].forEach((x) => { g(x).value = ""; });
+            showToast("パスワードを変えました。つぎのログインから 新しいパスワードを使ってください。");
+            closeSheet();
+        }catch(error){
+            let t = String((error && error.message) || error || "");
+            if(/same|different from the old/i.test(t)) t = "今のパスワードと ちがうものに してください。";
+            else if(/weak|short|at least/i.test(t)) t = "このパスワードは 使えません。もっと長く、複雑にしてください。";
+            else if(/reauth|nonce/i.test(t)) t = "安全のため、いちど ログインし直してから もう一度 ためしてください。";
+            msg(t || "変えられませんでした。しばらくして もう一度ためしてください。");
+            go.disabled = false;
+        }
+    });
+    setTimeout(() => { try{ g("pwId").focus(); }catch(_e){} }, 50);
+}
+
+
 async function hdrInstallClick(){
     const ev = window.__areInstallEvent || (typeof feat !== "undefined" && feat.push && feat.push.installEvent) || null;
     if(ev){
@@ -223,6 +286,8 @@ function initHdr(){
     document.head.appendChild(css);
     const su = document.getElementById("startupAppItem");
     if(su) su.addEventListener("click", () => runTool ? runTool(hdrStartupClick) : hdrStartupClick());
+    const pw = document.getElementById("passwordItem");
+    if(pw) pw.addEventListener("click", () => runTool ? runTool(hdrPasswordClick) : hdrPasswordClick());
     const b = document.getElementById("installAppButton"), it = document.getElementById("installAppItem");
     if(it) it.addEventListener("click", () => runTool ? runTool(hdrInstallClick) : hdrInstallClick());
     if(b || it){

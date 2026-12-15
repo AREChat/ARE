@@ -183,7 +183,6 @@ const FEATURES = [
     ["zip","ZIP圧縮・解凍",initZip],
     ["filetools","ファイルの便利ツール",initFileTools],
     ["shop","買い物リスト",initShop],
-    ["lock","ロック・自動ログアウト",initLock],
     ["announce","お知らせ",initAnnounce],
     ["fun","じゃんけん・ルーレット・あみだ",initFun],
     ["rpg","ARE 〜そういうときは、AREだ！〜（RPG）",initRpg],
