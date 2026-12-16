@@ -29,7 +29,7 @@
 <title>ARE | チャット</title>
 <!-- 読み込みを速くする：データ置き場（Supabase）への接続の準備を、ページの読み込みと同時に始める -->
 <link rel="preconnect" href="https://kzrrnuzzvwijujhlbtln.supabase.co" crossorigin>
-<link rel="stylesheet" href="./chat.css?v=625c5be6cf">
+<link rel="stylesheet" href="./chat.css?v=b1e5267823">
 </head>
 <body>
 <div class="app" id="app">
@@ -163,7 +163,7 @@
     </main>
 </div>
 <section class="admin-panel" id="adminPanel" hidden aria-label="管理者パネル" data-i18n-skip>
-    <header><b>🛡️ 管理者パネル</b>
+    <header><b>🛡️ 管理者</b>
         <button class="button-secondary" data-admin-view="rooms" type="button">会話一覧</button>
         <button class="button-secondary" data-admin-view="requests" type="button">削除申請</button>
         <button class="button-secondary" data-admin-view="reports" type="button">通報</button>
@@ -176,7 +176,7 @@
         <button class="button-secondary" data-admin-view="featoff" type="button">機能オフ申請</button>
         <button class="button-secondary" data-admin-view="security" type="button">セキュリティ</button>
         <button class="button-secondary" data-admin-view="backup" type="button">バックアップ</button>
-        <button class="button-secondary" id="adminClose" type="button">閉じる</button></header>
+        <button class="button-secondary admin-x" id="adminClose" type="button" aria-label="閉じる" title="閉じる">✕</button></header>
     <div class="admin-body" id="adminBody"></div>
 </section>
 <section class="admin-panel" id="extraPanel" hidden aria-label="その他"><header><button class="button-secondary" id="extraBack" type="button">← 戻る</button><b id="extraTitle"></b></header><div class="admin-body" id="extraBody"></div></section>
