@@ -3,7 +3,7 @@
 async function loadMySettings(){
     try{
         const mine = await requireClient().from(TABLES.profiles).select("read_receipts_enabled").eq("id",state.user.id).maybeSingle();
-        if(!mine.error && mine.data) el.readReceiptToggle.checked = mine.data.read_receipts_enabled !== false;
+        if(!mine.error && mine.data && typeof fl !== "undefined"){ fl.rr = mine.data.read_receipts_enabled !== false; if(typeof flEnforce === "function") setTimeout(flEnforce, 1500); }   // 既読の表示は「機能オフ申告」にまとめた（ふだんは 常にオン）
         const notices = await requireClient().rpc("get_my_security_notices");
         if(!notices.error && notices.data && notices.data.length){
             const notice = notices.data[0];

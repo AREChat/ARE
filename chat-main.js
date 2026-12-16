@@ -5,17 +5,6 @@
 function initPresence(){
     paintMyStatus(autoStatus());   // 在席の状態は自動。自分では変えられない（欄は、いまの状態を見せるだけ）
     try{ el.myStatus.title = "ステータスは自動で決まります（開いている：オンライン／5分以上放置：待機中／通話中：取り込み中／閉じている：オフライン）"; }catch(_e){}
-    el.readReceiptToggle.addEventListener("change",async () => {
-        const wanted = el.readReceiptToggle.checked;
-        try{
-            const result = await requireClient().rpc("set_my_read_receipts",{p_enabled:wanted});
-            if(result.error) throw result.error;
-            showToast(wanted ? "既読を相手に表示します。" : "既読を相手に表示しません。");
-        }catch(error){
-            el.readReceiptToggle.checked = !wanted;
-            showToast(featError(error));
-        }
-    });
     ["mousemove","keydown","touchstart","click"].forEach((name) => window.addEventListener(name,onActivity,{passive:true}));
     // 画面にもどってきたとき：次の自動更新（8秒ごと）を待たず、すぐに最新のメッセージを読みこみなおす
     // （スマホがバックグラウンドで リアルタイム通信を止めていたときも、もどってきたら すぐ反映されるように）
