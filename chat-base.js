@@ -179,7 +179,7 @@ function cacheElements(){
         "refreshUsersButton","userSearch","recommendedUsers","refreshRoomsButton",
         "roomList","backButton","chatAvatar","chatTitle","chatSubtitle",
         "refreshMessagesButton","pageStatus","messages","imageInput","fileInput",
-        "videoInput","attachmentStatus","messageInput","sendButton","newlineButton","charCount","toast","delCard","delStatus","delRequestButton","delCancelButton","newGroupButton","exportAllButton","postFilter","postVideo","toggleHiddenUsers","postBody","postImage","postImageName","postSubmit","postFeed","postMore","postsRefresh","profileText","profileEditButton","profileModal","profileSheet","sidebar","rail","readReceiptToggle","securityBanner","myStatus","scheduleButton","schedulePanel","scheduleAt","scheduleSubmit","scheduleList","scheduleClose","adminTabButton","adminBadge","adminPanel","adminBody","adminClose"
+        "videoInput","attachmentStatus","messageInput","sendButton","newlineButton","charCount","toast","delCard","delStatus","delRequestButton","delCancelButton","newGroupButton","exportAllButton","postFilter","postVideo","toggleHiddenUsers","postBody","postImage","postImageName","postSubmit","postFeed","postMore","postsRefresh","profileText","profileEditButton","profileModal","profileSheet","sidebar","rail","securityBanner","myStatus","scheduleButton","schedulePanel","scheduleAt","scheduleSubmit","scheduleList","scheduleClose","adminTabButton","adminBadge","adminPanel","adminBody","adminClose"
     ].forEach((id) => el[id] = $(id));
 }
 
@@ -1075,11 +1075,23 @@ function flushDeferredRender(){
     }, 400);
 }
 
+// グループを作った人の表示：管理者なら「管理者が作成しました」、ユーザーなら「（ユーザー名）が作成しました」
+function groupCreatedNoticeHtml(room){
+    try{
+        if(!room || !room.is_group || !room.created_by) return "";
+        if(typeof cgRoomGameKey === "function" && cgRoomGameKey(room)) return "";   // 対戦用の部屋には 出さない
+        const mine = room.created_by === state.user.id;
+        const p = mine ? state.profile : feat.known.get(room.created_by);
+        const nm = profileDisplayName(p);
+        const isAdm = (mine && feat.isAdmin === true) || (!mine && (adminAliasFor(p) !== "" || nm === "主人公" || nm === "坂井さん"));
+        return '<div class="sys-note">' + (isAdm ? "管理者が作成しました" : escapeHtml(nm) + " <span>が作成しました</span>") + "</div>";
+    }catch(_e){ return ""; }
+}
 function renderMessages(scrollToBottom, onlyIfChanged){
     const nowMs = Date.now();
     state.messages = state.messages.filter((m) => !m.expires_at || new Date(m.expires_at).getTime() > nowMs);
     if(!state.messages.length){
-        el.messages.innerHTML = '<div class="welcome"><div class="welcome-icon">✉️</div><h2>最初のメッセージを送ろう</h2><div>メッセージやファイルを送信すると、ここに表示されます。</div></div>';
+        el.messages.innerHTML = groupCreatedNoticeHtml(state.currentRoom) + '<div class="welcome"><div class="welcome-icon">✉️</div><h2>最初のメッセージを送ろう</h2><div>メッセージやファイルを送信すると、ここに表示されます。</div></div>';
         return;
     }
 
@@ -1135,7 +1147,7 @@ function renderMessages(scrollToBottom, onlyIfChanged){
             '<div class="message-body"><div class="message-sender">' + escapeHtml(name) + '</div>' +
             body + '<div class="message-time">' + meta + '</div>' + actions + '</div></article>';
     }).join("");
-    const html2 = ((feat.isAdmin && feat.msgBulkMode && typeof msgBulkBarHtml === "function") ? msgBulkBarHtml() : "") + html;
+    const html2 = ((feat.isAdmin && feat.msgBulkMode && typeof msgBulkBarHtml === "function") ? msgBulkBarHtml() : "") + (state.messages.length >= 450 ? "" : groupCreatedNoticeHtml(state.currentRoom)) + html;
 
     // 8秒ごとの自動更新などで、中身が前とまったく同じなら、作り直さない。
     // （作り直すと、メッセージ全体が一瞬消えて また出るので、画面がチカチカ点滅して 目が疲れるため）

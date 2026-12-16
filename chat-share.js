@@ -10,7 +10,8 @@ function initShare(){
         button.type = "button"; button.className = "button-secondary"; button.dataset.feature = "share"; button.id = "shareProfileButton";
         button.textContent = "🔗 QRを共有";
         button.addEventListener("click", () => runTool(openShare));
-        card.insertAdjacentElement("afterend", button);
+        const row2 = document.getElementById("meRow2");
+        if(row2) row2.insertBefore(button, row2.firstChild); else card.insertAdjacentElement("afterend", button);
     }
     openSharedProfileFromUrl();
 }

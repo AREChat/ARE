@@ -38,10 +38,14 @@ const FL_ITEMS = [
         on:() => { try{ return !!pwInfoCfg().weather; }catch(_e){ return true; } }, set:(v) => { try{ const st = pwInfoCfg(); st.weather = v; st.wSet = 1; pwInfoSave(st); }catch(_e){} }},
     {k:"pwt", label:"電車の遅れ・運転の乱れのお知らせ",
         on:() => { try{ return !!pwInfoCfg().transit; }catch(_e){ return true; } }, set:(v) => { try{ const st = pwInfoCfg(); st.transit = v; st.tSet = 1; pwInfoSave(st); }catch(_e){} }},
+    {k:"rr", label:"既読を相手に表示する",
+        on:() => fl.rr !== false, set:(v) => { fl.rr = v; flSaveRr(v); }},
     {k:"dg", label:"週刊ダイジェストのお知らせ",
         on:() => { try{ return !((cfRead("digest", {}) || {}).off); }catch(_e){ return true; } }, set:(v) => { try{ const s = cfRead("digest", {}) || {}; s.off = !v; cfWrite("digest", s); }catch(_e){} }}
 ];
-const fl = {permit:"", admin:false, ready:false, timer:null};
+const fl = {permit:"", admin:false, ready:false, timer:null, rr:null};
+/** 「既読を相手に表示する」をサーバーに保存（ふだんは オン。オフにできるのは 承認された人・管理者・家族だけ） */
+function flSaveRr(v){ try{ requireClient().rpc("set_my_read_receipts", {p_enabled:!!v}).then((r) => { if(r && r.error){ fl.rr = null; } }, () => { fl.rr = null; }); }catch(_e){ fl.rr = null; } }
 
 function flKey(){ return "are_fl_permit_" + (state.user ? state.user.id : "x"); }
 function flIsAdmin(){ return fl.admin || feat.isAdmin === true; }
@@ -100,7 +104,7 @@ function openFeatLock(){
         ? '<div class="row"><button type="button" class="button" data-t="flk:toggle">' + (on ? T("⏻ すべての機能を オフにする") : T("⏻ すべての機能を オンにする")) + '</button></div>'
         : (flStatusText() ? '<div class="admin-card">' + flStatusText() + '</div>' : "") +
           (st === "pending" ? "" : '<div class="row"><button type="button" class="button" data-t="flk:req">' + T("📨 管理者に すべての機能の オフを申請する") + '</button></div>');
-    openSheet(toolHead(T("🔒 機能のオン・オフ（申告）"), T("すべての機能は 常にオンです。オフにしたいときは、管理者に まとめて申告します。")) +
+    openSheet(toolHead(T("🔒 機能のオン・オフ（申告）"), T("すべての機能（「既読を相手に表示する」を ふくむ）は 常にオンです。オフにしたいときは、管理者に まとめて申告します。")) +
         '<div class="admin-card"><b>' + (on ? T("いま：すべての機能が オン") : T("いま：オフの機能があります")) + '</b></div>' + body + toolClose());
     flLoadPermit().then(flPaintMe);
 }
