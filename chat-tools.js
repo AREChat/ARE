@@ -31,7 +31,6 @@ const TOOL_LIST = [
     ["share", "🔗", "プロフィール共有・QR", "自分のQRコードとリンクを表示", "openShare"],
     ["games", "🎮", "ゲーム", "6種類のミニゲーム・ランキング・実績", "openGames"],
     ["planner", "📅", "タスク・カレンダー", "自分だけが見られる予定表", "openPlanner"],
-    ["featlock", "🔒", "機能のオン・オフ（申告）", "すべての機能は常にオン。オフにしたいときは管理者に申告します", "openFeatLock"],
     ["push", "🔔", "通知・ホーム画面", "閉じていても届く通知・チャットごとのミュート・ホーム画面に追加", "openPushSettings"],
     ["security", "🛡️", "管理者のTOTP認証", "管理者用の認証アプリを登録・確認します", "openAdminSecurity"],
     ["storage", "🗄️", "Storage使用量と整理", "容量と参照されていない画像を確認します", "openStorageAdmin"],
