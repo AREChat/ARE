@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 前景は 透明（ロゴは 背景の画像に ふくめてある：全面ぬり・ロゴは 安全域の 内がわ） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><size android:width="108dp" android:height="108dp"/><solid android:color="#00000000"/></shape>

@@ -173,3 +173,7 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 アプリ化する || Install as app || 安装为应用 || 앱으로 설치하기
 「アプリ化する」を押すと、先へ進めます。 || Press "Install as app" to continue. || 点击“安装为应用”即可继续。 || '앱으로 설치하기'를 누르면 다음으로 넘어갈 수 있습니다.
 アプリ化のお願い || A request to install as an app || 请安装为应用 || 앱으로 설치 부탁드려요
+📖 ここに落とすと ストーリーに入ります || 📖 Drop here to add to your story || 📖 放在这里即可加入快拍 || 📖 여기에 놓으면 스토리에 들어가요
+📷 ここに落とすと 投稿に入ります || 📷 Drop here to add to your post || 📷 放在这里即可加入帖子 || 📷 여기에 놓으면 게시글에 들어가요
+💬 ここに落とすと 送る前の確認が出ます || 💬 Drop here to review before sending || 💬 放在这里，发送前会先确认 || 💬 여기에 놓으면 보내기 전에 확인이 떠요
+ここには入れられません。チャット・投稿・ストーリーの画面に ドラッグしてください。 || Files can't be dropped here. Drag them onto the chat, post or story screen. || 这里无法放入文件。请拖到聊天、帖子或快拍界面。 || 여기에는 넣을 수 없어요. 채팅·게시글·스토리 화면으로 끌어다 놓아 주세요.
