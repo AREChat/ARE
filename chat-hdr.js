@@ -123,7 +123,99 @@ function hdrStartupHtml(os){
     const g = G[os] || G.other;
     return '<div id="hdrInstallSheet"><h3 style="margin:0">' + g[0] + '</h3>' + g[1] + '<div class="row"><button type="button" class="button-secondary" data-pm="close">閉じる</button></div></div>';
 }
-function hdrStartupClick(){ openSheet(hdrStartupHtml(hdrOs())); }
+
+// ---- 「電源を入れたら自動で開く」の 手順（日本語以外）。 日本語は 上の hdrStartupHtml ----
+const HDR_SU = {
+    en: {
+        need: "First install ARE with <b>“📲 Install app”</b> (if not yet: More → 📲 Install app)",
+        note: "※ You only set this once per device. From then on, ARE opens by itself when you turn on and sign in.", close: "Close",
+        win: ["🚀 Windows: open ARE automatically at startup", [
+            "<b>Easy way (Chrome / Edge)</b>: type <b>{APPS}</b> in the address bar and press Enter → <b>right-click</b> “ARE” → check <b>“Start app when you sign in”</b>",
+            "<b>If that doesn't work</b>: press <b>Windows key + R</b> → type <b>shell:startup</b> and press Enter → <b>hold Alt and drag</b> the desktop “ARE” icon into the folder that opens (this makes a shortcut)"]],
+        mac: ["🚀 Mac: open ARE automatically at startup", [
+            "In Finder, open <b>Applications → Chrome Apps</b> (Edge: “Edge Apps”) and drag “ARE” to the Dock",
+            "<b>Right-click</b> “ARE” in the Dock → <b>Options → Open at Login</b>",
+            "(Another way) <b>System Settings → General → Login Items</b> → “＋” → add “ARE”"]],
+        linux: ["🚀 Linux: open ARE automatically at startup", [
+            "In Chrome / Edge, open <b>{APPS}</b>, right-click “ARE” and check “Start app when you sign in”",
+            "If it doesn't appear, add an ARE shortcut to your desktop's “Startup Applications”"]],
+        cros: ["🚀 Chromebook: open ARE automatically at sign-in", [
+            "Right-click “ARE” in the launcher → “Pin”, then add ARE under <b>Settings → Apps to open at login</b> (on some models “On startup”)"]],
+        android: ["🚀 Android: open ARE after turning on", "<b>Android has no way to open a web app automatically at power-on</b> (an OS rule; apps can't do it). These work instead:",
+            ["<b>Open from a notification</b>: turn on “More → Notifications” and tap the notification when something new arrives (they arrive after power-on too)",
+             "<b>Open with a routine</b>: in your phone's <b>Modes/Routines</b> (Samsung: Modes and Routines; Pixel: Google Assistant routines, etc.), choose a trigger such as <b>plugging in the charger, a morning time, or connecting to Wi‑Fi</b> → “Open app” → “ARE”",
+             "Put ARE on the <b>bottom row</b> of your home screen to open it with one tap right after power-on"], "※ First add ARE to the home screen with “📲 Install app”."],
+        ios: ["🚀 iPhone / iPad: open ARE after turning on", "<b>iPhone / iPad has no way to open an app automatically at power-on</b> (Apple's rule). Instead, a Shortcuts automation can open it on other triggers.",
+            ["First add ARE to the home screen with <b>“📲 Install app”</b> (Share → “Add to Home Screen”)", "<b>Shortcuts app → Automation → ＋ → New Automation</b>",
+             "Pick a trigger: <b>Charger, Alarm, Time of Day, Wi‑Fi</b>, etc. (waking up in the morning or plugging in the charger works well)",
+             "Choose “<b>Open App</b>” → “<b>ARE</b>” → turn off “<b>Ask Before Running</b>” and finish"], "※ Names may differ by model and iOS version."],
+        other: ["🚀 Open ARE when you turn on your device", "Install ARE from <b>Chrome / Edge</b> on a computer, then open <b>chrome://apps</b> (Edge: <b>edge://apps</b>), right-click “ARE” and choose “Start app when you sign in”. On phones, set “Open app” in a routine / Shortcuts automation."]
+    },
+    zh: {
+        need: "请先用<b>“📲 安装应用”</b>安装 ARE（还没装：更多 → 📲 安装应用）",
+        note: "※ 每台设备只需设置一次。之后开机并登录时，ARE 会自动打开。", close: "关闭",
+        win: ["🚀 Windows：开机后自动打开 ARE", [
+            "<b>简单方法（Chrome / Edge）</b>：在地址栏输入 <b>{APPS}</b> 并回车 → <b>右键</b>点击“ARE” → 勾选<b>“登录时启动应用”</b>（英文界面为 “Start app when you sign in”）",
+            "<b>不行的话</b>：按 <b>Windows 键 + R</b> → 输入 <b>shell:startup</b> 并回车 → 在打开的文件夹中，<b>按住 Alt 拖入</b>桌面上的“ARE”图标（会生成快捷方式）"]],
+        mac: ["🚀 Mac：开机后自动打开 ARE", [
+            "在访达中打开<b>“应用程序”→“Chrome 应用”</b>（Edge 为“Edge 应用”），把“ARE”拖到 Dock",
+            "在 Dock 中<b>右键</b>“ARE” → <b>“选项”→“登录时打开”</b>",
+            "（另一种方法）<b>系统设置 → 通用 → 登录项</b> → 点“＋”添加“ARE”"]],
+        linux: ["🚀 Linux：开机后自动打开 ARE", [
+            "在 Chrome / Edge 打开 <b>{APPS}</b>，右键“ARE” → 勾选“登录时启动应用”",
+            "若没有该选项，请把 ARE 的快捷方式添加到桌面的“开机启动应用”中"]],
+        cros: ["🚀 Chromebook：登录后自动打开 ARE", [
+            "在启动器中右键“ARE” →“固定”，再把 ARE 添加到<b>设置 → 登录时打开的应用</b>（部分机型为“启动时”）"]],
+        android: ["🚀 Android：开机后打开 ARE", "<b>Android 没有开机时自动打开网页应用的机制</b>（系统规定，应用无法做到）。可改用以下方法：",
+            ["<b>通过通知快速打开</b>：开启“更多 → 通知”，有新消息时点通知即可打开（开机后同样会收到）",
+             "<b>用例行程序自动打开</b>：在手机的<b>“模式/例行程序”</b>（Samsung：模式和例程；Pixel：Google 助理例程等）中，选择<b>接上充电器、早晨的时间、连上 Wi‑Fi</b> 等触发条件 →“打开应用”→“ARE”",
+             "把 ARE 放在主屏幕<b>最下面一排</b>，开机后一点就能打开"], "※ 请先用“📲 安装应用”把 ARE 添加到主屏幕。"],
+        ios: ["🚀 iPhone / iPad：开机后打开 ARE", "<b>iPhone / iPad 没有开机时自动打开应用的机制</b>（Apple 的规定）。不过可以用“快捷指令”的自动化，在其他时机自动打开。",
+            ["请先用<b>“📲 安装应用”</b>把 ARE 添加到主屏幕（分享 →“添加到主屏幕”）", "<b>“快捷指令”App → 自动化 → ＋ → 新建自动化</b>",
+             "选择触发条件：<b>“充电器”“闹钟”“时间”“Wi‑Fi”</b>等（推荐早晨“起床”或“接上充电器”）",
+             "选择“<b>打开 App</b>”→“<b>ARE</b>”→ 关闭“<b>运行前询问</b>”并完成"], "※ 名称可能因机型和 iOS 版本而异。"],
+        other: ["🚀 开机后打开 ARE", "请先在电脑的 <b>Chrome / Edge</b> 中安装 ARE，然后打开 <b>chrome://apps</b>（Edge 为 <b>edge://apps</b>），右键“ARE”并选择“登录时启动应用”。手机请在例行程序/快捷指令中设置“打开应用”。"]
+    },
+    ko: {
+        need: "먼저 <b>“📲 앱 설치”</b>로 ARE를 설치하세요 (아직이면: 더보기 → 📲 앱 설치)",
+        note: "※ 설정은 기기마다 한 번만 하면 돼요. 그 뒤로는 전원을 켜고 로그인하면 ARE가 자동으로 열려요.", close: "닫기",
+        win: ["🚀 Windows: 전원을 켜면 ARE 자동으로 열기", [
+            "<b>간단한 방법 (Chrome · Edge)</b>: 주소창에 <b>{APPS}</b> 입력 후 Enter → “ARE”를 <b>오른쪽 클릭</b> → <b>“로그인 시 앱 시작”</b> 체크 (영어 표시는 “Start app when you sign in”)",
+            "<b>안 될 때</b>: <b>Windows 키 + R</b> → <b>shell:startup</b> 입력 후 Enter → 열린 폴더에 바탕화면의 “ARE” 아이콘을 <b>Alt를 누른 채 드래그</b> (바로가기가 만들어져요)"]],
+        mac: ["🚀 Mac: 전원을 켜면 ARE 자동으로 열기", [
+            "Finder에서 <b>“응용 프로그램”→“Chrome 앱”</b> (Edge는 “Edge 앱”)에 있는 “ARE”를 Dock으로 드래그",
+            "Dock의 “ARE”를 <b>오른쪽 클릭</b> → <b>“옵션”→“로그인 시 열기”</b> 체크",
+            "(다른 방법) <b>시스템 설정 → 일반 → 로그인 항목</b>에서 “＋”로 “ARE” 추가"]],
+        linux: ["🚀 Linux: 전원을 켜면 ARE 자동으로 열기", [
+            "Chrome · Edge의 <b>{APPS}</b>에서 “ARE”를 오른쪽 클릭 → “로그인 시 앱 시작” 체크",
+            "나타나지 않으면, 데스크톱의 “시작 프로그램”에 ARE 바로가기를 추가하세요"]],
+        cros: ["🚀 Chromebook: 로그인하면 ARE 자동으로 열기", [
+            "런처에서 “ARE”를 오른쪽 클릭 →“고정”한 뒤, <b>설정 → 로그인 시 열 앱</b>(기종에 따라 “시작 시 동작”)에 ARE를 추가"]],
+        android: ["🚀 Android: 전원을 켜면 ARE 열기", "<b>Android는 전원을 켤 때 웹앱을 자동으로 여는 기능이 없어요</b> (OS 규칙이라 앱에서는 할 수 없어요). 대신 아래 방법을 쓸 수 있어요:",
+            ["<b>알림으로 바로 열기</b>: “더보기 → 알림”을 켜면 새 소식이 올 때 알림을 눌러 열 수 있어요 (전원을 켠 뒤에도 와요)",
+             "<b>루틴으로 자동 열기</b>: 기기의 <b>“모드/루틴”</b>(Samsung: 모드 및 루틴, Pixel: Google 어시스턴트 루틴 등)에서 <b>충전기 연결, 아침 시간, Wi‑Fi 연결</b> 등을 조건으로 → “앱 열기” → “ARE” 선택",
+             "홈 화면의 <b>맨 아래 줄</b>에 ARE를 두면 전원을 켠 직후 한 번 눌러 열 수 있어요"], "※ 먼저 “📲 앱 설치”로 홈 화면에 ARE를 추가하세요."],
+        ios: ["🚀 iPhone · iPad: 전원을 켜면 ARE 열기", "<b>iPhone · iPad는 전원을 켤 때 앱을 자동으로 여는 기능이 없어요</b> (Apple 규칙). 대신 “단축어”의 자동화로 다른 조건에서 자동으로 열 수 있어요.",
+            ["먼저 <b>“📲 앱 설치”</b>로 홈 화면에 ARE를 추가 (공유 →“홈 화면에 추가”)", "<b>“단축어” 앱 → 자동화 → ＋ → 새로운 자동화</b>",
+             "조건 선택: <b>“충전기”, “알람”, “시간”, “Wi‑Fi”</b> 등 (아침 “기상”이나 “충전기 연결”을 추천)",
+             "“<b>앱 열기</b>”→“<b>ARE</b>” 선택 → “<b>실행 전에 묻기</b>”를 끄고 완료"], "※ 기종이나 iOS 버전에 따라 이름이 다를 수 있어요."],
+        other: ["🚀 전원을 켜면 ARE 열기", "컴퓨터의 <b>Chrome · Edge</b>에서 ARE를 설치한 뒤 <b>chrome://apps</b>(Edge는 <b>edge://apps</b>)에서 “ARE”를 오른쪽 클릭 →“로그인 시 앱 시작”을 선택하세요. 스마트폰은 루틴/단축어에서 “앱 열기”를 설정할 수 있어요."]
+    }
+};
+function hdrStartupHtmlL(os, lang){
+    const T = HDR_SU[lang]; if(!T) return null;
+    const apps = /Edg\//.test(navigator.userAgent) ? "edge://apps" : "chrome://apps";
+    const ol = (a) => '<ol class="hdr-steps">' + a.map((t) => "<li>" + t.replace(/\{APPS\}/g, apps) + "</li>").join("") + "</ol>";
+    const g = T[os] || T.other, note = '<div class="meta">' + T.note + "</div>";
+    let body;
+    if(Array.isArray(g[1])) body = ol([T.need].concat(g[1])) + (os === "cros" || os === "win" || os === "mac" || os === "linux" ? note : "");
+    else body = '<div class="meta">' + g[1] + "</div>" + (g[2] ? ol(g[2]) : "") + (g[3] ? '<div class="meta">' + g[3] + "</div>" : "");
+    return '<div id="hdrInstallSheet"><h3 style="margin:0">' + g[0] + "</h3>" + body + '<div class="row"><button type="button" class="button-secondary" data-pm="close">' + T.close + "</button></div></div>";
+}
+function hdrStartupClick(){
+    let lg = "ja"; try{ lg = (window.AREI18N && window.AREI18N.lang) || "ja"; }catch(_e){}
+    openSheet((lg !== "ja" && hdrStartupHtmlL(hdrOs(), lg)) || hdrStartupHtml(hdrOs()));
+}
 
 // ===== パスワードを変える（ログアウトしないで、その他タブから）=====
 // 本人確認：ログインID＋今のパスワードで、ログインの関数に問い合わせる（セッションは そのまま。別のアカウントなら 止める）。そのあと 認証の updateUser で 新しいパスワードに変える。
