@@ -60,7 +60,7 @@ const CTX_ITEMS = [
     ["archive", "🗂️ ストーリーのアーカイブ", () => openStoryArchive()],
     ["memo", "📝 メモ", () => openMemoView()],
     ["edit", "✏️ プロフィールを編集", () => openProfileEditor()],
-    ["share", "🔗 プロフィールを共有（QR）", () => openShare()]
+    ["share", "🔗 QRを共有", () => openShare()]
 ];
 
 // 他の人のアイコン／プロフィールを長押し・右クリックしたとき（ユーザー画面・プロフィール画面）

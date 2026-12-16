@@ -8,7 +8,7 @@ function initShare(){
     if(card && card.parentElement){
         const button = document.createElement("button");
         button.type = "button"; button.className = "button-secondary"; button.dataset.feature = "share"; button.id = "shareProfileButton";
-        button.textContent = "🔗 プロフィールを共有（QR）";
+        button.textContent = "🔗 QRを共有";
         button.addEventListener("click", () => runTool(openShare));
         card.insertAdjacentElement("afterend", button);
     }
