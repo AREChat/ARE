@@ -106,16 +106,45 @@ function initQuickSend(){
         event.preventDefault();
         qsAdd(files);
     });
-    // ファイルを ドラッグして 投稿・ストーリーに 入れる
+    // ファイルを ドラッグして、チャット・投稿・ストーリーに 入れる（画面の どこに 落としても、いまの画面に 入る。落とす場所は 点線の 枠で しめす）
+    //  ・ストーリー作成画面 → ストーリー／投稿タブ（チャットを開いていないとき）→ 投稿／チャットを開いているとき → 送信前の確認
+    //  ・それ以外の画面に 落としたときは、ブラウザが ファイルを 開いて アプリが 消えてしまわないよう、何もせず 案内だけ 出す
+    const hasFiles = (event) => Boolean(event.dataTransfer) && Array.from(event.dataTransfer.types || []).includes("Files");
+    const dropKind = () => {
+        if(qsStoryOpen()) return "story";
+        if(el.profileModal && !el.profileModal.hidden) return "";
+        if(document.body.classList.contains("modal-open")) return "";
+        if(qsRoomOpen()) return "chat";
+        const side = document.querySelector(".sidebar");
+        if(document.getElementById("postBody") && side && side.dataset.tab === "posts") return "post";
+        return "";
+    };
+    const dropBox = (kind) => kind === "story" ? document.getElementById("profileSheet") : kind === "post" ? (document.querySelector(".post-composer") || document.getElementById("sidebar")) : kind === "chat" ? (document.querySelector("main.main") || document.body) : null;
+    let dragBox = null, dragOff = 0;
+    const dragMark = (box, label) => {
+        if(dragBox && dragBox !== box) dragBox.classList.remove("qs-drag");
+        dragBox = box;
+        if(box){ box.classList.add("qs-drag"); box.setAttribute("data-qs-label", label ? T(label) : ""); }
+    };
+    const dragLabel = (kind) => kind === "story" ? "📖 ここに落とすと ストーリーに入ります" : kind === "post" ? "📷 ここに落とすと 投稿に入ります" : "💬 ここに落とすと 送る前の確認が出ます";
     document.addEventListener("dragover", (event) => {
-        if(!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes("Files")) return;
-        if((qsStoryOpen() && event.target.closest && event.target.closest("#profileModal,.sheet,[role='dialog']")) || (event.target.closest && event.target.closest(".post-composer"))) event.preventDefault();
-    });
+        if(!hasFiles(event)) return;
+        event.preventDefault();   // ブラウザが ファイルを 開いてしまわないように
+        const kind = dropKind();
+        try{ event.dataTransfer.dropEffect = kind ? "copy" : "none"; }catch(_e){ /* 無視 */ }
+        dragMark(kind ? dropBox(kind) : null, kind ? dragLabel(kind) : "");
+        clearTimeout(dragOff); dragOff = setTimeout(() => dragMark(null), 220);
+    }, true);
+    document.addEventListener("dragleave", (event) => { if(!event.relatedTarget) dragMark(null); }, true);
     document.addEventListener("drop", (event) => {
-        if(!event.dataTransfer || !event.dataTransfer.files.length) return;
-        const t = event.target;
-        if(qsStoryOpen() && t.closest && t.closest("#profileModal,.sheet,[role='dialog']")){ event.preventDefault(); event.stopPropagation(); qsToStory(Array.from(event.dataTransfer.files)); return; }
-        if(t.closest && t.closest(".post-composer")){ event.preventDefault(); event.stopPropagation(); qsToPost(Array.from(event.dataTransfer.files)); }
+        if(!hasFiles(event)) return;
+        event.preventDefault(); event.stopPropagation(); dragMark(null); clearTimeout(dragOff);
+        const files = Array.from(event.dataTransfer.files || []); if(!files.length) return;
+        const kind = dropKind();
+        if(kind === "story") qsToStory(files);
+        else if(kind === "post") qsToPost(files);
+        else if(kind === "chat") qsAdd(files);
+        else showToast("ここには入れられません。チャット・投稿・ストーリーの画面に ドラッグしてください。");
     }, true);
     // 投稿タブの「📋 貼り付け」ボタン（スマホ用）
     const pt = document.querySelector(".post-composer .post-tools");
@@ -125,15 +154,6 @@ function initQuickSend(){
         pb.addEventListener("click", () => runTool(() => qsClipboardTo("post")));
         pt.insertBefore(pb, pt.children[1] || null);
     }
-    const drop = document.querySelector("main.main") || document.body;
-    drop.addEventListener("dragover", (event) => { if(qsRoomOpen() && event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")){ event.preventDefault(); drop.classList.add("qs-drag"); } });
-    drop.addEventListener("dragleave", (event) => { if(event.target === drop) drop.classList.remove("qs-drag"); });
-    drop.addEventListener("drop", (event) => {
-        drop.classList.remove("qs-drag");
-        if(!qsRoomOpen() || !event.dataTransfer || !event.dataTransfer.files.length) return;
-        event.preventDefault();
-        qsAdd(Array.from(event.dataTransfer.files));
-    });
     // 送信前の確認が出ているときは、入力欄が空なら Enter で送る
     el.messageInput.addEventListener("keydown", (event) => {
         if(event.key === "Enter" && !event.shiftKey && !event.isComposing && feat.qs.files.length && !el.messageInput.value.trim()){
