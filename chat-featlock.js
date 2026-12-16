@@ -109,8 +109,8 @@ function openFeatLock(){
 function flPaintMe(){
     const b = document.getElementById("flMeButton"); if(!b) return;
     const on = flAllOn(), st = fl.permit;
-    b.textContent = flOffOk() ? (on ? T("🔒 機能を すべてオフにする") : T("🔓 機能を すべてオンにする"))
-        : st === "pending" ? T("⏳ 機能のオフを 申請中") : T("🔒 機能を オフにしたい（タップで申告）");
+    b.textContent = flOffOk() ? (on ? T("🔒 機能オフ申告") : T("🔓 機能を すべてオンにする"))
+        : st === "pending" ? T("⏳ 機能のオフを 申請中") : T("🔒 機能オフ申告");
 }
 async function flMeTap(){
     if(flOffOk()){ flSetAll(!flAllOn()); showToast(flAllOn() ? T("自分の全機能を オンにしました。") : T("自分の全機能を オフにしました。")); flPaintMe(); return; }

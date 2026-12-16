@@ -16,7 +16,7 @@ ARE | チャット || ARE | Chat || ARE | 聊天 || ARE | 채팅
 フォロワー || Followers || 关注者 || 팔로워
 メモ || Notes || 笔记 || 메모
 プロフィールを編集 || Edit profile || 编辑个人资料 || 프로필 편집
-プロフィールを共有（QR） || Share my profile (QR) || 分享我的资料（二维码） || 프로필 공유(QR)
+QRを共有 || Share QR || 分享二维码 || QR 공유
 ポイントを読み込み中… || Loading points… || 正在加载积分… || 포인트를 불러오는 중…
 ★よく使うサイト || ★ Favorite sites || ★常用网站 || ★자주 쓰는 사이트
 アカウントの削除 || Delete account || 删除账号 || 계정 삭제
@@ -246,8 +246,7 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 すべての機能は 常にオンです。オフにしたいときは、管理者に まとめて申告します（承認された人だけ、まとめてオフにできます）。 || All features are always on. To turn them off, ask the administrator for all of them at once (only approved users can turn them all off). || 所有功能始终开启。想关闭时请向管理员一并申报（仅获批准的人可以一次性关闭）。 || 모든 기능은 항상 켜져 있어요. 끄고 싶을 때는 관리자에게 한꺼번에 신청해요（승인된 사람만 한꺼번에 끌 수 있어요）.
 すべての機能は 常にオンです。オフにしたいときは、管理者に まとめて申告します。 || All features are always on. To turn them off, ask the administrator for all of them at once. || 所有功能始终开启。想关闭时请向管理员一并申报。 || 모든 기능은 항상 켜져 있어요. 끄고 싶을 때는 관리자에게 한꺼번에 신청해요.
 ⏳ 機能のオフを 申請中 || ⏳ Off request pending || ⏳ 功能关闭申请中 || ⏳ 기능 끄기 신청 중
-🔒 機能を オフにしたい（タップで申告） || 🔒 Turn features off (tap to ask the administrator) || 🔒 想关闭功能（点按即可申报） || 🔒 기능을 끄고 싶어요（탭하면 신청）
-🔒 機能を すべてオフにする || 🔒 Turn off all features || 🔒 关闭全部功能 || 🔒 모든 기능 끄기
+🔒 機能オフ申告 || 🔒 Turn-off request || 🔒 功能关闭申报 || 🔒 기능 끄기 신청
 🔓 機能を すべてオンにする || 🔓 Turn on all features || 🔓 开启全部功能 || 🔓 모든 기능 켜기
 🔒 機能のオン・オフ || 🔒 Feature on/off || 🔒 功能开关 || 🔒 기능 켜기/끄기
 申請ずみです。管理者の返事を まっています。 || Already requested. Waiting for the administrator's reply. || 已申请，正在等待管理员答复。 || 신청했어요. 관리자의 답을 기다리는 중이에요.
