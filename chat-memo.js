@@ -14,7 +14,7 @@ function initMemo(){
     if(!main) throw new Error("メイン画面が見つかりません。");
     const root = document.createElement("section");
     root.className = "memo-view"; root.id = "memoView"; root.hidden = true;
-    root.setAttribute("aria-label", "自分専用メモ");
+    root.setAttribute("aria-label", "メモ");
     root.addEventListener("click", onMemoClick);
     root.addEventListener("input", onMemoInput);
     root.addEventListener("change", onMemoInput);
@@ -69,7 +69,7 @@ function memoVisible(){
 function paintMemoShell(){
     const m = feat.memo;
     const tabs = [["notes", "📝 メモ"], ["archive", "🗂️ アーカイブ"], ["trash", "🗑️ ゴミ箱"]];
-    m.root.innerHTML = '<header class="memo-head"><button type="button" class="button-secondary memo-back" data-mm="close">← 戻る</button><h2>📝 自分専用メモ</h2>' +
+    m.root.innerHTML = '<header class="memo-head"><button type="button" class="button-secondary memo-back" data-mm="close">← 戻る</button><h2>📝 メモ</h2>' +
         '<input class="search memo-search" id="memoSearch" type="search" placeholder="メモを検索..." autocomplete="off" value="' + escapeHtml(m.query) + '"><button type="button" class="button-secondary" data-mm="close" aria-label="閉じる">✕</button></header>' +
         '<nav class="memo-tabs">' + tabs.map((t) => '<button type="button" class="' + (m.view === t[0] ? "button" : "button-secondary") + '" data-mm="view" data-v="' + t[0] + '">' + t[1] + '</button>').join("") + '</nav>' +
         '<div class="memo-body"><button type="button" class="memo-new" id="memoNew" data-mm="new">メモを入力...</button><div id="memoLabels" class="memo-labels"></div><div id="memoGrid" class="memo-grid"><div class="empty-list">読み込み中...</div></div></div>' +

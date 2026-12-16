@@ -144,6 +144,7 @@ chat-passby-legend.js
 chat-passby-piece.js
 chat-passby-maze.js
 chat-passby-mranch.js
+chat-passby-tower.js
 chat-passby-plaza.js
 chat-passby-story.js
 chat-passby-fx.js
