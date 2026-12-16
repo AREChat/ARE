@@ -92,7 +92,6 @@ AREへようこそ || Welcome to ARE || 欢迎来到ARE || ARE에 오신 것을 
 絵文字（入力欄に入れる） || Emoji (insert into the text box) || 表情（放入输入框） || 이모지(입력란에 넣기)
 スタンプ（すぐ送る） || Stamps (send right away) || 贴纸（立即发送） || 스티커(바로 보내기)
 文字 || Text || 文字 || 글자
-閲覧・承認の操作はすべて監査ログに記録されます || All viewing and approval actions are recorded in the audit log. || 所有查看和审批操作都会记录在审计日志中。 || 열람·승인 조작은 모두 감사 로그에 기록됩니다.
 会話一覧 || Conversations || 会话列表 || 대화 목록
 削除申請 || Deletion requests || 删除申请 || 삭제 신청
 通報 || Reports || 举报 || 신고
