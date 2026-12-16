@@ -1,7 +1,7 @@
 "use strict";
-// ===== すれ違いタウン：NPC 1万人 ＆ ミニゲーム20本（2026-12-06）=====
+// ===== すれ違いタウン：NPC 1万人 ＆ ミニゲーム21本（2026-12-06）=====
 // ・NPC（ゲームの中の住人）は 全部で 10000人。 1日100人ずつ 町に あらわれる（2026-12-06 から。100日で 全員）。 すれ違わなくても あいさつして あそべます。
-// ・ミニゲーム20本。 6本（合戦・伝説・パズル・迷宮・牧場・配合バトル）は 育てて すすむ ゲーム（chat-passby-kassen/legend/piece/maze/mranch.js）、のこりは 10ステージ制。 すすみぐあい・ベストは この端末にだけ ほぞん（サーバーは つかいません）。
+// ・ミニゲーム21本。 6本（合戦・伝説・パズル・迷宮・牧場・配合バトル）は 育てて すすむ ゲーム（chat-passby-kassen/legend/piece/maze/mranch.js）、のこりは 10ステージ制。 すすみぐあい・ベストは この端末にだけ ほぞん（サーバーは つかいません）。
 // ・名前・絵・せりふは ぜんぶ このアプリの オリジナル。 虫は 出ません。 日本語／English／中文／한국어。
 // ・ゲームの本体は chat-passby-g1〜g4.js（window.PBG.games に ならべる）。 ここは 土台（NPC・メニュー・ステージえらび・けっか表示）。
 (function(){
@@ -95,7 +95,7 @@
 
     function openMenu(){
         stop(); const s = sv(), tot = Object.values(s.clear).reduce((a, b) => a + (b || 0), 0);
-        sheet(head("🎮 " + T(["すれちがい ミニゲーム", "Passing Mini-games", "擦肩小游戏", "스쳐가는 미니게임"]), T(["20本。あいさつで ピース・へいし・たまごが あつまる！ すれ違わなくても あそべます。", "20 games. Greetings bring pieces, troops and eggs! Play anytime, even without passing anyone.", "共20款。打招呼可获得碎片、士兵和蛋！不用擦肩也能玩。", "20개. 인사하면 조각·병사·알을 얻어요! 스쳐가지 않아도 즐길 수 있어요."])) +
+        sheet(head("🎮 " + T(["すれちがい ミニゲーム", "Passing Mini-games", "擦肩小游戏", "스쳐가는 미니게임"]), T(["21本。あいさつで ピース・へいし・たまごが あつまる！ すれ違わなくても あそべます。", "21 games. Greetings bring pieces, troops and eggs! Play anytime, even without passing anyone.", "共21款。打招呼可获得碎片、士兵和蛋！不用擦肩也能玩。", "21개. 인사하면 조각·병사·알을 얻어요! 스쳐가지 않아도 즐길 수 있어요."])) +
             '<div class="meta">👥 NPC ' + metN() + " / " + NPC_N + '　🧩 ' + (s.pieces || 0) + '　⚔ ' + (s.war ? s.war.sol[0] + s.war.sol[1] + s.war.sol[2] : 1000) + '</div>' +
             '<div class="pbg-grid">' + PBG.games.map((g, i) => '<button type="button" class="pbg-card" data-t="pbg:game" data-i="' + i + '"><b>' + g.icon + " " + esc(T(g.n)) + '</b><small>' + (g.prog ? esc(g.prog(s)) : (s.clear[g.id] || 0) + " / 10") + '</small></button>').join("") + '</div>' +
             '<div class="row"><button type="button" data-t="pbg:npc">👥 ' + T(["NPCの ひと", "Townsfolk (NPC)", "镇上的居民", "마을 사람들"]) + '</button><button type="button" class="button-secondary" data-t="pbg:main">🌳 ' + T(["ひろばへ", "To the square", "回广场", "광장으로"]) + '</button></div>');
@@ -173,7 +173,7 @@
         else if(action === "party"){ const s = sv(), i = +d.i, p = s.party || (s.party = []), at = p.indexOf(i); if(at >= 0) p.splice(at, 1); else if(p.length < 3) p.push(i); else showToast(T(["なかまは 3人まで", "Up to 3 party members", "伙伴最多3人", "동료는 최대 3명"])); save(); openNpc(); }
     }
     PBG.play = (id, st) => playStage(id, st); PBG.openGame = openGame; PBG.openMenu = openMenu; PBG.todayFirst = todayFirst; PBG.dayNo = dayNo; PBG.metN = metN; PBG.greet = greet; PBG.card = card; PBG.LI = LI;
-    PBG.menuHtml = () => '<button type="button" data-t="pb:main">🌳 ' + T(["ひろば", "Square", "广场", "광장"]) + '</button><button type="button" data-t="pbg:menu">🎮 ' + T(["ミニゲーム（20）", "Mini-games (20)", "小游戏（20）", "미니게임 (20)"]) + '</button><button type="button" data-t="pbg:npc">👥 ' + T(["NPC 1万人", "10,000 NPCs", "1万居民", "NPC 1만 명"]) + '</button>';
+    PBG.menuHtml = () => '<button type="button" data-t="pb:main">🌳 ' + T(["ひろば", "Square", "广场", "광장"]) + '</button><button type="button" data-t="pbg:menu">🎮 ' + T(["ミニゲーム（21）", "Mini-games (21)", "小游戏（21）", "미니게임 (21)"]) + '</button><button type="button" data-t="pbg:npc">👥 ' + T(["NPC 1万人", "10,000 NPCs", "1万居民", "NPC 1만 명"]) + '</button>';
     window.pbgMenuHtml = PBG.menuHtml;
     window.initPassbyPlay = function(){ registerTool("pbg", onAction); if(PBG.startAuto) PBG.startAuto(); };
     window.openPbgMenu = openMenu;

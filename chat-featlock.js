@@ -86,26 +86,44 @@ async function flRefresh(){
     try{ const a = await requireClient().rpc("is_current_user_admin"); fl.admin = a.data === true; }catch(_e){ fl.admin = feat.isAdmin === true; }
     await flLoadPermit();
     flEnforce();
+    flPaintMe();
 }
 
-function flReqHtml(){
+function flStatusText(){
     const st = fl.permit;
-    return '<div class="admin-card">' + (st === "pending" ? T("⏳ 申請ずみです。管理者の返事を まっています。") : st === "rejected" ? T("🚫 前回は 却下されました。もういちど 申請できます。") : T("オフの申請は、まだ 出していません。")) + '</div>' +
-        (st === "pending" ? "" : '<label for="flReason">' + T("理由（かんたんに・200文字まで）") + '</label><input id="flReason" type="text" maxlength="200" autocomplete="off"><div class="row"><button type="button" class="button" data-t="flk:req">' + T("📨 管理者に すべての機能の オフを申請する") + '</button></div>');
+    return st === "pending" ? T("⏳ 申請ずみです。管理者の返事を まっています。") : st === "rejected" ? T("🚫 前回は 却下されました。もういちど 申請できます。") : "";
 }
 
 function openFeatLock(){
-    const free = flOffOk(), on = flAllOn();
-    let body;
-    if(flExempt()) body = '<div class="admin-card">' + T("管理者・家族は 申告なしで 自由に オン／オフできます") + '</div><div class="row"><button type="button" class="button" data-t="flk:toggle">' + (on ? T("⏻ すべての機能を オフにする") : T("⏻ すべての機能を オンにする")) + '</button></div>';
-    else if(fl.permit === "approved") body = '<div class="admin-card">' + T("✅ オフが 承認されています（オフにできます）") + '</div><div class="row"><button type="button" class="button" data-t="flk:toggle">' + (on ? T("⏻ すべての機能を オフにする") : T("⏻ すべての機能を オンにする")) + '</button></div>';
-    else body = flReqHtml();
-    const list = FL_ITEMS.map((it) => '<div class="meta">' + (flSafeOn(it) ? "🟢 " : "⚪ ") + escapeHtml(T(it.label)) + '</div>').join("");
-    openSheet(toolHead(T("🔒 機能のオン・オフ（申告）"), T("すべての機能は 常にオンです。オフにしたいときは、管理者に まとめて申告します（承認された人だけ、まとめてオフにできます）。")) +
-        '<div class="admin-card"><b>' + (on ? T("いま：すべての機能が オン") : T("いま：オフの機能があります")) + '</b></div>' + body +
-        '<details style="margin-top:10px"><summary>' + T("対象の機能") + '</summary>' + list + '</details>' + toolClose());
-    flLoadPermit();
-    return free;
+    const exempt = flOffOk(), on = flAllOn(), st = fl.permit;
+    const body = exempt
+        ? '<div class="row"><button type="button" class="button" data-t="flk:toggle">' + (on ? T("⏻ すべての機能を オフにする") : T("⏻ すべての機能を オンにする")) + '</button></div>'
+        : (flStatusText() ? '<div class="admin-card">' + flStatusText() + '</div>' : "") +
+          (st === "pending" ? "" : '<div class="row"><button type="button" class="button" data-t="flk:req">' + T("📨 管理者に すべての機能の オフを申請する") + '</button></div>');
+    openSheet(toolHead(T("🔒 機能のオン・オフ（申告）"), T("すべての機能は 常にオンです。オフにしたいときは、管理者に まとめて申告します。")) +
+        '<div class="admin-card"><b>' + (on ? T("いま：すべての機能が オン") : T("いま：オフの機能があります")) + '</b></div>' + body + toolClose());
+    flLoadPermit().then(flPaintMe);
+}
+
+/** マイページのボタン：1回タップするだけ。管理者・家族・承認ずみの人は オン／オフを切りかえ、それ以外は その場で 管理者に申告する */
+function flPaintMe(){
+    const b = document.getElementById("flMeButton"); if(!b) return;
+    const on = flAllOn(), st = fl.permit;
+    b.textContent = flOffOk() ? (on ? T("🔒 機能を すべてオフにする") : T("🔓 機能を すべてオンにする"))
+        : st === "pending" ? T("⏳ 機能のオフを 申請中") : T("🔒 機能を オフにしたい（タップで申告）");
+}
+async function flMeTap(){
+    if(flOffOk()){ flSetAll(!flAllOn()); showToast(flAllOn() ? T("自分の全機能を オンにしました。") : T("自分の全機能を オフにしました。")); flPaintMe(); return; }
+    if(fl.permit === "pending"){ showToast(T("申請ずみです。管理者の返事を まっています。")); return; }
+    const b = document.getElementById("flMeButton"); if(b) b.disabled = true;
+    try{
+        const r = await requireClient().rpc("request_feature_off", {p_key:FL_ALL, p_reason:null});
+        if(r.error) throw r.error;
+        fl.permit = r.data === "approved" ? "approved" : "pending";
+        try{ localStorage.setItem(flKey(), fl.permit); }catch(_e){}
+        showToast(r.data === "approved" ? T("すでに 承認されています。オフにできます。") : T("申請しました。管理者の返事を おまちください。"));
+    }catch(error){ showToast(typeof isMissingBackend === "function" && isMissingBackend(error) ? T("この機能は 準備中です（サーバー側の準備ができていません）。") : featError(error)); }
+    finally{ if(b) b.disabled = false; flPaintMe(); }
 }
 
 async function onFeatLockAction(action, node){
@@ -113,19 +131,18 @@ async function onFeatLockAction(action, node){
         if(!flOffOk()){ openFeatLock(); return; }
         flSetAll(!flAllOn());
         showToast(flAllOn() ? T("自分の全機能を オンにしました。") : T("自分の全機能を オフにしました。"));
-        openFeatLock();
+        openFeatLock(); flPaintMe();
         return;
     }
     if(action === "req"){
-        const reason = ((document.getElementById("flReason") || {}).value || "").trim();
         node.disabled = true;
         try{
-            const r = await requireClient().rpc("request_feature_off", {p_key:FL_ALL, p_reason:reason || null});
+            const r = await requireClient().rpc("request_feature_off", {p_key:FL_ALL, p_reason:null});
             if(r.error) throw r.error;
             fl.permit = r.data === "approved" ? "approved" : "pending";
             try{ localStorage.setItem(flKey(), fl.permit); }catch(_e){}
             showToast(r.data === "approved" ? T("すでに 承認されています。オフにできます。") : T("申請しました。管理者の返事を おまちください。"));
-            openFeatLock();
+            openFeatLock(); flPaintMe();
         }catch(error){ node.disabled = false; showToast(typeof isMissingBackend === "function" && isMissingBackend(error) ? T("この機能は 準備中です（サーバー側の準備ができていません）。") : featError(error)); }
     }
 }
@@ -177,6 +194,8 @@ async function flOnUpdate(){
 
 function initFeatLock(){
     registerTool("flk", onFeatLockAction);
+    const me = document.getElementById("flMeButton");
+    if(me){ me.addEventListener("click", () => runTool(flMeTap)); flPaintMe(); }
     const run = () => { flRefresh().catch(() => {}); };
     let fresh = false; try{ fresh = localStorage.getItem("are_fl_apply") === "1"; if(fresh) localStorage.removeItem("are_fl_apply"); }catch(_e){}
     setTimeout(run, fresh ? 500 : 1800);                     // 起動のあと、すべての機能が 準備できてから そろえる

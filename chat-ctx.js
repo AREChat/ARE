@@ -58,7 +58,7 @@ function ctxContext(event){
 const CTX_ITEMS = [
     ["story", "📖 ストーリーを追加", () => storyCompose(false)],
     ["archive", "🗂️ ストーリーのアーカイブ", () => openStoryArchive()],
-    ["memo", "📝 自分専用メモ", () => openMemoView()],
+    ["memo", "📝 メモ", () => openMemoView()],
     ["edit", "✏️ プロフィールを編集", () => openProfileEditor()],
     ["share", "🔗 プロフィールを共有（QR）", () => openShare()]
 ];
