@@ -11,7 +11,7 @@
 const PS = {
     uid:null, on:false, meta:{}, last:{}, dirty:new Set(), chunks:{}, timer:null, busy:false, applying:false, maxT:0, pulling:false,
     PREFIX:["are_hidden_rooms_","are_avatar_","are_drafts_","are_folders_","are_phrases_","are_mystamps_","are_myai_","are_sites_","are_nick_","are_quick_v1_","are_ann_seen_","are_tips_seen_","are_tips_off_","are_export_last_","are_ad_intro_v1_","are_omi_","are_bday_","are_easy_","are_qzres_","are_digest_"],
-    GLOBAL:["are_theme","are_lang","are_eco","are_autotheme","are_mood_theme","are_weather_pref","are_weather_place","are_transit_pref","are_smart","are_qs_auto","are_bj_coins","tq_suggest_name","are_emoji_freq_v1","are_manual_status"],
+    GLOBAL:["are_lang","are_eco","are_weather_pref","are_weather_place","are_transit_pref","are_smart","are_qs_auto","are_bj_coins","tq_suggest_name","are_emoji_freq_v1","are_manual_status"],
     CHUNK:14000, MAX:800000, DEBOUNCE:2000, POLL:60000
 };
 const PS_SET = Storage.prototype.setItem, PS_REM = Storage.prototype.removeItem, PS_GET = Storage.prototype.getItem;
@@ -153,7 +153,7 @@ async function psPull(){
 function psOnChanged(names){
     try{ window.dispatchEvent(new CustomEvent("are-prefs-synced", {detail:{names:names}})); }catch(_e){}
     try{
-        if(names.some((n) => n === "are_theme" || n === "are_autotheme" || n === "are_mood_theme") && typeof applyTheme === "function") applyTheme(prefGet("are_theme", "standard"));
+        if(typeof applyTheme === "function") applyTheme();
         if(names.indexOf("are_eco") >= 0 && typeof applyEco === "function") applyEco(prefGet("are_eco", "0") === "1");
         if(names.indexOf("are_hidden_rooms") >= 0 && typeof hrLoad === "function"){ hrLoad(); if(typeof hrPaint === "function") hrPaint(); }
         if(names.indexOf("are_lang") >= 0 && typeof applyLanguage === "function") applyLanguage(prefGet("are_lang", "ja"));

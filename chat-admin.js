@@ -50,7 +50,9 @@ async function checkAdmin(){
 async function refreshAdminBadge(){
     const result = await requireClient().rpc("admin_list_delete_requests",{p_status:"pending"});
     const acct = await requireClient().rpc("admin_list_account_deletion_requests");
-    const total = (result.error ? 0 : result.data.length) + (acct.error ? 0 : acct.data.length);
+    let fo = 0;
+    try{ const f = await requireClient().rpc("admin_list_feature_off_requests",{p_limit:200}); if(!f.error) fo = (f.data || []).filter((x) => x.status === "pending").length; }catch(_e){ /* 準備前は 数えない */ }
+    const total = (result.error ? 0 : result.data.length) + (acct.error ? 0 : acct.data.length) + fo;
     el.adminBadge.textContent = total ? String(total) : "";
 }
 
@@ -59,7 +61,9 @@ async function renderAdmin(){
     document.querySelectorAll("[data-admin-view]").forEach((b) => b.classList.toggle("active",b.dataset.adminView === feat.adminView));
     try{
         const client = requireClient();
-        if(feat.adminView === "security"){
+        if(feat.adminView === "featoff"){
+            await renderAdminFeatOff(client);
+        }else if(feat.adminView === "security"){
             await renderAdminSecurity(client);
         }else if(feat.adminView === "acctdel"){
             await renderAdminAcctDel(client);
