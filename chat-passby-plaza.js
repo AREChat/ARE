@@ -69,12 +69,13 @@
     function css(){
         if(document.getElementById("plzCss")) return;
         const st = document.createElement("style"); st.id = "plzCss";
-        st.textContent = "#profileSheet:has(.plz-wrap){width:min(560px,100%)}.plz-top,.plz-wrap,.plz-chips,.plz-card,.plz-shelf{flex:none}.plz-top{text-align:center;margin:2px 0 6px}.plz-n{font-size:2em;font-weight:900;line-height:1.15}.plz-n small{font-size:.5em;font-weight:700;margin-left:4px}.plz-sub{font-size:.82em;opacity:.85}"
+        st.textContent = "#profileSheet:has(.plz-wrap){width:min(560px,100%);overflow-x:hidden}#profileSheet:has(.plz-wrap) *{min-width:0}.plz-top,.plz-wrap,.plz-chips,.plz-card,.plz-shelf{flex:none;width:100%;box-sizing:border-box}.plz-top{text-align:center;margin:2px 0 6px}.plz-n{font-size:2em;font-weight:900;line-height:1.15}.plz-n small{font-size:.5em;font-weight:700;margin-left:4px}.plz-sub{font-size:.82em;opacity:.85}"
             + ".plz-wrap{position:relative;max-width:520px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2);background:#10182c}.plz-wrap canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;transition:opacity .25s}"
             + ".plz-ban{position:absolute;left:8px;right:8px;top:8px;padding:8px 10px;border-radius:12px;background:rgba(20,26,56,.9);color:#fff;text-align:center;font-weight:700;font-size:.92em;pointer-events:none}"
             + ".plz-card{min-height:96px;margin:8px auto;max-width:520px;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);line-height:1.5}"
-            + ".plz-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;max-width:520px;margin:0 auto;-webkit-overflow-scrolling:touch}.plz-chips button{white-space:nowrap;border-radius:999px;padding:5px 10px;font:inherit;font-size:.82em}.plz-chips button.new{border-color:#ffd24d}"
-            + ".plz-shelf{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity;max-width:520px;margin:0 auto;-webkit-overflow-scrolling:touch}.plz-tile{flex:0 0 98px;scroll-snap-align:start;border-radius:12px;padding:8px 6px;text-align:center;border:1px solid rgba(255,255,255,.2);background:rgba(120,140,255,.14);color:inherit;font:inherit;cursor:pointer}"
+            + ".plz-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px;max-width:520px;margin:0 auto}.plz-chips button{white-space:normal;max-width:100%;border-radius:999px;padding:5px 10px;font:inherit;font-size:.82em}.plz-chips button.new{border-color:#ffd24d}.plz-chips button.more{border-style:dashed;font-weight:800}"
+            + ".plz-tbl{width:100%;max-width:520px;margin:4px auto 0;border-collapse:collapse;table-layout:fixed;font-size:.82em}.plz-tbl th,.plz-tbl td{padding:4px 6px;border:1px solid rgba(255,255,255,.18);text-align:left;overflow-wrap:anywhere}.plz-tbl th{background:rgba(255,255,255,.08)}.plz-tbl td:nth-child(1){width:2.4em;text-align:center}.plz-tbl td:nth-child(3),.plz-tbl th:nth-child(3){width:5.2em;text-align:center}.plz-tbl button{width:100%;padding:3px 4px;font:inherit;font-size:.9em;border-radius:8px}.plz-tbl tr.new td:nth-child(2){color:#ffd24d;font-weight:700}"
+            + ".plz-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;padding:6px 2px 10px;max-width:520px;margin:0 auto}.plz-tile{min-width:0;border-radius:12px;padding:8px 6px;text-align:center;border:1px solid rgba(255,255,255,.2);background:rgba(120,140,255,.14);color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}"
             + ".plz-tile.feat{background:rgba(255,200,90,.2);border-color:rgba(255,210,120,.55)}.plz-tile .ic{font-size:1.9em;display:block}.plz-tile b{display:block;font-size:.78em;line-height:1.25}.plz-tile small{display:block;font-size:.68em;opacity:.8}"
             + ".plz-sw{display:inline-block;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.5);margin:2px;padding:0}.plz-sw.on{outline:3px solid #ffd24d}.plz-hats button{margin:2px;padding:6px 8px;border-radius:10px;font:inherit;font-size:.8em}.plz-hats button.on{outline:3px solid #ffd24d}";
         document.head.appendChild(st);
@@ -178,9 +179,18 @@
     function spawnAtGate(w, text){ w.x = GATE.x; w.y = GATE.y + (Math.random() * 14 - 7); w.alpha = reduce() ? 1 : 0; w.face = 1; w.tx = X0 + 20 + Math.random() * 120; w.ty = Y0 + Math.random() * (Y1 - Y0); w.wait = 0; w.bub = {text, until: P.t + 3.2}; w.spark = reduce() ? 0 : 1; P.ws.push(w); }
 
     function can(i){ const s = PBG.sv(); return !s.met[i] ? "new" : (s.again && s.again[i] !== PBG.dayNo() ? "again" : false); }
+    const PLZ_SHOW = 3;   // 人は 3人まで ならべ、のこりは「＋」ボタンで 表に ひらく（よこはみだし なし）
     function chipsHtml(){
-        const ws = P.ws.filter((w) => !w.me).slice().reverse().slice(0, 16);
-        return ws.map((w) => '<button type="button" class="button-secondary' + ((w.npc && can(w.id)) || (w.real && w.real.seen === false) ? " new" : "") + '" data-t="pbg:pl_sel" data-k="' + w.key + '">' + (w.npc ? w.npc.emo : "👤") + " " + esc(w.name) + ((w.npc && can(w.id)) ? " ❗" : "") + '</button>').join("");
+        const ws = P.ws.filter((w) => !w.me).slice().reverse().slice(0, 30), isNew = (w) => (w.npc && can(w.id)) || (w.real && w.real.seen === false);
+        const head = ws.slice(0, PLZ_SHOW), rest = ws.slice(PLZ_SHOW);
+        let h = head.map((w) => '<button type="button" class="button-secondary' + (isNew(w) ? " new" : "") + '" data-t="pbg:pl_sel" data-k="' + w.key + '">' + (w.npc ? w.npc.emo : "👤") + " " + esc(w.name) + ((w.npc && can(w.id)) ? " ❗" : "") + '</button>').join("");
+        if(rest.length){
+            const open = !!P.more;
+            h += '<button type="button" class="button-secondary more" data-t="pbg:pl_more" aria-expanded="' + open + '">' + (open ? "－ " + T(["とじる", "Close", "收起", "닫기"]) : "＋ " + rest.length + T(["人", " more", "人", "명"])) + '</button>';
+            if(open) h += '<table class="plz-tbl"><thead><tr><th></th><th>' + T(["なまえ", "Name", "名字", "이름"]) + '</th><th></th></tr></thead><tbody>' +
+                rest.map((w) => '<tr' + (isNew(w) ? ' class="new"' : "") + '><td>' + (w.npc ? w.npc.emo : "👤") + '</td><td>' + esc(w.name) + ((w.npc && can(w.id)) ? " ❗" : "") + '</td><td><button type="button" class="button-secondary" data-t="pbg:pl_sel" data-k="' + w.key + '">' + T(["えらぶ", "Pick", "选择", "선택"]) + '</button></td></tr>').join("") + '</tbody></table>';
+        }
+        return h;
     }
     function shelfHtml(){
         const s = PBG.sv(), f = FEAT.map((id) => PBG.games.findIndex((g) => g.id === id)).filter((i) => i >= 0), rest = PBG.games.map((g, i) => i).filter((i) => f.indexOf(i) < 0);
@@ -224,7 +234,7 @@
         const a = document.getElementById("plzN"), b = document.getElementById("plzSub"), z = Z();
         if(a) a.textContent = num(P ? P.shown : totalN());
         if(b){ b.innerHTML = T(["きょう", "Today", "今天", "오늘"]) + " <b>" + (z.day === PBG.dayNo() ? z.dn : 0) + "</b>　NPC <b>" + num(z.n) + "</b>　" + T(["ほんもの", "Real", "真人", "실제"]) + " <b>" + num(realN()) + "</b>" + (typeof pbLevel === "function" ? "<br>🏘 " + esc(pbLevel(totalN())) : ""); }
-        const ch = document.getElementById("plzChips"); if(ch && P) ch.innerHTML = chipsHtml();
+        const ch = document.getElementById("plzChips"); if(ch && P){ const h = chipsHtml(); if(ch.__h !== h){ ch.__h = h; ch.innerHTML = h; } }
     }
     function banner(text, ms){ const e = document.getElementById("plzBan"); if(!e) return; e.textContent = text; e.hidden = false; clearTimeout(P && P.banT); if(P) P.banT = setTimeout(() => { e.hidden = true; }, ms || 5000); }
 
@@ -332,7 +342,7 @@
             '<div class="plz-top"><div class="plz-n"><span id="plzN">0</span><small>' + T(["人と すれちがい", "people passed", "人擦肩", "명과 스침"]) + '</small></div><div class="plz-sub" id="plzSub"></div></div>' +
             '<div class="plz-wrap"><canvas id="plzCv" width="' + W * DPR() + '" height="' + H * DPR() + '" role="img" aria-label="' + esc(T(["ひろばの ようす", "The square", "广场的样子", "광장의 모습"])) + '"></canvas><div class="plz-ban" id="plzBan" hidden></div></div>' +
             '<div class="plz-chips" id="plzChips"></div><div class="plz-card" id="plzCard"></div>' +
-            '<div class="meta" style="text-align:center">🎮 ' + T(["ゲームを えらぶと、みんなで 出口へ！（よこに スクロール）", "Pick a game — your group heads out! (scroll sideways)", "选个游戏，大家一起出发！（可左右滑动）", "게임을 고르면 모두 출발! (옆으로 스크롤)"]) + '</div>' +
+            '<div class="meta" style="text-align:center">🎮 ' + T(["ゲームを えらぶと、みんなで 出口へ！", "Pick a game — your group heads out!", "选个游戏，大家一起出发！", "게임을 고르면 모두 출발!"]) + '</div>' +
             '<div class="plz-shelf" id="plzShelf">' + shelfHtml() + '</div>' +
             '<div class="row"><button type="button" class="button-secondary" data-t="pbg:pl_all">👋 ' + T(["みんなに あいさつ", "Greet everyone", "向大家打招呼", "모두에게 인사"]) + '</button><button type="button" class="button-secondary" data-t="pbg:menu">🎮 ' + T(["ゲームいちらん", "All games", "游戏列表", "게임 목록"]) + '</button><button type="button" class="button-secondary" data-t="pbg:npc">👥 NPC</button></div>' +
             '<div class="row"><button type="button" class="button-secondary" data-t="pbt:town">🏘 ' + T(["町のようす", "Town", "小镇", "마을"]) + '</button><button type="button" class="button-secondary" data-t="pbt:mis">🎯 ' + T(["ミッション", "Missions", "任务", "미션"]) + '</button><button type="button" class="button-secondary" data-t="pb:home">📡 ' + T(["きろく・せってい", "Log & settings", "记录·设置", "기록·설정"]) + '</button><button type="button" class="button-secondary" data-pm="close">' + T(["閉じる", "Close", "关闭", "닫기"]) + '</button></div>' +
@@ -367,6 +377,7 @@
     PBG.onReal = (list) => { if(P && document.getElementById("plzCv")) (list || []).forEach((c) => { if(!P.ws.find((w) => w.key === "r" + c.id)) P.q.push({real: c}); }); };
 
     // ---------- ボタン ----------
+    A.pl_more = () => { if(!P) return; P.more = !P.more; hud(); };
     A.pl_sel = (n, d) => { select(d.k); if(P && reduce()) draw(); };
     A.pl_hi = (n, d) => {
         const i = +d.i, p = PBG.npc(i), got = PBG.meet(i);
