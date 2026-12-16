@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const box = document.createElement("div");
             box.style.cssText = "max-width:400px;width:100%;box-sizing:border-box;padding:22px 20px;border-radius:18px;background:var(--panel,#fff);color:var(--text,#111);border:1px solid var(--line,#ccd);text-align:left";
             box.innerHTML = '<h2 style="margin:0 0 8px;font-size:18px">ログインに ' + count + '回 失敗しました</h2>' +
-                '<p style="margin:0 0 10px;line-height:1.6;font-size:14px">もう一度ログインする前に、あてはまる ものを <b>1つ えらんで</b>ください。</p>' +
+                '<p style="margin:0 0 10px;line-height:1.6;font-size:14px">もう一度ログインする前に、あてはまる ものを 1つ えらんでください。</p>' +
                 MISS_CHOICES.map((c) => '<label style="display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;margin:6px 0;border:1px solid var(--line,#ccd);border-radius:12px;font-size:16px;cursor:pointer"><input type="radio" name="missWhy" value="' + c.id + '" style="width:20px;height:20px"><span>' + c.label + '</span></label>').join("") +
                 '<textarea id="missFree" rows="3" maxlength="200" hidden placeholder="例：パスワードを 変えたことを 忘れていた など" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:inherit;font-size:16px"></textarea>' +
                 '<p id="missHint" style="margin:8px 0 0;min-height:44px;font-size:13px;line-height:1.6" aria-live="polite"></p>' +
