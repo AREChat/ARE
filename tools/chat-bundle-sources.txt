@@ -90,6 +90,7 @@ chat-misc.js
 chat-health.js
 chat-geo.js
 chat-push.js
+chat-featlock.js
 chat-comfort.js
 chat-nick.js
 chat-draw.js

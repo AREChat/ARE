@@ -491,8 +491,7 @@ body.cf-s3 .room-item small,body.cf-s3 .message-time,body.cf-s3 .meta,body.cf-s3
 body.cf-s1 .sheet,body.cf-s2 .sheet,body.cf-s3 .sheet{font-size:16px}
 body.cf-s2 .sheet,body.cf-s3 .sheet{font-size:18px}
 /* 高コントラスト */
-body.cf-hc{--bg:#000;--panel:#000;--panel2:#161616;--line:#fff;--text:#fff;--muted:#e8e8e8;--accent:#ffe14d;--accent2:#0b57d0;--danger:#ff8a8a;--success:#7dffc4}
-body.cf-hc .sidebar{background:#000}
+body.cf-hc{--line:#fff;--text:#fff;--muted:#e8e8e8;--accent:#ffe14d;--accent2:#0b57d0;--danger:#ff8a8a;--success:#7dffc4}
 body.cf-hc .bubble{border-width:2px;border-color:#fff}
 body.cf-hc .message-row.own .bubble{background:#0a2a7a;border-color:#fff}
 body.cf-hc .button-secondary,body.cf-hc .tool-button,body.cf-hc .cf-chip{border-color:#fff}

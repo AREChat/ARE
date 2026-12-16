@@ -112,7 +112,10 @@ function pushBarPaint(){
     try{ st = state.user ? pushState() : "on"; }catch(_e){ st = "on"; }
     let optout = false, hushed = false;
     try{ optout = !!(state.user && localStorage.getItem("are_push_optout_" + state.user.id)); hushed = Date.now() - Number(localStorage.getItem("are_pushbar_hush") || 0) < 3 * 86400000; }catch(_e){}
-    if(st === "on" || optout || hushed || st === "unsupported"){ if(bar) bar.remove(); return; }
+    // 許可ずみなのに登録だけ まだのとき（更新のあと など）は、「オンにしますか？」を出さず、裏で自動で登録する
+    const quietGrant = st === "off" && !optout && typeof Notification !== "undefined" && Notification.permission === "granted" && pushAutoTried < 3;
+    if(quietGrant) pushAutoOn();
+    if(st === "on" || optout || hushed || st === "unsupported" || quietGrant){ if(bar) bar.remove(); return; }
     const text = {off:"🔔 通知がオフです。オンにすると、閉じていても新着・着信が届きます。", denied:"⛔ 通知がブロックされています。直さないと、新着・着信が届きません。", "need-install":"📲 iPhone / iPad は「ホーム画面に追加」すると通知が届きます。"}[st] || "";
     const btn = {off:"オンにする", denied:"なおし方", "need-install":"やり方"}[st] || "設定";
     if(!bar){
