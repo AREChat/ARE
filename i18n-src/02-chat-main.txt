@@ -186,7 +186,7 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 📨 管理者に オフを申請する || 📨 Ask the administrator to turn it off || 📨 向管理员申请关闭 || 📨 관리자에게 끄기 신청하기
 閉じる || Close || 关闭 || 닫기
 機能の一覧 || List of features || 功能列表 || 기능 목록
-管理者は 自由に オン／オフできます || Administrators can freely turn it on or off || 管理员可自由开关 || 관리자는 자유롭게 켜고 끌 수 있어요
+管理者・家族は 申告なしで 自由に オン／オフできます || Administrators and family can freely turn features on or off without a request || 管理员和家人无需申报即可自由开关 || 관리자・가족은 신청 없이 자유롭게 켜고 끌 수 있어요
 ✅ オフが 承認されています（オフにできます） || ✅ Turning off is approved (you can turn it off) || ✅ 已批准关闭（可以关闭） || ✅ 끄기가 승인됐어요（끌 수 있어요）
 ⏳ オフを 申請中 || ⏳ Off request pending || ⏳ 关闭申请审核中 || ⏳ 끄기 신청 중
 🚫 却下（オンのまま） || 🚫 Rejected (stays on) || 🚫 已驳回（保持开启） || 🚫 거절됨（켜진 채로）
@@ -222,7 +222,7 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 承認しました（本人は オフにできます）。 || Approved (the user can turn it off). || 已批准（本人可以关闭）。 || 승인했어요（본인이 끌 수 있어요）.
 却下しました（オンのままです）。 || Rejected (stays on). || 已驳回（保持开启）。 || 거절했어요（켜진 채로예요）.
 機能のオン・オフ（申告） || Feature on/off (request) || 功能开关（申报） || 기능 켜기/끄기（신청）
-すべての機能は常にオン。オフにしたいときは管理者に申告します || All features are always on. Ask the administrator to turn one off. || 所有功能始终开启。想关闭时请向管理员申报 || 모든 기능은 항상 켜짐. 끄고 싶으면 관리자에게 신청해요
+すべての機能は常にオン。オフにしたいときは管理者に申告します || All features are always on. Ask the administrator to turn them off. || 所有功能始终开启。想关闭时请向管理员申报 || 모든 기능은 항상 켜짐. 끄고 싶으면 관리자에게 신청해요
 機能オフ申請 || Feature-off requests || 功能关闭申请 || 기능 끄기 신청
 着信を受ける || Receive calls || 接听来电 || 착신 받기
 動画リンクの自動再生 || Auto-play video links || 视频链接自动播放 || 동영상 링크 자동 재생
@@ -235,3 +235,12 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 雨・雪の日の朝のお知らせ || Morning notice on rainy or snowy days || 雨雪天早晨提醒 || 비·눈 오는 날 아침 알림
 電車の遅れ・運転の乱れのお知らせ || Notice of train delays and disruptions || 电车延误・运行紊乱提醒 || 전철 지연・운행 차질 알림
 週刊ダイジェストのお知らせ || Weekly digest notice || 每周摘要提醒 || 주간 다이제스트 알림
+ユーザーが「すべての機能を オフにしたい」と まとめて申告したものです。承認すると、そのユーザーだけ オフにできます。 || Requests from users who want to turn all features off at once. If approved, only that user can turn them off. || 这是用户申报“想一次性关闭全部功能”的申请。批准后，仅该用户可以关闭。 || 사용자가 「모든 기능을 끄고 싶어요」라고 한꺼번에 신청한 내용이에요. 승인하면 그 사용자만 끌 수 있어요.
+すべての機能 || All features || 全部功能 || 모든 기능
+対象の機能 || Features covered || 涉及的功能 || 대상 기능
+いま：すべての機能が オン || Now: all features are on || 当前：全部功能已开启 || 지금: 모든 기능이 켜져 있어요
+いま：オフの機能があります || Now: some features are off || 当前：有已关闭的功能 || 지금: 꺼진 기능이 있어요
+⏻ すべての機能を オフにする || ⏻ Turn off all features || ⏻ 关闭全部功能 || ⏻ 모든 기능 끄기
+⏻ すべての機能を オンにする || ⏻ Turn on all features || ⏻ 开启全部功能 || ⏻ 모든 기능 켜기
+📨 管理者に すべての機能の オフを申請する || 📨 Ask the administrator to turn off all features || 📨 向管理员申请关闭全部功能 || 📨 관리자에게 모든 기능 끄기를 신청하기
+すべての機能は 常にオンです。オフにしたいときは、管理者に まとめて申告します（承認された人だけ、まとめてオフにできます）。 || All features are always on. To turn them off, ask the administrator for all of them at once (only approved users can turn them all off). || 所有功能始终开启。想关闭时请向管理员一并申报（仅获批准的人可以一次性关闭）。 || 모든 기능은 항상 켜져 있어요. 끄고 싶을 때는 관리자에게 한꺼번에 신청해요（승인된 사람만 한꺼번에 끌 수 있어요）.

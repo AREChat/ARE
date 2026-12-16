@@ -44,7 +44,7 @@ function openPrefs(){
         '<label><input type="checkbox" data-t="pf:eco"' + (eco ? " checked" : "") + '> 省データ・省電力モード<small class="meta" style="display:block">アニメーションを止め、動画・音声を再生するまで読み込まないようにします。</small></label>' +
         '<label>言語 / Language / 语言 / 언어<select class="status-select" data-t="pf:lang">' + [["ja","日本語"],["en","English"],["zh","中文（简体）"],["ko","한국어"]].map((p) => '<option value="' + p[0] + '"' + (lang === p[0] ? " selected" : "") + '>' + p[1] + '</option>').join("") + '</select></label>' +
         '<div class="meta">日本語 / English / 中文 / 한국어 に対応しています。チャットで やりとりした 文章そのものは 翻訳されません（🌐 翻訳ボタンで 1 通ずつ翻訳できます）。</div>' +
-        '<label><input type="checkbox" data-t="pf:install"' + (showInstall ? " checked" : "") + '> 📲 アプリ化ボタンをチャットの上のバーに表示<small class="meta" style="display:block">オフにしても「その他」からはいつでもアプリ化できます。</small></label>' + toolClose());
+        toolClose());
 }
 
 function onPrefsAction(action, node){

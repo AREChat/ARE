@@ -197,7 +197,7 @@ function maPaint(){
     side.innerHTML = teach + '<hr class="sep"><b>覚えていること（' + m.facts.length + '件）</b>' +
         (m.facts.length ? m.facts.slice(0, 30).map((f) => '<div class="admin-card"><b>' + escapeHtml(f.q) + '</b><div>' + escapeHtml(f.a) + '</div><div class="row" style="justify-content:flex-start"><button type="button" class="button-secondary" data-t="myai:forget" data-id="' + escapeHtml(f.id) + '">忘れさせる</button></div></div>').join("") + (m.facts.length > 30 ? '<div class="meta">ほか' + (m.facts.length - 30) + '件</div>' : "") : '<div class="meta">まだありません。</div>') +
         '<hr class="sep"><b>会話から学ぶ</b><div class="meta">あなたの過去のチャットから「相手がこう言ったら、自分はこう返した」を集めます（' + m.hist.length + '組を記憶中' + (m.learnedAt ? "・最終 " + new Date(m.learnedAt).toLocaleString("ja-JP") : "") + '）。この端末の中だけで処理します。</div>' +
-        '<div class="row"><button type="button" class="button-secondary" data-t="myai:history">会話から学ぶ</button><button type="button" class="button-secondary" data-t="myai:smart">返信候補に使う：' + (m.smart ? "オン" : "オフ") + '</button></div>' +
+        '<div class="row"><button type="button" class="button-secondary" data-t="myai:history">会話から学ぶ</button></div>' +
         '<hr class="sep"><b>書き出し／読み込み</b><textarea id="maIo" rows="3" placeholder="書き出すとここに表示。読み込むときはここに貼り付け"></textarea><div class="row"><button type="button" class="button-secondary" data-t="myai:export">書き出す</button><button type="button" class="button-secondary" data-t="myai:import">読み込む（追加）</button></div>';
     const t = $("maTeach"); if(t) t.focus();
 }

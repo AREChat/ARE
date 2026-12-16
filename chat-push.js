@@ -259,7 +259,6 @@ function openPushSettings(){
             ? (feat.push.offPermit ? '<button type="button" data-t="push:off">通知をオフにする（管理者の許可ずみ・1回だけ）</button>' : '') + '<button type="button" class="button-secondary" data-t="push:test">テスト通知</button>'
             : '<button type="button" data-t="push:on"' + (st === "unsupported" || st === "denied" ? " disabled" : "") + '>通知をオンにする</button>') + '</div>' +
         (st === "on" ? '<div class="meta">' + (feat.push.offPermit ? '管理者が、通知をオフにすることを許可しています。上のボタンで、1回だけオフにできます。' : '通知は、一度オンにすると、自分ではオフにできません。オフにしたいときは、管理者に申告してください。管理者が許可すると、ここに「通知をオフにする」ボタンが出ます。') + '</div>' : '') +
-        (typeof alMuted === "function" && alMuted() ? '' : '<label class="row" style="gap:8px"><input type="checkbox" data-t="push:vib"' + (typeof alVibOn === "function" && alVibOn() ? " checked" : "") + '> 通知・着信で バイブ（強）を 鳴らす（はじめから オン）</label>') +
         '<h4 style="margin:12px 0 4px">ホーム画面に追加</h4>' + install +
         '<h4 style="margin:12px 0 4px">ミュート中のチャット</h4>' +
         (muted.length ? muted.map((id) => '<div class="row"><span>🔕 ' + escapeHtml(roomNameById(id)) + '</span><button type="button" class="button-secondary" data-t="push:unmute" data-room="' + escapeHtml(id) + '">再開</button></div>').join("") : '<div class="meta">ありません（チャット画面の 🔔 で切り替えます）</div>') +
