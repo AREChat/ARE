@@ -177,3 +177,61 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 📷 ここに落とすと 投稿に入ります || 📷 Drop here to add to your post || 📷 放在这里即可加入帖子 || 📷 여기에 놓으면 게시글에 들어가요
 💬 ここに落とすと 送る前の確認が出ます || 💬 Drop here to review before sending || 💬 放在这里，发送前会先确认 || 💬 여기에 놓으면 보내기 전에 확인이 떠요
 ここには入れられません。チャット・投稿・ストーリーの画面に ドラッグしてください。 || Files can't be dropped here. Drag them onto the chat, post or story screen. || 这里无法放入文件。请拖到聊天、帖子或快拍界面。 || 여기에는 넣을 수 없어요. 채팅·게시글·스토리 화면으로 끌어다 놓아 주세요.
+🔒 「{f}」は 常にオンです || 🔒 "{f}" is always on || 🔒 “{f}”始终开启 || 🔒 "{f}" 기능은 항상 켜져 있어요
+すべての機能は、はじめから 常にオンになっています。オフにしたいときは、管理者に申告してください（管理者が承認すると、オフにできます）。 || All features are always on from the start. To turn one off, ask the administrator (once approved, you can turn it off). || 所有功能默认始终开启。想关闭时请向管理员申报（管理员批准后即可关闭）。 || 모든 기능은 처음부터 항상 켜져 있어요. 끄고 싶을 때는 관리자에게 신청해 주세요（관리자가 승인하면 끌 수 있어요）.
+⏳ 申請ずみです。管理者の返事を まっています。 || ⏳ Already requested. Waiting for the administrator's reply. || ⏳ 已申请，正在等待管理员答复。 || ⏳ 신청했어요. 관리자의 답을 기다리는 중이에요.
+🚫 前回は 却下されました。もういちど 申請できます。 || 🚫 Rejected last time. You can request again. || 🚫 上次被驳回了。可以再次申请。 || 🚫 지난번에는 거절됐어요. 다시 신청할 수 있어요.
+オフの申請は、まだ 出していません。 || You haven't requested to turn this off yet. || 尚未提交关闭申请。 || 아직 끄기 신청을 하지 않았어요.
+理由（かんたんに・200文字まで） || Reason (brief, up to 200 characters) || 理由（简单写，最多200字） || 이유（간단히, 200자까지）
+📨 管理者に オフを申請する || 📨 Ask the administrator to turn it off || 📨 向管理员申请关闭 || 📨 관리자에게 끄기 신청하기
+閉じる || Close || 关闭 || 닫기
+機能の一覧 || List of features || 功能列表 || 기능 목록
+管理者は 自由に オン／オフできます || Administrators can freely turn it on or off || 管理员可自由开关 || 관리자는 자유롭게 켜고 끌 수 있어요
+✅ オフが 承認されています（オフにできます） || ✅ Turning off is approved (you can turn it off) || ✅ 已批准关闭（可以关闭） || ✅ 끄기가 승인됐어요（끌 수 있어요）
+⏳ オフを 申請中 || ⏳ Off request pending || ⏳ 关闭申请审核中 || ⏳ 끄기 신청 중
+🚫 却下（オンのまま） || 🚫 Rejected (stays on) || 🚫 已驳回（保持开启） || 🚫 거절됨（켜진 채로）
+常にオン || Always on || 始终开启 || 항상 켜짐
+いま：{s}　／　{n} || Now: {s}　/　{n} || 当前：{s}　/　{n} || 지금: {s}　/　{n}
+オン || On || 开 || 켜짐
+オフ || Off || 关 || 꺼짐
+オフにしたい（管理者に申告） || I want to turn it off (ask the administrator) || 我想关闭（向管理员申报） || 끄고 싶어요（관리자에게 신청）
+🔒 機能のオン・オフ（申告） || 🔒 Feature on/off (request) || 🔒 功能开关（申报） || 🔒 기능 켜기/끄기（신청）
+すべての機能は 常にオンです。オフにしたい機能は、管理者に申告して、承認されたものだけ オフにできます。 || All features are always on. Ask the administrator to turn one off; only approved ones can be turned off. || 所有功能始终开启。想关闭的功能请向管理员申报，仅获批准的可以关闭。 || 모든 기능은 항상 켜져 있어요. 끄고 싶은 기능은 관리자에게 신청하고, 승인된 것만 끌 수 있어요.
+すでに 承認されています。オフにできます。 || Already approved. You can turn it off. || 已获批准，可以关闭。 || 이미 승인됐어요. 끌 수 있어요.
+申請しました。管理者の返事を おまちください。 || Request sent. Please wait for the administrator's reply. || 已提交申请，请等待管理员答复。 || 신청했어요. 관리자의 답을 기다려 주세요.
+この機能は 準備中です（サーバー側の準備ができていません）。 || This feature is being prepared (the server isn't ready yet). || 此功能准备中（服务器尚未就绪）。 || 이 기능은 준비 중이에요（서버 준비가 아직이에요）.
+ユーザー || User || 用户 || 사용자
+理由：{r} || Reason: {r} || 理由：{r} || 이유: {r}
+✅ 承認ずみ（本人は オフにできます） || ✅ Approved (the user can turn it off) || ✅ 已批准（本人可以关闭） || ✅ 승인됨（본인이 끌 수 있어요）
+🚫 却下ずみ（オンのまま） || 🚫 Rejected (stays on) || 🚫 已驳回（保持开启） || 🚫 거절됨（켜진 채로）
+承認する || Approve || 批准 || 승인하기
+取り消す（却下） || Revoke (reject) || 撤销（驳回） || 취소하기（거절）
+却下する || Reject || 驳回 || 거절하기
+🔁 自分（管理者）の機能スイッチ || 🔁 My (administrator) feature switches || 🔁 我（管理员）的功能开关 || 🔁 내（관리자） 기능 스위치
+管理者は、自分のスイッチを いつでも 自由にオン／オフできます。いまは {s}。ボタンを押すと、自分の全スイッチを いっぺんに 切りかえます。 || Administrators can freely switch their own switches on or off. Currently: {s}. Press the button to flip all of your switches at once. || 管理员可随时自由开关自己的开关。当前：{s}。按下按钮会一次性切换自己的全部开关。 || 관리자는 자기 스위치를 언제든 자유롭게 켜고 끌 수 있어요. 지금은 {s}. 버튼을 누르면 내 스위치를 한꺼번에 바꿔요.
+すべて オン || All on || 全部开启 || 모두 켜짐
+オフの機能があります || Some features are off || 有已关闭的功能 || 꺼진 기능이 있어요
+⏻ 自分の全機能を オフにする || ⏻ Turn off all my features || ⏻ 关闭我的全部功能 || ⏻ 내 모든 기능 끄기
+⏻ 自分の全機能を オンにする || ⏻ Turn on all my features || ⏻ 开启我的全部功能 || ⏻ 내 모든 기능 켜기
+📨 オフ申請（承認待ち {n}件） || 📨 Off requests ({n} pending) || 📨 关闭申请（待批准 {n} 件） || 📨 끄기 신청（승인 대기 {n}건）
+ユーザーが「この機能をオフにしたい」と申告したものです。承認すると、そのユーザーだけ その機能を オフにできます。 || Requests from users who want to turn a feature off. If approved, only that user can turn it off. || 这是用户申报“想关闭此功能”的申请。批准后，仅该用户可以关闭此功能。 || 사용자가 「이 기능을 끄고 싶어요」라고 신청한 내용이에요. 승인하면 그 사용자만 기능을 끌 수 있어요.
+承認待ちの申請は ありません。 || No pending requests. || 没有待批准的申请。 || 승인 대기 중인 신청이 없어요.
+これまでの 判断 || Past decisions || 以往的处理 || 지금까지의 판단
+自分の全機能を オンにしました。 || All your features are on. || 已开启你的全部功能。 || 내 모든 기능을 켰어요.
+自分の全機能を オフにしました。 || All your features are off. || 已关闭你的全部功能。 || 내 모든 기능을 껐어요.
+承認しました（本人は オフにできます）。 || Approved (the user can turn it off). || 已批准（本人可以关闭）。 || 승인했어요（본인이 끌 수 있어요）.
+却下しました（オンのままです）。 || Rejected (stays on). || 已驳回（保持开启）。 || 거절했어요（켜진 채로예요）.
+機能のオン・オフ（申告） || Feature on/off (request) || 功能开关（申报） || 기능 켜기/끄기（신청）
+すべての機能は常にオン。オフにしたいときは管理者に申告します || All features are always on. Ask the administrator to turn one off. || 所有功能始终开启。想关闭时请向管理员申报 || 모든 기능은 항상 켜짐. 끄고 싶으면 관리자에게 신청해요
+機能オフ申請 || Feature-off requests || 功能关闭申请 || 기능 끄기 신청
+着信を受ける || Receive calls || 接听来电 || 착신 받기
+動画リンクの自動再生 || Auto-play video links || 视频链接自动播放 || 동영상 링크 자동 재생
+ファイルのプレビュー || File preview || 文件预览 || 파일 미리보기
+通知・着信のバイブ || Vibration for notifications and calls || 通知・来电震动 || 알림・착신 진동
+スマート返信（返信の候補） || Smart replies (suggested replies) || 智能回复（回复建议） || 스마트 답장（답장 후보）
+予測変換 || Predictive text || 输入联想 || 예측 변환
+検索履歴を予測変換に使う || Use search history for predictive text || 将搜索记录用于输入联想 || 검색 기록을 예측 변환에 사용
+アプリ化ボタンの表示 || Show the install-app button || 显示安装应用按钮 || 앱 설치 버튼 표시
+雨・雪の日の朝のお知らせ || Morning notice on rainy or snowy days || 雨雪天早晨提醒 || 비·눈 오는 날 아침 알림
+電車の遅れ・運転の乱れのお知らせ || Notice of train delays and disruptions || 电车延误・运行紊乱提醒 || 전철 지연・운행 차질 알림
+週刊ダイジェストのお知らせ || Weekly digest notice || 每周摘要提醒 || 주간 다이제스트 알림
