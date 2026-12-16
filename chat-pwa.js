@@ -63,11 +63,8 @@ function openPwaTools(){
     const hours = []; for(let h = 5; h <= 12; h++) hours.push('<option value="' + h + '"' + (h === st.hour ? " selected" : "") + ">" + h + "時</option>");
     openSheet(toolHead("📲 アプリの便利機能", "ホーム画面に入れたアプリで、より便利に使えます。サーバーは ふやしません（無料の範囲です）。") +
         '<div class="admin-card"><b>🌧 天気のお知らせ</b>' +
-        '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="pw:weather"' + (st.weather ? " checked" : "") + '> 雨・雪の日の朝に 知らせる</label>' +
         '<div class="row" style="flex-wrap:wrap;justify-content:flex-start"><select id="pwPref" data-t="pw:pref" aria-label="地域">' + PW_PREFS.map((n, i) => '<option value="' + (i + 1) + '"' + (String(i + 1) === String(st.pref) ? " selected" : "") + ">" + n + "</option>").join("") + '</select>' +
         '<select id="pwHour" data-t="pw:hour" aria-label="時刻">' + hours.join("") + '</select><span class="meta">以降に 1日1回（降水確率 60%以上 または 雪）</span></div></div>' +
-        '<div class="admin-card"><b>🚃 電車のお知らせ（都営）</b>' +
-        '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="pw:transit"' + (st.transit ? " checked" : "") + '> 遅れ・運転の乱れが あったら 知らせる</label></div>' +
         '<div class="meta" id="pwNote">' + pwNoteHtml(perm) + '</div>' +
         '<div class="admin-card"><b>🪟 ミニ画面</b><div class="meta">未読の数・天気・今日の1問の入口だけの、小さな画面です。小さなウィンドウや 分割画面に 置いておけます。</div><div class="row"><button type="button" class="button" data-t="pw:mini">ミニ画面を ひらく</button></div></div>' +
         '<div class="admin-card"><b>📤 ほかのアプリから 共有で受けとる</b><div class="meta">写真・文章・リンクを、ほかのアプリの「共有」メニューで「ARE」を えらぶと、投稿かチャットに 入れられます（Android の Chrome・Edge で ホーム画面に 入れたアプリ。iPhone では まだ 使えません）。</div></div>' +

@@ -385,7 +385,6 @@ function dgPaint(){
         '<div class="admin-card"><b>よく話したチャット</b>' + (g.rooms.length ? g.rooms.map((r, i) => '<div>' + (i + 1) + '. ' + escapeHtml(r.name) + '　<span class="meta">' + r.n + ' 件</span></div>').join("") : '<div class="meta">この1週間は、まだ ありません。</div>') +
         '<div class="meta">' + g.rooms7 + ' 個のチャットで やりとりしました' + (g.peak !== null ? '。いちばん多い時間帯は ' + g.peak + ' 時ごろ' : "") + '</div></div>' +
         '<div class="admin-card">📷 写真：送った <b>' + g.imgSent + '</b>・受けとった <b>' + g.imgRecv + '</b><br>✏️ ひとこと日記：<b>' + g.diaryDays + '</b> / 7 日' + (g.avgMood !== null ? '　気分の平均 <b>' + g.avgMood.toFixed(1) + '</b> ' + OL_MOODS[Math.round(g.avgMood)] : "") + '</div>' +
-        '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="dg:notify"' + (off ? "" : " checked") + '> 新しい週のはじめに、開いたとき お知らせする</label>' +
         '<div class="row" style="flex-wrap:wrap"><button type="button" class="button-secondary" data-t="dg:copy">コピー</button><button type="button" class="button-secondary" data-t="dg:refresh">もう一度 集計する</button></div>' +
         '<div class="meta">送受信の件数は、いま見られるメッセージの数です（自動で消えたものや、消したものは入りません）。</div>';
 }
