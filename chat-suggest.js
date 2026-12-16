@@ -202,8 +202,6 @@ function sgRenderMain(filter){
     const q = typeof filter === "string" ? filter : "";
     const impList = Object.keys(d.imp).filter((p) => !q || p.toLowerCase().includes(q.toLowerCase())).sort((a, b) => d.imp[b] - d.imp[a]).slice(0, 40);
     openSheet(toolHead("⌨️ 予測変換（自分専用）", "メッセージを打つとき、入力欄の上に 続きの候補を出します。ぜんぶ この端末の中だけです。") +
-        '<label class="me-toggle"><input type="checkbox" id="sgOn"' + (d.on ? " checked" : "") + '> 予測変換を つかう（オフにすると 覚えも 出しも しません）</label>' +
-        '<label class="me-toggle"><input type="checkbox" id="sgUseImp"' + (d.useImp ? " checked" : "") + '> 取り込んだ検索履歴も 候補に つかう</label>' +
         '<div class="meta">覚えた言葉：自分が送った分 ' + nOwn + ' 件／取り込んだ検索 ' + nImp + ' 件。候補を 長押し（パソコンは 右クリック）しても 消せます。</div>' +
         '<div class="admin-card"><b>🔎 検索履歴を 取り込む</b><div class="meta">ブラウザの履歴そのものは 読めないので、Google の「データ エクスポート（Takeout）」で 自分の検索履歴を ダウンロードして、そのファイルを ここで選びます（JSON・HTML・文字ファイル）。ファイルは この端末の中で読むだけで、どこにも 送られません。<br>手順：takeout.google.com → 「マイ アクティビティ」だけ選ぶ（検索・YouTube）→ 形式は JSON → ダウンロードして 解凍 → 「MyActivity.json」を 選ぶ。</div>' +
         '<input type="file" id="sgFile" accept=".json,.html,.htm,.txt,.csv" multiple></div>' +
