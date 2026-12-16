@@ -106,6 +106,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .schedule-panel input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}
 .schedule-list{flex-basis:100%;font-size:12px}.sched-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0}
 .admin-panel{position:fixed;inset:0;z-index:30;background:#0b1020;display:flex;flex-direction:column}
+.admin-x{margin-left:auto;min-width:40px;padding:6px 10px;font-size:18px;line-height:1}
 .admin-panel>header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .admin-note{flex:1;color:var(--muted);font-size:12px}
 .admin-panel [data-admin-view].active{border-color:var(--accent);color:var(--accent)}
