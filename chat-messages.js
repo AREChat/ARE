@@ -23,6 +23,18 @@ async function onMessageAction(event){
         }catch(error){ button.disabled = false; setStatus(featError(error),"error"); }
         return;
     }
+    if(act === "show-readers"){
+        if(!feat.isAdmin) return;
+        const rd = groupReadersOf(message);
+        const miss = rd.map((r) => r.user_id).filter((u) => u !== state.user.id && !feat.known.has(u));
+        if(miss.length){ try{ const pr = await requireClient().from(TABLES.profiles).select("*").in("id",miss); (pr.data || []).forEach((p) => feat.known.set(p.id,p)); }catch(_e){} }
+        const names = rd.map((r) => {
+            const p = r.user_id === state.user.id ? state.profile : feat.known.get(r.user_id);
+            return escapeHtml(p ? profileDisplayName(p) : "ユーザー");
+        });
+        openSheet('<h3 style="margin:0">既読 ' + names.length + '</h3><div class="meta">' + escapeHtml(T("このメッセージを読んだ人")) + '</div><div class="admin-card">' + (names.length ? names.join("<br>") : "") + '</div>');
+        return;
+    }
     if(message.sender_id !== state.user.id) return;
 
     if(act === "edit"){

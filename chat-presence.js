@@ -158,7 +158,17 @@ async function loadPartnerRead(){
     const result = await requireClient().rpc("get_room_reads",{p_room_id:roomId});
     if(result.error || state.currentRoom?.id !== roomId) return;
     const times = (result.data || []).map((row) => new Date(row.last_read_at).getTime()).filter(Number.isFinite).sort();
-    const key = times.join(",");
+    let key = times.join(",");
+    let adminKey = "";
+    if(feat.isAdmin && state.currentRoom.is_group){
+        try{
+            const ar = await requireClient().rpc("admin_get_room_reads",{p_room_id:roomId});
+            if(!ar.error && Array.isArray(ar.data) && state.currentRoom?.id === roomId){
+                adminKey = ar.data.map((r) => r.user_id + ":" + r.last_read_at).sort().join(",");
+                if(adminKey !== feat.adminReadKey){ feat.adminReadKey = adminKey; feat.adminReads = ar.data; key += "|" + adminKey; }
+            }
+        }catch(_e){ /* 取れなかったときは ふだんの表示 */ }
+    }
     if(key !== feat.readKey){ feat.readKey = key; feat.readTimes = times; if(feat.editingId === null) renderMessages(false); }
 }
 
