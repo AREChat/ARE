@@ -872,7 +872,7 @@ async function selectRoom(room,partner){
     state.currentPartner = partner || room.partner || null;
     state.messages = []; feat.histFrom = null;
     if(typeof runRoomHooks === "function") runRoomHooks();
-    feat.partnerReadAt = null; feat.readTimes = []; feat.readKey = ""; feat.pending = new Set(); feat.editingId = null; feat.msgSelect = new Set(); el.schedulePanel.hidden = true;
+    feat.partnerReadAt = null; feat.readTimes = []; feat.readKey = ""; feat.adminReads = null; feat.adminReadKey = ""; feat.pending = new Set(); feat.editingId = null; feat.msgSelect = new Set(); el.schedulePanel.hidden = true;
 
     const name = room.is_group ? (room.name || "グループ") : profileDisplayName(state.currentPartner);
     el.chatTitle.textContent = name;
@@ -1075,6 +1075,11 @@ function flushDeferredRender(){
     }, 400);
 }
 
+// 管理者用：このメッセージを（送った人以外で）読んだ人の一覧（サーバーの admin_get_room_reads の答えから）
+function groupReadersOf(message){
+    const created = new Date(message.created_at).getTime();
+    return (feat.adminReads || []).filter((r) => r && r.user_id !== message.sender_id && r.user_id !== state.user.id && r.last_read_at && new Date(r.last_read_at).getTime() >= created);
+}
 // グループを作った人の表示：管理者なら「管理者が作成しました」、ユーザーなら「（ユーザー名）が作成しました」
 function groupCreatedNoticeHtml(room){
     try{
@@ -1126,7 +1131,13 @@ function renderMessages(scrollToBottom, onlyIfChanged){
         let meta = escapeHtml(formatDate(message.created_at));
         if(message.edited_at) meta += " ・編集済み";
         if(message.is_auto_reply) meta += " ・自動応答";
-        if(own){
+        const adminReadRows = (feat.isAdmin && state.currentRoom?.is_group && Array.isArray(feat.adminReads)) ? feat.adminReads : null;
+        if(adminReadRows){
+            // 管理者：グループでは「既読 N」をタップすると、既読をつけた人の名前が見える
+            const n = groupReadersOf(message).length;
+            if(n > 0) meta += ' ・<button type="button" class="read-link" data-act="show-readers" data-id="' + id + '">既読 ' + n + '</button>';
+            else if(own) meta += " ・送信済み";
+        }else if(own){
             const created = new Date(message.created_at).getTime();
             const readers = feat.readTimes.filter((t) => t >= created).length;
             meta += readers > 0 ? (state.currentRoom?.is_group ? " ・既読 " + readers : " ・既読") : " ・送信済み";
