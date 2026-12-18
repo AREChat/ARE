@@ -139,7 +139,8 @@ function openComfort(){
         '<label>文字の大きさ</label><div class="row" style="justify-content:flex-start">' + CF_SIZES.map((n, i) =>
             '<button type="button" class="' + (cf.a11y.size === i ? "" : "button-secondary") + '" data-t="a11y:size" data-i="' + i + '" aria-pressed="' + (cf.a11y.size === i) + '">' + n + '</button>').join("") + '</div>' +
         '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="a11y:hc"' + (cf.a11y.hc ? " checked" : "") + '> 高コントラスト（文字と背景をはっきり）</label>' +
-        '<label>読み上げの速さ（メッセージの「🔊」で使います）</label><div class="row" style="justify-content:flex-start">' +
+        '<div class="meta">' + T("📢 新しく届いたメッセージ（開いているチャット）は、自動で読み上げます。オフにしたいときは、「その他」の「機能オフ申告」から 管理者に申告します。") + '</div>' +
+        '<label>読み上げの速さ（自動読み上げと、メッセージの「🔊」で使います）</label><div class="row" style="justify-content:flex-start">' +
         [[0.8, "ゆっくり"], [1, "ふつう"], [1.25, "はやい"]].map((r) => '<button type="button" class="' + (cf.a11y.rate === r[0] ? "" : "button-secondary") + '" data-t="a11y:rate" data-v="' + r[0] + '">' + r[1] + '</button>').join("") +
         '<button type="button" class="button-secondary" data-t="a11y:test"' + (speakSupported() ? "" : " disabled") + '>▶ 試し聞き</button></div>' +
         (speakSupported() ? "" : '<div class="meta">このブラウザは読み上げに対応していません。</div>') +

@@ -8,10 +8,13 @@
 // ・管理者は、自分のスイッチを いつでも自由に オン／オフできます（管理者画面の「機能オフ申請」に、全部を 切りかえるボタン）。
 // ・サーバー側：sql/feature_lock_v1.sql（feature_off_requests。一括申請は feature_key = 'all'）。
 //   通知の オン／オフは これとは別に、これまでどおり 管理者の許可（push_off_permits）が いります。
-// ・対象にしていないもの：見た目を変えるもの（やさしい表示・高コントラスト）、位置情報の共有、確認なしで すぐ送る、
-//   パスワード表示、省データモード。「オンにすると 危ない・ふつうは オフで ありたい」ものです。
+// ・自動読み上げ（新着メッセージ）と「予定」のアラーム まわり（音・ふるえ・読み上げ・通知）も、ここに ふくめました（2026-12-19）。
+// ・対象にしていないもの：見た目を変えるもの（やさしい表示・高コントラスト）、位置情報の共有（近づいたらお知らせ）、確認なしで すぐ送る、
+//   パスワード表示、省データモード、ローカルエンジン（接続先の設定が いる）、データ提供（待ち時間の目安）、通話中のマイク・カメラ。
+//   「オンにすると 危ない・ふつうは オフで ありたい」ものや、そのとき だけの切りかえです。
 
 const FL_ALL = "all";
+const ITN_FL_KEYS = ["alarm", "sound", "vibrate", "speak", "speakAct", "notify"];   // 「予定」のアラーム まわりのスイッチ（まとめて 1項目）
 const FL_ITEMS = [
     {k:"tel", label:"着信を受ける",
         on:() => typeof tel !== "undefined" ? !!tel.on : true, set:(v) => { if(typeof telSetOn === "function") telSetOn(v); }},
@@ -40,6 +43,11 @@ const FL_ITEMS = [
         on:() => { try{ return !!pwInfoCfg().transit; }catch(_e){ return true; } }, set:(v) => { try{ const st = pwInfoCfg(); st.transit = v; st.tSet = 1; pwInfoSave(st); }catch(_e){} }},
     {k:"rr", label:"既読を相手に表示する",
         on:() => fl.rr !== false, set:(v) => { fl.rr = v; flSaveRr(v); }},
+    {k:"ar", label:"新着メッセージの自動読み上げ",
+        on:() => easyCfg().auto, set:(v) => { const c = easyCfg(); c.auto = !!v; cfWrite("easy", c); if(typeof ez !== "undefined"){ ez.ready = false; ez.at = ""; } if(!v && typeof speakStop === "function") speakStop(); }},
+    {k:"itn", label:"予定のアラーム（音・ふるえ・読み上げ・通知）",
+        on:() => typeof itn === "undefined" || !itn.prefs || ITN_FL_KEYS.every((k) => itn.prefs[k] !== false),
+        set:(v) => { if(typeof itn === "undefined" || !itn.prefs) return; ITN_FL_KEYS.forEach((k) => { itn.prefs[k] = !!v; }); if(typeof itnSaveLocal === "function") itnSaveLocal(); }},
     {k:"dg", label:"週刊ダイジェストのお知らせ",
         on:() => { try{ return !((cfRead("digest", {}) || {}).off); }catch(_e){ return true; } }, set:(v) => { try{ const s = cfRead("digest", {}) || {}; s.off = !v; cfWrite("digest", s); }catch(_e){} }}
 ];
@@ -104,7 +112,7 @@ function openFeatLock(){
         ? '<div class="row"><button type="button" class="button" data-t="flk:toggle">' + (on ? T("⏻ すべての機能を オフにする") : T("⏻ すべての機能を オンにする")) + '</button></div>'
         : (flStatusText() ? '<div class="admin-card">' + flStatusText() + '</div>' : "") +
           (st === "pending" ? "" : '<div class="row"><button type="button" class="button" data-t="flk:req">' + T("📨 管理者に すべての機能の オフを申請する") + '</button></div>');
-    openSheet(toolHead(T("🔒 機能のオン・オフ（申告）"), T("すべての機能（「既読を相手に表示する」を ふくむ）は 常にオンです。オフにしたいときは、管理者に まとめて申告します。")) +
+    openSheet(toolHead(T("🔒 機能のオン・オフ（申告）"), T("すべての機能（「既読を相手に表示する」「新着メッセージの自動読み上げ」などを ふくむ）は 常にオンです。オフにしたいときは、管理者に まとめて申告します。")) +
         '<div class="admin-card"><b>' + (on ? T("いま：すべての機能が オン") : T("いま：オフの機能があります")) + '</b></div>' + body + toolClose());
     flLoadPermit().then(flPaintMe);
 }

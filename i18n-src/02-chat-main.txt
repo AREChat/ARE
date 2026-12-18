@@ -251,5 +251,5 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 申請ずみです。管理者の返事を まっています。 || Already requested. Waiting for the administrator's reply. || 已申请，正在等待管理员答复。 || 신청했어요. 관리자의 답을 기다리는 중이에요.
 管理者が作成しました || Created by the administrator || 由管理员创建 || 관리자가 만들었어요
 が作成しました || created this group || 创建了本群 || 님이 만들었어요
-すべての機能（「既読を相手に表示する」を ふくむ）は 常にオンです。オフにしたいときは、管理者に まとめて申告します。 || All features (including "Show read receipts") are always on. To turn them off, ask the administrator for all of them at once. || 所有功能（包括“向对方显示已读”）始终开启。想关闭时请向管理员统一申报。 || 모든 기능(“읽음 표시” 포함)은 항상 켜져 있어요. 끄고 싶을 때는 관리자에게 한꺼번에 신고해요.
+すべての機能（「既読を相手に表示する」「新着メッセージの自動読み上げ」などを ふくむ）は 常にオンです。オフにしたいときは、管理者に まとめて申告します。 || All features (including "Show read receipts" and "Auto-read new messages") are always on. To turn them off, ask the administrator for all of them at once. || 所有功能（包括“向对方显示已读”“自动朗读新消息”等）始终开启。想关闭时请向管理员统一申报。 || 모든 기능(“읽음 표시”, “새 메시지 자동 읽기” 등 포함)은 항상 켜져 있어요. 끄고 싶을 때는 관리자에게 한꺼번에 신고해요.
 このメッセージを読んだ人 || People who read this message || 已读此消息的人 || 이 메시지를 읽은 사람

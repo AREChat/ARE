@@ -20,7 +20,8 @@ function initCalm(){
 // 11) 読み上げ・やさしい表示モード
 // =====================================================================
 const ez = {room:null, at:"", ready:false};
-function easyCfg(){ const c = (state.user && cfRead("easy", null)) || {}; return {on:!!c.on, auto:!!c.auto}; }
+// 新しいメッセージの自動読み上げ：はじめから オン（自分で オフにした人だけ オフのまま）。 「やさしい表示」と「見やすさ・読み上げ」の どちらからでも きりかえられます
+function easyCfg(){ const c = (state.user && cfRead("easy", null)) || {}; return {on:!!c.on, auto:c.auto === undefined ? true : !!c.auto}; }
 function easyApply(){ document.body.classList.toggle("cf-easy", easyCfg().on); }
 function ezInit(){
     easyApply();
@@ -48,7 +49,7 @@ function openEasy(){
     openSheet(toolHead("🧓 やさしい表示モード", "文字とボタンを大きく、見やすく、さわりやすくします（この端末に保存・ログインした端末で同期）") +
         '<label class="row" style="gap:8px;justify-content:flex-start;font-size:1.1em"><input type="checkbox" data-t="ez:on"' + (cfg.on ? " checked" : "") + '> <b>やさしい表示モードを使う</b></label>' +
         '<div class="meta">大きな文字・広い行間・大きなボタン・動きの少ない画面になります。もっと大きくしたいときは「🔠 見やすさ・読み上げ」の「文字の大きさ」も使えます。</div>' +
-        '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="ez:auto"' + (cfg.auto ? " checked" : "") + (speakSupported() ? "" : " disabled") + '> 新しいメッセージを、自動で読み上げる（開いているチャットの ことばだけ）</label>' +
+        '<div class="meta">' + T("📢 新しく届いたメッセージ（開いているチャット）は、自動で読み上げます。オフにしたいときは、「その他」の「機能オフ申告」から 管理者に申告します。") + '</div>' +
         (speakSupported() ? "" : '<div class="meta">このブラウザは、読み上げに対応していません。</div>') +
         '<div class="row" style="flex-wrap:wrap"><button type="button" class="button-secondary" data-t="ez:readlast"' + (speakSupported() ? "" : " disabled") + '>▶ このチャットの最新を読み上げる</button><button type="button" class="button-secondary" data-t="ez:stop">■ 止める</button></div>' +
         '<div class="meta" style="margin-top:6px">見本：<span class="bubble" style="display:inline-block;padding:6px 12px">こんにちは！ ARE です。</span></div>' +
