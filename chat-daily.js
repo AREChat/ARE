@@ -248,7 +248,7 @@ function bdNext(x){
     let d = at(t.getFullYear()); if(d < t) d = at(t.getFullYear() + 1);
     return {date:d, days:dyDays(t, d), age:x.y ? d.getFullYear() - x.y : null};
 }
-function openBirthdays(){ dy2.bdSel = null; dy2.bdMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); bdPaint(true); }
+function openBirthdays(){ dy2.bdSel = null; dy2.bdEdit = null; dy2.bdMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); bdPaint(true); }
 function bdPaint(fresh){
     const list = bdList().map((x) => Object.assign({}, x, {next:bdNext(x)})).sort((a, b) => a.next.days - b.next.days);
     const y = dy2.bdMonth.getFullYear(), mo = dy2.bdMonth.getMonth(), first = new Date(y, mo, 1).getDay(), last = new Date(y, mo + 1, 0).getDate();
@@ -266,12 +266,13 @@ function bdPaint(fresh){
         (dy2.bdSel ? '<div class="admin-card"><b>' + (mo + 1) + '月' + dy2.bdSel + '日</b>' + (sel.length ? sel.map((x) => '<div>🎂 ' + escapeHtml(x.n) + '</div>').join("") : '<div class="meta">この日の誕生日は、ありません。</div>') + '</div>' : "") +
         '<b>これから</b>' + (list.length ? list.slice(0, 40).map((x) => '<div class="admin-card" style="display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0"><b>' + (x.me ? "🙋 " : "🎂 ") + escapeHtml(x.n) + '</b><small class="meta" style="display:block">' + x.m + '月' + x.d + '日' + (x.next.age !== null ? '　（' + x.next.age + '歳になる日）' : "") + '　' + (x.next.days === 0 ? '<b style="color:var(--accent)">今日です！🎉</b>' : 'あと ' + x.next.days + ' 日') + '</small></span>' +
             '<button type="button" class="button-secondary" data-t="bd:wish" data-id="' + escapeHtml(x.id) + '" title="お祝いメッセージを予約" aria-label="お祝いを予約">🎁</button>' +
+            '<button type="button" class="button-secondary" data-t="bd:ed" data-id="' + escapeHtml(x.id) + '" title="' + escapeHtml(T("名前や日にちを直す")) + '" aria-label="' + escapeHtml(T("修正")) + '">✏️</button>' +
             '<button type="button" class="button-secondary" data-t="bd:rm" data-id="' + escapeHtml(x.id) + '" aria-label="消す">🗑</button></div>').join("") : '<div class="empty-list">まだ登録がありません。</div>') +
-        '<div class="admin-card"><b>誕生日をたす</b><label for="bdName">名前（30文字まで）</label><input id="bdName" type="text" maxlength="30" placeholder="例：たろう">' +
+        '<div class="admin-card" id="bdForm"><b>' + (dy2.bdEdit ? escapeHtml(T("✏️ 誕生日を修正する")) : "誕生日をたす") + '</b><label for="bdName">名前（30文字まで）</label><input id="bdName" type="text" maxlength="30" placeholder="例：たろう">' +
         '<div class="row" style="flex-wrap:wrap"><label>月 <select id="bdM">' + Array.from({length:12}, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '</option>').join("") + '</select></label><label>日 <select id="bdD">' + Array.from({length:31}, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '</option>').join("") + '</select></label>' +
         '<label>生まれた年（なくてOK） <input id="bdY" type="number" min="1900" max="' + new Date().getFullYear() + '" placeholder="2005" style="width:6em"></label></div>' +
         '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" id="bdMe"> これは自分の誕生日</label>' +
-        '<div class="row" style="flex-wrap:wrap"><button type="button" class="button" data-t="bd:add">登録</button><button type="button" class="button-secondary" data-t="bd:sendme" title="いまのチャットに、自分の誕生日カードを送る">自分の誕生日カードを送る</button></div></div>' +
+        '<div class="row" style="flex-wrap:wrap"><button type="button" class="button" data-t="bd:add">' + (dy2.bdEdit ? escapeHtml(T("修正を保存")) : "登録") + '</button>' + (dy2.bdEdit ? '<button type="button" class="button-secondary" data-t="bd:edcancel">' + escapeHtml(T("やめる")) + '</button>' : '<button type="button" class="button-secondary" data-t="bd:sendme" title="いまのチャットに、自分の誕生日カードを送る">自分の誕生日カードを送る</button>') + '</div></div>' +
         '<div id="bdWish"></div>' + toolClose();
     if(fresh) openSheet(html); else { const k = riKeep(["bdName", "bdM", "bdD", "bdY"]); openSheet(html); riRestore(k); }
 }
@@ -280,6 +281,13 @@ async function onBirthdayAction(action, node){
     if(action === "prev"){ dy2.bdMonth = new Date(dy2.bdMonth.getFullYear(), dy2.bdMonth.getMonth() - 1, 1); dy2.bdSel = null; bdPaint(); return; }
     if(action === "next"){ dy2.bdMonth = new Date(dy2.bdMonth.getFullYear(), dy2.bdMonth.getMonth() + 1, 1); dy2.bdSel = null; bdPaint(); return; }
     if(action === "day"){ const d = Number(node.dataset.d); dy2.bdSel = dy2.bdSel === d ? null : d; bdPaint(); return; }
+    if(action === "ed"){
+        const x = bdList().find((e) => e.id === node.dataset.id); if(!x) return;
+        dy2.bdEdit = x.id; bdPaint(true);
+        $("bdName").value = x.n; $("bdM").value = String(x.m); $("bdD").value = String(x.d); $("bdY").value = x.y ? String(x.y) : ""; $("bdMe").checked = !!x.me;
+        const f = $("bdForm"); if(f){ f.scrollIntoView({block:"center"}); } $("bdName").focus(); return;
+    }
+    if(action === "edcancel"){ dy2.bdEdit = null; bdPaint(true); return; }
     if(action === "add"){
         const n = ($("bdName").value || "").trim(), m = Number($("bdM").value), d = Number($("bdD").value), y = Number($("bdY").value) || 0, me = $("bdMe").checked;
         if(!n){ showToast("名前を入れてください。"); return; }
@@ -287,6 +295,15 @@ async function onBirthdayAction(action, node){
         if(d > lastD){ showToast(m + "月に " + d + "日は ありません。"); return; }
         if(y && (y < 1900 || y > new Date().getFullYear())){ showToast("生まれた年を確かめてください。"); return; }
         if(bdList().length >= 200){ showToast("登録できるのは 200人までです。"); return; }
+        if(dy2.bdEdit){   // 修正：同じカード（id）を なおす
+            const list = bdList(), x = list.find((e) => e.id === dy2.bdEdit);
+            if(!x){ dy2.bdEdit = null; bdPaint(true); return; }
+            if(list.some((e) => e.id !== x.id && e.n === n && e.m === m && e.d === d)){ showToast(T("同じ名前と日にちの登録が、もうあります。")); return; }
+            x.n = n.slice(0, 30); x.m = m; x.d = d; x.y = y; x.me = me ? 1 : 0;
+            if(me) list.forEach((e) => { if(e.id !== x.id) e.me = 0; });   // 「自分」は 1人だけ
+            if(!bdSave(list)) return;
+            dy2.bdEdit = null; dy2.bdMonth = new Date(dy2.bdMonth.getFullYear(), m - 1, 1); dy2.bdSel = d; bdPaint(true); showToast(T("修正しました。")); return;
+        }
         if(!bdAdd({n, m, d, y, me})) return;
         dy2.bdMonth = new Date(dy2.bdMonth.getFullYear(), m - 1, 1); dy2.bdSel = d; bdPaint(); showToast("登録しました。"); return;
     }
