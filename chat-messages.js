@@ -43,6 +43,21 @@ async function onMessageAction(event){
         if(box){ box.focus(); box.setSelectionRange(box.value.length,box.value.length); }
     }else if(act === "cancel-edit"){
         feat.editingId = null; renderMessages(false);
+    }else if(act === "save-edit" && parseMessageContent(message.content).type === "bday"){
+        // 送った誕生日カードを直す（名前・月・日・生まれた年）
+        const root = el.messages.querySelector(".bd-edit");
+        const name = (root?.querySelector(".bd-e-n")?.value || "").trim(), m = Number(root?.querySelector(".bd-e-m")?.value), d = Number(root?.querySelector(".bd-e-d")?.value), y = Number(root?.querySelector(".bd-e-y")?.value) || 0;
+        if(!name){ showToast(T("名前を入れてください。")); return; }
+        if(d > new Date(2024, m, 0).getDate()){ showToast(T("その月に、その日は ありません。")); return; }
+        if(y && (y < 1900 || y > new Date().getFullYear())){ showToast(T("生まれた年を確かめてください。")); return; }
+        button.disabled = true;
+        try{
+            const result = await requireClient().rpc("edit_message",{p_message_id:id,p_content:JSON.stringify({type:"bday",name:name.slice(0,30),m,d,y})});
+            if(result.error) throw result.error;
+            feat.editingId = null;
+            await loadMessages(false,true);
+            showToast("編集しました。");
+        }catch(error){ button.disabled = false; setStatus(String(error && (error.message || error)).includes("only_text_editable") ? T("誕生日カードの修正は、まだ使えません。もうしばらくお待ちください。") : featError(error),"error"); }
     }else if(act === "save-edit"){
         const box = el.messages.querySelector("textarea.edit-box");
         const text = box ? box.value : "";

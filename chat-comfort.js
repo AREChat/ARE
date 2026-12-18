@@ -139,7 +139,8 @@ function openComfort(){
         '<label>文字の大きさ</label><div class="row" style="justify-content:flex-start">' + CF_SIZES.map((n, i) =>
             '<button type="button" class="' + (cf.a11y.size === i ? "" : "button-secondary") + '" data-t="a11y:size" data-i="' + i + '" aria-pressed="' + (cf.a11y.size === i) + '">' + n + '</button>').join("") + '</div>' +
         '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="a11y:hc"' + (cf.a11y.hc ? " checked" : "") + '> 高コントラスト（文字と背景をはっきり）</label>' +
-        '<label>読み上げの速さ（メッセージの「🔊」で使います）</label><div class="row" style="justify-content:flex-start">' +
+        '<label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-t="a11y:auto"' + (easyCfg().auto ? " checked" : "") + (speakSupported() ? "" : " disabled") + '> ' + T("📢 新しく届いたメッセージを、自動で読み上げる（開いているチャット）") + '</label>' +
+        '<label>読み上げの速さ（自動読み上げと、メッセージの「🔊」で使います）</label><div class="row" style="justify-content:flex-start">' +
         [[0.8, "ゆっくり"], [1, "ふつう"], [1.25, "はやい"]].map((r) => '<button type="button" class="' + (cf.a11y.rate === r[0] ? "" : "button-secondary") + '" data-t="a11y:rate" data-v="' + r[0] + '">' + r[1] + '</button>').join("") +
         '<button type="button" class="button-secondary" data-t="a11y:test"' + (speakSupported() ? "" : " disabled") + '>▶ 試し聞き</button></div>' +
         (speakSupported() ? "" : '<div class="meta">このブラウザは読み上げに対応していません。</div>') +
@@ -148,6 +149,7 @@ function openComfort(){
 function onA11yAction(action, node){
     if(action === "size"){ cf.a11y.size = Number(node.dataset.i) || 0; a11yApply(); a11ySave(); openComfort(); }
     else if(action === "hc"){ cf.a11y.hc = !!node.checked; a11yApply(); a11ySave(); }
+    else if(action === "auto"){ onEasyAction("auto", node); }
     else if(action === "rate"){ cf.a11y.rate = Number(node.dataset.v) || 1; a11ySave(); openComfort(); }
     else if(action === "test"){ speakText("こんにちは。これは読み上げの試し聞きです。", "test"); }
 }

@@ -1179,3 +1179,7 @@ body.cf-easy *,body.cf-easy *::before,body.cf-easy *::after{animation-duration:.
 
 .sys-note{text-align:center;color:var(--muted);font-size:12px;margin:10px 16px}
 .read-link{background:none;border:0;padding:0 2px;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+/* 送った誕生日カードの修正欄（はみ出さない） */
+.bd-edit{display:flex;flex-direction:column;gap:6px;max-width:100%}
+.bd-edit input[type=text]{width:100%;max-width:100%;box-sizing:border-box}
+.bd-edit .row{gap:8px}

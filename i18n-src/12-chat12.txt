@@ -25,3 +25,19 @@
 そのメッセージは、見つかりませんでした。 || That message could not be found. || 找不到那条消息。 || 그 메시지를 찾지 못했어요.
 そのメッセージは、見つかりませんでした（消された可能性があります）。 || That message could not be found (it may have been deleted). || 找不到那条消息（可能已被删除）。 || 그 메시지를 찾지 못했어요（삭제되었을 수 있어요）.
 そのメッセージまで読み込めませんでした。もう一度ためしてください。 || Could not load up to that message. Please try again. || 无法加载到那条消息。请再试一次。 || 그 메시지까지 불러오지 못했어요. 다시 시도해 주세요.
+# ---- 自動読み上げ／誕生日カードの修正（2026-12-19） ----
+📢 新しく届いたメッセージを、自動で読み上げる（開いているチャット） || 📢 Automatically read new messages aloud (in the open chat) || 📢 自动朗读新收到的消息（当前打开的聊天） || 📢 새로 온 메시지를 자동으로 읽어 주기 (열려 있는 채팅)
+名前や日にちを直す || Edit name or date || 修改名字或日期 || 이름이나 날짜 고치기
+修正 || Edit || 修改 || 수정
+✏️ 誕生日を修正する || ✏️ Edit birthday || ✏️ 修改生日 || ✏️ 생일 수정하기
+修正を保存 || Save changes || 保存修改 || 수정 저장
+同じ名前と日にちの登録が、もうあります。 || The same name and date is already registered. || 已经有相同名字和日期的记录了。 || 같은 이름과 날짜가 이미 등록되어 있어요.
+修正しました。 || Saved your changes. || 已修改。 || 수정했어요.
+名前（30文字まで） || Name (up to 30 characters) || 名字（最多30个字） || 이름 (30자까지)
+何月 || Month || 月份 || 몇 월
+何日 || Day || 日期 || 며칠
+生まれた年（なくてOK） || Birth year (optional) || 出生年份（可不填） || 태어난 해 (없어도 돼요)
+名前を入れてください。 || Please enter a name. || 请输入名字。 || 이름을 입력해 주세요.
+その月に、その日は ありません。 || That day does not exist in that month. || 那个月没有那一天。 || 그 달에는 그 날짜가 없어요.
+生まれた年を確かめてください。 || Please check the birth year. || 请确认出生年份。 || 태어난 해를 확인해 주세요.
+誕生日カードの修正は、まだ使えません。もうしばらくお待ちください。 || Editing birthday cards is not available yet. Please wait a little longer. || 暂时还不能修改生日卡片，请稍等一下。 || 생일 카드 수정은 아직 쓸 수 없어요. 조금만 기다려 주세요.

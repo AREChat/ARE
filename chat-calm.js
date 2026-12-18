@@ -20,7 +20,8 @@ function initCalm(){
 // 11) 読み上げ・やさしい表示モード
 // =====================================================================
 const ez = {room:null, at:"", ready:false};
-function easyCfg(){ const c = (state.user && cfRead("easy", null)) || {}; return {on:!!c.on, auto:!!c.auto}; }
+// 新しいメッセージの自動読み上げ：はじめから オン（自分で オフにした人だけ オフのまま）。 「やさしい表示」と「見やすさ・読み上げ」の どちらからでも きりかえられます
+function easyCfg(){ const c = (state.user && cfRead("easy", null)) || {}; return {on:!!c.on, auto:c.auto === undefined ? true : !!c.auto}; }
 function easyApply(){ document.body.classList.toggle("cf-easy", easyCfg().on); }
 function ezInit(){
     easyApply();

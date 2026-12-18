@@ -1124,7 +1124,9 @@ function renderMessages(scrollToBottom, onlyIfChanged){
         const item = parseMessageContent(message.content);
         const editing = own && feat.editingId === message.id;
 
-        const body = editing
+        const body = (editing && item.type === "bday")
+            ? bdayEditHtml(item, id)
+            : editing
             ? '<div class="bubble edit"><textarea class="edit-box" maxlength="8000">' + escapeHtml(item.text || "") + '</textarea><div class="edit-actions"><button type="button" class="button-secondary" data-act="cancel-edit" data-id="' + id + '">キャンセル</button><button type="button" class="button" data-act="save-edit" data-id="' + id + '">保存</button></div></div>'
             : renderMessageContent(message.content);
 
@@ -1147,7 +1149,7 @@ function renderMessages(scrollToBottom, onlyIfChanged){
         const bulkPick = !!(feat.isAdmin && feat.msgBulkMode);   // 一括選択モード中は、メッセージをタッチするだけで選ぶ／外す（個別のボタンは出さない）
         if(!editing && !bulkPick && (own || feat.isAdmin)){
             actions = '<div class="message-actions">' +
-                (own ? (item.type === "text" ? '<button type="button" data-act="edit" data-id="' + id + '">編集</button>' : '') + (feat.pending.has(message.id) ? '<span class="pending">削除申請中（管理者の承認待ち）</span>' : '<button type="button" data-act="del" data-id="' + id + '">削除申請</button>') : '') +
+                (own ? (item.type === "text" || item.type === "bday" ? '<button type="button" data-act="edit" data-id="' + id + '">編集</button>' : '') + (feat.pending.has(message.id) ? '<span class="pending">削除申請中（管理者の承認待ち）</span>' : '<button type="button" data-act="del" data-id="' + id + '">削除申請</button>') : '') +
                 (feat.isAdmin ? '<button type="button" class="admin-message-delete" data-act="admin-del" data-id="' + id + '">管理者として削除</button>' : '') +
                 '</div>';
         }
@@ -1530,6 +1532,16 @@ async function logout(){
         setStatus(getErrorMessage(error),"error");
         setBusy(el.logoutButton,false);
     }
+}
+
+/** 送った「誕生日カード」を 直すための 入力欄（名前・月・日・生まれた年） */
+function bdayEditHtml(item, id){
+    const m = Number(item.m) || 1, d = Number(item.d) || 1, y = Number(item.y) || 0;
+    const opt = (n, sel) => Array.from({length:n}, (_, i) => '<option value="' + (i + 1) + '"' + (i + 1 === sel ? " selected" : "") + '>' + (i + 1) + '</option>').join("");
+    return '<div class="bubble edit bd-edit">🎂 <label>' + escapeHtml(T("名前（30文字まで）")) + '<input class="bd-e-n" type="text" maxlength="30" value="' + escapeHtml(String(item.name || "").slice(0, 30)) + '"></label>' +
+        '<div class="row" style="flex-wrap:wrap"><label>' + escapeHtml(T("何月")) + ' <select class="bd-e-m">' + opt(12, m) + '</select></label><label>' + escapeHtml(T("何日")) + ' <select class="bd-e-d">' + opt(31, d) + '</select></label>' +
+        '<label>' + escapeHtml(T("生まれた年（なくてOK）")) + ' <input class="bd-e-y" type="number" min="1900" max="' + new Date().getFullYear() + '" value="' + (y || "") + '" style="width:6em"></label></div>' +
+        '<div class="edit-actions"><button type="button" class="button-secondary" data-act="cancel-edit" data-id="' + id + '">キャンセル</button><button type="button" class="button" data-act="save-edit" data-id="' + id + '">保存</button></div></div>';
 }
 
 // ===== 追加機能：在席状況 / 既読 / 編集・削除申請 / 予約送信 / 管理者パネル =====
