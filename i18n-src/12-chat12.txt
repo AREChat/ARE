@@ -26,7 +26,7 @@
 そのメッセージは、見つかりませんでした（消された可能性があります）。 || That message could not be found (it may have been deleted). || 找不到那条消息（可能已被删除）。 || 그 메시지를 찾지 못했어요（삭제되었을 수 있어요）.
 そのメッセージまで読み込めませんでした。もう一度ためしてください。 || Could not load up to that message. Please try again. || 无法加载到那条消息。请再试一次。 || 그 메시지까지 불러오지 못했어요. 다시 시도해 주세요.
 # ---- 自動読み上げ／誕生日カードの修正（2026-12-19） ----
-📢 新しく届いたメッセージを、自動で読み上げる（開いているチャット） || 📢 Automatically read new messages aloud (in the open chat) || 📢 自动朗读新收到的消息（当前打开的聊天） || 📢 새로 온 메시지를 자동으로 읽어 주기 (열려 있는 채팅)
+📢 新しく届いたメッセージ（開いているチャット）は、自動で読み上げます。オフにしたいときは、「その他」の「機能オフ申告」から 管理者に申告します。 || 📢 New messages in the open chat are read aloud automatically. To turn this off, ask the administrator from "More" → "Request to turn off features". || 📢 当前打开的聊天中收到的新消息会自动朗读。想关闭时，请在“更多”的“申请关闭功能”中向管理员申报。 || 📢 열려 있는 채팅의 새 메시지는 자동으로 읽어 줘요. 끄고 싶을 때는 “더보기”의 “기능 끄기 신고”에서 관리자에게 신고해요.
 名前や日にちを直す || Edit name or date || 修改名字或日期 || 이름이나 날짜 고치기
 修正 || Edit || 修改 || 수정
 ✏️ 誕生日を修正する || ✏️ Edit birthday || ✏️ 修改生日 || ✏️ 생일 수정하기
