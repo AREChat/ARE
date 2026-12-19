@@ -6,9 +6,9 @@
     const btn = (label, fn, css) => { const b = el("button", css || ""); b.type = "button"; b.innerHTML = label; b.addEventListener("click", fn); return b; };
 
     // ===== 11. AREクッキング：ちゅうもん（チケット）どおりに ざいりょうを のせる =====
-    G.push({id: "cooking", icon: "🍔", n: ["AREクッキング 〜ごちそう ちゅうもん〜", "ARE Cooking: Order Rush", "ARE料理 〜点单大作战〜", "ARE 쿠킹 〜주문 러시〜"],
-        d: ["チケットの じゅんばんに ざいりょうを かさねて、じかんないに ちゅうもんを こなそう。", "Stack ingredients in ticket order and finish the orders in time.", "按单子顺序叠放食材，限时完成订单。", "주문서 순서대로 재료를 쌓아 제한 시간 안에 주문을 처리하세요."],
-        how: ["チケットの じゅんに ざいりょうボタンを タップ。 まちがえると その ちゅうもんは やりなおし。", "Tap ingredients in ticket order. A mistake restarts that order.", "按单子顺序点食材。点错则该订单重来。", "주문서 순서대로 재료 버튼을 탭. 틀리면 그 주문은 처음부터."],
+    G.push({id: "cooking", icon: "🍔", n: ["AREクッキング 〜ごちそう注文〜", "ARE Cooking: Order Rush", "ARE料理 〜点单大作战〜", "ARE 쿠킹 〜주문 러시〜"],
+        d: ["チケットの順番にざいりょうを重ねて、時間内に注文をこなそう。", "Stack ingredients in ticket order and finish the orders in time.", "按单子顺序叠放食材，限时完成订单。", "주문서 순서대로 재료를 쌓아 제한 시간 안에 주문을 처리하세요."],
+        how: ["チケットの順にざいりょうボタンをタップ。間違えるとその注文はやり直し。", "Tap ingredients in ticket order. A mistake restarts that order.", "按单子顺序点食材。点错则该订单重来。", "주문서 순서대로 재료 버튼을 탭. 틀리면 그 주문은 처음부터."],
         start(c){
             const I = ["🍞", "🥬", "🍅", "🧀", "🥩", "🥚", "🥕", "🥒"], kinds = Math.min(I.length, 3 + Math.ceil(c.stage / 2)), len = 3 + Math.floor(c.stage / 2), need = 3 + Math.floor(c.stage / 3); let tl = 40 + c.stage * 4 + c.party.length * 5, done = 0, tk = [], at = 0;
             const msg = el("div", "font-size:2em;text-align:center;letter-spacing:4px;min-height:2.6em"); msg.className = "pbg-msg"; const row = el("div", ""); row.className = "pbg-row"; c.host.append(msg, row);
@@ -19,9 +19,9 @@
         }});
 
     // ===== 12. ARE宝探し：ほった マスの すうじ＝いちばん ちかい たからまでの きょり =====
-    G.push({id: "treasure", icon: "🗺️", n: ["ARE宝探し 〜ほって ほって〜", "ARE Treasure Hunt", "ARE寻宝 〜挖呀挖〜", "ARE 보물찾기 〜파고 또 파고〜"],
-        d: ["すうじを ヒントに たからばこを ほりだそう。 ほれる かずに かぎりが ある。", "Use the distance numbers to dig up all treasure chests with limited digs.", "利用距离数字挖出所有宝箱，挖掘次数有限。", "거리 숫자를 힌트로 보물 상자를 모두 파내세요. 횟수 제한이 있어요."],
-        how: ["マスを タップで ほる。 すうじ＝いちばん ちかい たからまでの ますめ（たて＋よこ）。", "Tap to dig. A number = steps (rows+cols) to the nearest chest.", "点击挖掘。数字=到最近宝箱的格数（横+纵）。", "칸을 탭해 파요. 숫자 = 가장 가까운 상자까지의 칸 수(가로+세로)."],
+    G.push({id: "treasure", icon: "🗺️", n: ["ARE宝探し 〜掘って掘って〜", "ARE Treasure Hunt", "ARE寻宝 〜挖呀挖〜", "ARE 보물찾기 〜파고 또 파고〜"],
+        d: ["数字をヒントに宝箱を掘り出そう。掘れる数に限りがある。", "Use the distance numbers to dig up all treasure chests with limited digs.", "利用距离数字挖出所有宝箱，挖掘次数有限。", "거리 숫자를 힌트로 보물 상자를 모두 파내세요. 횟수 제한이 있어요."],
+        how: ["マスをタップで掘る。数字＝一番近い宝までの升目（縦＋横）。", "Tap to dig. A number = steps (rows+cols) to the nearest chest.", "点击挖掘。数字=到最近宝箱的格数（横+纵）。", "칸을 탭해 파요. 숫자 = 가장 가까운 상자까지의 칸 수(가로+세로)."],
         start(c){
             const n = 5 + Math.floor(c.stage / 3), k = 2 + Math.floor(c.stage / 3), T = []; while(T.length < k){ const p = [Math.floor(c.rng() * n), Math.floor(c.rng() * n)]; if(!T.some((q) => q[0] === p[0] && q[1] === p[1])) T.push(p); }
             let digs = n * 2 + 2 + c.party.length * 2 - Math.floor(c.stage / 2), found = 0; const cell = Math.min(52, Math.floor(340 / n)); const grid = el("div", "display:grid;grid-template-columns:repeat(" + n + "," + cell + "px);gap:3px;justify-content:center;margin:8px auto"); c.host.appendChild(grid);
@@ -30,9 +30,9 @@
         }});
 
     // ===== 13. AREリズム：おちてくる ノーツを タイミングよく たたく =====
-    G.push({id: "rhythm", icon: "🎵", n: ["AREリズム 〜ビートで たたこう〜", "ARE Rhythm: Beat Tap", "ARE节奏 〜跟着节拍点〜", "ARE 리듬 〜비트에 맞춰〜"],
-        d: ["おちてくる 玉が ラインに かさなった ときに レーンを タップ。", "Tap the lane when a note reaches the line.", "音符到达判定线时点击对应轨道。", "음표가 선에 닿을 때 레인을 탭하세요."],
-        how: ["4つの レーン（A S D F キーも OK）。 ノーツの 6わり いじょうで クリア（ステージが すすむと きびしく）。", "Four lanes (A S D F keys work too). Hit enough notes to clear.", "4条轨道（也可用A S D F键）。命中足够多音符即可通关。", "레인 4개 (A S D F 키도 가능). 충분한 음표를 맞추면 클리어."],
+    G.push({id: "rhythm", icon: "🎵", n: ["AREリズム 〜ビートで叩こう〜", "ARE Rhythm: Beat Tap", "ARE节奏 〜跟着节拍点〜", "ARE 리듬 〜비트에 맞춰〜"],
+        d: ["落ちてくる玉がラインに重なったときにレーンをタップ。", "Tap the lane when a note reaches the line.", "音符到达判定线时点击对应轨道。", "음표가 선에 닿을 때 레인을 탭하세요."],
+        how: ["4つのレーン（A S D FキーもOK）。ノーツの6割以上でクリア（ステージが進むと厳しく）。", "Four lanes (A S D F keys work too). Hit enough notes to clear.", "4条轨道（也可用A S D F键）。命中足够多音符即可通关。", "레인 4개 (A S D F 키도 가능). 충분한 음표를 맞추면 클리어."],
         start(c){
             const W = 360, H = 460, cv = c.canvas(W, H), g = cv.getContext("2d"), N = 24 + c.stage * 4, spd = 170 + c.stage * 20, gap = Math.max(.28, .62 - c.stage * .03), LY = H - 70; let t = 0, notes = [], hit = 0, miss = 0, fb = "", fbt = 0; for(let i = 0; i < N; i++) notes.push({t: 1.6 + i * gap + (c.rng() < .3 ? gap / 2 : 0), l: Math.floor(c.rng() * 4), d: 0});
             const key = {a: 0, s: 1, d: 2, f: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3}; const tap = (l) => { const n = notes.filter((q) => !q.d && q.l === l).sort((p, q) => p.t - q.t)[0]; if(n && Math.abs(n.t - t) < .17){ n.d = 1; hit++; fb = Math.abs(n.t - t) < .07 ? "PERFECT" : "GOOD"; } else { fb = "MISS"; miss++; } fbt = .5; };
@@ -47,9 +47,9 @@
         }});
 
     // ===== 14. ARE農園：たねを まいて そだてて しゅうかく =====
-    G.push({id: "farm", icon: "🌱", n: ["ARE農園 〜そだてて しゅうかく〜", "ARE Farm: Grow & Harvest", "ARE农场 〜种植收获〜", "ARE 농원 〜키우고 수확〜"],
-        d: ["たねを まいて、じゅくしたら しゅうかく。 じかんないに ノルマの こめを あつめよう。", "Plant seeds, harvest when ripe, and hit the target in time.", "播种，成熟后收获，限时达成目标。", "씨를 뿌리고 익으면 수확! 제한 시간 안에 목표를 채우세요."],
-        how: ["あいている はたけを タップで たねまき。 🌽に なったら すぐ タップで しゅうかく（ほうっておくと かれる）。", "Tap an empty plot to plant. Tap when it turns 🌽 to harvest (it withers if left).", "点击空地播种，变成🌽时点击收获（放置会枯萎）。", "빈 밭을 탭해 씨앗을 심고, 🌽이 되면 탭해서 수확(방치하면 시들어요)."],
+    G.push({id: "farm", icon: "🌱", n: ["ARE農園 〜育てて収穫〜", "ARE Farm: Grow & Harvest", "ARE农场 〜种植收获〜", "ARE 농원 〜키우고 수확〜"],
+        d: ["種をまいて、熟したら収穫。時間内にノルマの米を集めよう。", "Plant seeds, harvest when ripe, and hit the target in time.", "播种，成熟后收获，限时达成目标。", "씨를 뿌리고 익으면 수확! 제한 시간 안에 목표를 채우세요."],
+        how: ["空いている畑をタップで種まき。 🌽になったらすぐタップで収穫（放っておくと枯れる）。", "Tap an empty plot to plant. Tap when it turns 🌽 to harvest (it withers if left).", "点击空地播种，变成🌽时点击收获（放置会枯萎）。", "빈 밭을 탭해 씨앗을 심고, 🌽이 되면 탭해서 수확(방치하면 시들어요)."],
         start(c){
             const n = 9, P = Array.from({length: n}, () => ({s: 0, t: 0})); let tl = 60 + c.stage * 2, got = 0, need = 8 + c.stage * 3; const grow = Math.max(2.2, 5 - c.stage * .25), grid = el("div", "display:grid;grid-template-columns:repeat(3,92px);gap:6px;justify-content:center;margin:8px auto"); c.host.appendChild(grid); const B = [];
             P.forEach((p, i) => { const b = btn("", () => { if(p.s === 0){ p.s = 1; p.t = 0; } else if(p.s === 2){ got++; p.s = 0; if(got >= need) c.end(true, got * 20 + Math.round(tl) * 3); } else if(p.s === 3){ p.s = 0; } }, "height:92px;font-size:2.4em;border-radius:12px;background:#4a3a24"); B.push(b); grid.appendChild(b); });
@@ -59,9 +59,9 @@
         }});
 
     // ===== 15. AREリバーシ：6×6 の ミニ リバーシ（あいては COM）=====
-    G.push({id: "reversi", icon: "⚫", n: ["AREリバーシ 〜はさんで ひっくりかえせ〜", "ARE Reversi", "ARE黑白棋 〜夹住翻转〜", "ARE 리버시 〜끼워서 뒤집기〜"],
-        d: ["6×6の ミニ リバーシ。 COMより おおく とれば かち。", "6×6 mini Reversi. Win by having more discs than the COM.", "6×6迷你黑白棋，棋子多过电脑即获胜。", "6×6 미니 리버시. COM보다 많이 가지면 승리."],
-        how: ["ひかっている マスに おいて あいてを はさむ。 あなたは ⚫（さき）。 ステージが すすむと COMが つよい。", "Place on a highlighted cell to flank the foe. You are ⚫ (first). Higher stages are tougher.", "在高亮格落子夹住对手。你是⚫（先手）。关卡越高电脑越强。", "강조된 칸에 놓아 상대를 끼우세요. 당신은 ⚫(선공). 단계가 오를수록 COM이 강해져요."],
+    G.push({id: "reversi", icon: "⚫", n: ["AREリバーシ 〜はさんでひっくり返せ〜", "ARE Reversi", "ARE黑白棋 〜夹住翻转〜", "ARE 리버시 〜끼워서 뒤집기〜"],
+        d: ["6×6のミニリバーシ。COMより多くとれば勝ち。", "6×6 mini Reversi. Win by having more discs than the COM.", "6×6迷你黑白棋，棋子多过电脑即获胜。", "6×6 미니 리버시. COM보다 많이 가지면 승리."],
+        how: ["光っているマスにおいて相手をはさむ。あなたは ⚫（先）。ステージが進むとCOMが強い。", "Place on a highlighted cell to flank the foe. You are ⚫ (first). Higher stages are tougher.", "在高亮格落子夹住对手。你是⚫（先手）。关卡越高电脑越强。", "강조된 칸에 놓아 상대를 끼우세요. 당신은 ⚫(선공). 단계가 오를수록 COM이 강해져요."],
         start(c){
             const N = 6, B = Array.from({length: N}, () => Array(N).fill(0)); B[2][2] = 2; B[2][3] = 1; B[3][2] = 1; B[3][3] = 2; let turn = 1, over = false; const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
             const flips = (b, x, y, p) => { if(b[y][x]) return []; const out = []; for(const [dx, dy] of D){ const line = []; let nx = x + dx, ny = y + dy; while(nx >= 0 && ny >= 0 && nx < N && ny < N && b[ny][nx] === 3 - p){ line.push([nx, ny]); nx += dx; ny += dy; } if(line.length && nx >= 0 && ny >= 0 && nx < N && ny < N && b[ny][nx] === p) out.push(...line); } return out; };

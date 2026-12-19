@@ -208,7 +208,7 @@
         c.drawImage(cv, 0, 0, 720, 464); if(fx) c.drawImage(fx.cv, 0, 0, 720, 464);
         c.fillStyle = "#10182c"; c.fillRect(0, 464, 720, 44); c.fillStyle = "#ffe9a8"; c.font = "bold 17px sans-serif"; c.textBaseline = "middle";
         const d = new Date(), z = (n) => String(n).padStart(2, "0"), ds = d.getFullYear() + "/" + z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
-        c.fillText("🌳 " + T(["すれ違いタウン 広場", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]) + "  " + (PBG.passN ? PBG.passN() : 0) + T(["人", " people", "人", "명"]), 14, 486); c.textAlign = "right"; c.fillText(ds, 706, 486);
+        c.fillText("🌳 " + T(["すれ違いタウン広場", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]) + "  " + (PBG.passN ? PBG.passN() : 0) + T(["人", " people", "人", "명"]), 14, 486); c.textAlign = "right"; c.fillText(ds, 706, 486);
         const name = "plaza_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + ".png";
         const save = (blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000); PBG.toast("📸 " + T(["写真を保存したよ", "Photo saved", "已保存照片", "사진을 저장했어요"])); };
         try{ o.toBlob((bl) => { if(bl) save(bl); }, "image/png"); }catch(_e){}
@@ -261,7 +261,7 @@
     A.fx_pad = () => {
         PBG.sheet(PBG.head("🎮 " + T(["プロコンで遊ぶ", "Play with a controller", "用手柄游玩", "컨트롤러로 놀기"]), T(["Switch Proコンほか、つないだコントローラー", "Switch Pro and other controllers", "Switch Pro 等手柄", "Switch Pro 등 컨트롤러"])) +
             '<div class="fx-story"><p class="fx-body">' + [
-                ["スティック／十字キー：歩く", "Stick / D-pad: walk", "摇杆／十字键：行走", "스틱／십자키: 걷기"], ["A：選んだ人にあいさつ（だれも選んでいなければ近くの人を選ぶ）", "A: greet the selected person (selects the nearest if none)", "A：向所选的人打招呼（未选择则选最近的人）", "A: 선택한 사람에게 인사 (없으면 가까운 사람 선택)"],
+                ["スティック／十字キー：歩く", "Stick / D-pad: walk", "摇杆／十字键：行走", "스틱／십자키: 걷기"], ["A：選んだ人にあいさつ（誰も選んでいなければ近くの人を選ぶ）", "A: greet the selected person (selects the nearest if none)", "A：向所选的人打招呼（未选择则选最近的人）", "A: 선택한 사람에게 인사 (없으면 가까운 사람 선택)"],
                 ["B：選ぶのをやめる", "B: deselect", "B：取消选择", "B: 선택 해제"], ["L／R：前・次の人を選ぶ", "L / R: select previous / next person", "L／R：选择上一个／下一个人", "L/R: 이전/다음 사람 선택"], ["ZR：みんなにあいさつ", "ZR: greet everyone", "ZR：向大家打招呼", "ZR: 모두에게 인사"],
                 ["X：物語　Y：写真　ZL：BGM", "X: story   Y: photo   ZL: BGM", "X：故事　Y：拍照　ZL：BGM", "X: 이야기  Y: 사진  ZL: BGM"], ["＋：ゲーム一覧", "+: game list", "＋：游戏列表", "+: 게임 목록"], ["−：歩くモード ⇄ メニュー操作", "−: walk mode ⇄ menu control", "−：行走模式 ⇄ 菜单操作", "−: 걷기 모드 ⇄ 메뉴 조작"]
             ].map((a) => esc(T(a))).join("<br>") + "</p></div>" +

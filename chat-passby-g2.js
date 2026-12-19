@@ -6,9 +6,9 @@
     const btn = (label, fn, css) => { const b = el("button", css || ""); b.type = "button"; b.innerHTML = label; b.addEventListener("click", fn); return b; };
 
     // ===== 6. ARE生け花：見せられた かざりかたを おぼえて、おなじ じゅんばんに はなを さそう =====
-    G.push({id: "ikebana", icon: "💐", n: ["ARE生け花 〜はなの いけかた〜", "ARE Ikebana: Flower Memory", "ARE插花 〜花的排列〜", "ARE 꽃꽂이 〜꽃 배열〜"],
-        d: ["みせられた はなの ならびを おぼえて、おなじに さそう。", "Memorize the flower arrangement, then recreate it.", "记住花的排列，再原样插出来。", "보여 준 꽃 배열을 기억해 똑같이 꽂아요."],
-        how: ["さいしょに ならびが すこしだけ みえる。 きえたら おなじ じゅんばんに はなを えらぶ。 まちがいは 3かいまで。", "The arrangement is shown briefly. After it hides, pick flowers in the same order. Up to 3 mistakes.", "排列短暂显示后消失，按相同顺序选花。最多错3次。", "배열이 잠깐 보인 뒤 사라져요. 같은 순서로 꽃을 고르세요. 실수는 3번까지."],
+    G.push({id: "ikebana", icon: "💐", n: ["ARE生け花 〜花の生け方〜", "ARE Ikebana: Flower Memory", "ARE插花 〜花的排列〜", "ARE 꽃꽂이 〜꽃 배열〜"],
+        d: ["見せられた花の並びを覚えて、同じに誘う。", "Memorize the flower arrangement, then recreate it.", "记住花的排列，再原样插出来。", "보여 준 꽃 배열을 기억해 똑같이 꽂아요."],
+        how: ["最初に並びが少しだけ見える。消えたら同じ順番に花を選ぶ。間違いは3回まで。", "The arrangement is shown briefly. After it hides, pick flowers in the same order. Up to 3 mistakes.", "排列短暂显示后消失，按相同顺序选花。最多错3次。", "배열이 잠깐 보인 뒤 사라져요. 같은 순서로 꽃을 고르세요. 실수는 3번까지."],
         start(c){
             const F = ["🌸", "🌻", "🌷", "🌹", "🌼", "💮"], n = 3 + Math.ceil(c.stage / 2), show = Math.max(1.2, 4 - c.stage * .25), RN = 3; let round = 0, lives = 3, tgt = [], idx = 0, phase = 0;
             const msg = el("div", "font-size:1.8em;text-align:center;min-height:2.4em;letter-spacing:4px"); msg.className = "pbg-msg"; const row = el("div", ""); row.className = "pbg-row"; c.host.append(msg, row);
@@ -20,15 +20,15 @@
             newRound();
         }});
 
-    // ===== 7. ARE株主：ニュースを ヒントに 20日で ふやす（ぜんぶ ゲームの中の おかねです）=====
-    G.push({id: "kabunushi", icon: "📈", n: ["ARE株主 〜かぶぬし ゲーム〜", "ARE Shareholder: Stock Game", "ARE股东 〜股票游戏〜", "ARE 주주 〜주식 게임〜"],
-        d: ["ゲームの おかねで 4つの かいしゃの かぶを うりかい。 20日で もくひょうを こえよう。", "Trade 4 fictional companies with game money. Beat the target in 20 days.", "用游戏币买卖4家虚构公司的股票，20天内达成目标。", "게임 머니로 가상 회사 4곳의 주식을 거래해 20일 안에 목표를 넘기세요."],
-        how: ["かう／うる ボタンで うりかい。 ニュースは あたるとは かぎらない。 ゲームの なかだけの おかね（ほんものの おかねでは ありません）。", "Buy/Sell with the buttons. News is not always right. Game money only — not real money.", "用按钮买卖。新闻不一定准确。仅限游戏内货币（不是真钱）。", "사기/팔기 버튼으로 거래. 뉴스가 항상 맞지는 않아요. 게임 속 돈일 뿐 실제 돈이 아니에요."],
+    // ===== 7. ARE株主：ニュースを ヒントに 20日で ふやす（ぜんぶ ゲームの中の お金です）=====
+    G.push({id: "kabunushi", icon: "📈", n: ["ARE株主 〜株主ゲーム〜", "ARE Shareholder: Stock Game", "ARE股东 〜股票游戏〜", "ARE 주주 〜주식 게임〜"],
+        d: ["ゲームのお金で4つの会社の株を売り買い。20日で目標を超えよう。", "Trade 4 fictional companies with game money. Beat the target in 20 days.", "用游戏币买卖4家虚构公司的股票，20天内达成目标。", "게임 머니로 가상 회사 4곳의 주식을 거래해 20일 안에 목표를 넘기세요."],
+        how: ["買う／売るボタンで売り買い。ニュースは当たるとは限らない。ゲームの中だけのお金（本物のお金ではありません）。", "Buy/Sell with the buttons. News is not always right. Game money only — not real money.", "用按钮买卖。新闻不一定准确。仅限游戏内货币（不是真钱）。", "사기/팔기 버튼으로 거래. 뉴스가 항상 맞지는 않아요. 게임 속 돈일 뿐 실제 돈이 아니에요."],
         start(c){
             const CO = [["ARE堂", "ARE-do"], ["ソラ運輸", "Sora Transport"], ["ミドリ農園", "Midori Farm"], ["ホシ電機", "Hoshi Electric"]], D = 20; let day = 0, cash = 1000; const price = [100, 80, 60, 120], own = [0, 0, 0, 0], tr = CO.map(() => 0); const target = 1000 + 100 + c.stage * 60;
             const box = el("div", "font-size:.9em"); const msg = el("div", ""); msg.className = "pbg-msg"; c.host.append(msg, box);
             const worth = () => cash + own.reduce((a, q, i) => a + q * price[i], 0);
-            const news = () => { const i = Math.floor(c.rng() * 4), up = c.rng() < .5, ok = c.rng() < Math.max(.5, .9 - c.stage * .04); tr.fill(0); tr[i] = (up ? 1 : -1) * (ok ? 1 : -1); return c.T(["📰 " + CO[i][0] + (up ? " に いい ニュース！" : " に わるい ニュース…"), "📰 " + CO[i][1] + (up ? ": good news!" : ": bad news…"), "📰 " + CO[i][0] + (up ? " 有好消息！" : " 有坏消息……"), "📰 " + CO[i][0] + (up ? " 호재!" : " 악재…")]); };
+            const news = () => { const i = Math.floor(c.rng() * 4), up = c.rng() < .5, ok = c.rng() < Math.max(.5, .9 - c.stage * .04); tr.fill(0); tr[i] = (up ? 1 : -1) * (ok ? 1 : -1); return c.T(["📰 " + CO[i][0] + (up ? " にいいニュース！" : " に悪いニュース…"), "📰 " + CO[i][1] + (up ? ": good news!" : ": bad news…"), "📰 " + CO[i][0] + (up ? " 有好消息！" : " 有坏消息……"), "📰 " + CO[i][0] + (up ? " 호재!" : " 악재…")]); };
             let nw = news();
             const paint = () => {
                 c.hud(c.T(["日", "Day", "第", "일"]) + " " + day + "/" + D, "💰 " + Math.round(worth()) + " / " + target); msg.innerHTML = nw; box.innerHTML = "";
@@ -42,9 +42,9 @@
         }});
 
     // ===== 8. AREつり：タイミングよく リールを まく =====
-    G.push({id: "fishing", icon: "🎣", n: ["AREつり 〜みずうみの たいかい〜", "ARE Fishing: Lake Tournament", "ARE钓鱼 〜湖畔大赛〜", "ARE 낚시 〜호수 대회〜"],
-        d: ["あたりの タイミングで タップ。 じかんないに ノルマの さかなを つろう。", "Tap at the right moment and catch the target number of fish in time.", "抓准时机点击，在限时内钓到目标数量的鱼。", "타이밍에 맞춰 탭! 제한 시간 안에 목표 마리를 낚으세요."],
-        how: ["ゆれる ● が 緑の ところに きたら タップ（スペースキーも OK）。", "Tap when the ● is inside the green zone (Space works too).", "当● 进入绿色区域时点击（空格键也可）。", "● 이 초록 구간에 들어오면 탭 (스페이스 키도 가능)."],
+    G.push({id: "fishing", icon: "🎣", n: ["AREつり 〜湖の大会〜", "ARE Fishing: Lake Tournament", "ARE钓鱼 〜湖畔大赛〜", "ARE 낚시 〜호수 대회〜"],
+        d: ["当たりのタイミングでタップ。時間内にノルマの魚を釣ろう。", "Tap at the right moment and catch the target number of fish in time.", "抓准时机点击，在限时内钓到目标数量的鱼。", "타이밍에 맞춰 탭! 제한 시간 안에 목표 마리를 낚으세요."],
+        how: ["揺れる ● が緑のところにきたらタップ（スペースキーもOK）。", "Tap when the ● is inside the green zone (Space works too).", "当● 进入绿色区域时点击（空格键也可）。", "● 이 초록 구간에 들어오면 탭 (스페이스 키도 가능)."],
         start(c){
             const W = 360, H = 300, cv = c.canvas(W, H), g = cv.getContext("2d"), need = 3 + Math.floor(c.stage * .8) + c.stage % 2; let tl = 40 + c.stage * 2, caught = 0, ph = 0, zw = Math.max(26, 90 - c.stage * 7), zx = 150, sp = 1.4 + c.stage * .22, msg = "", mt = 0, bite = 0;
             const FISH = ["🐟", "🐠", "🐡", "🐙", "🐚", "🥾"];
@@ -61,9 +61,9 @@
 
     G.push({id: "ranch", icon: "⏳", n: "ranch", d: "", how: "", ph: 1});
     // ===== 10. AREラン：とびこえながら はしる =====
-    G.push({id: "runner", icon: "🏃", n: ["AREラン 〜とびこえ ダッシュ〜", "ARE Run: Hurdle Dash", "ARE跑酷 〜跨越冲刺〜", "ARE 런 〜장애물 달리기〜"],
-        d: ["タップで ジャンプして ブロックを よけながら ゴールまで はしろう。", "Jump over blocks and run to the goal.", "点击跳跃，躲避方块冲向终点。", "탭으로 점프해 블록을 피하며 골인!"],
-        how: ["タップ／スペース／↑ で ジャンプ。 ぶつかると おしまい。 きょりは メートル。", "Tap / Space / Up to jump. Hitting a block ends the run.", "点击/空格/↑跳跃，撞到方块就结束。", "탭/스페이스/↑로 점프. 부딪치면 끝."],
+    G.push({id: "runner", icon: "🏃", n: ["AREラン 〜飛び越えダッシュ〜", "ARE Run: Hurdle Dash", "ARE跑酷 〜跨越冲刺〜", "ARE 런 〜장애물 달리기〜"],
+        d: ["タップでジャンプしてブロックをよけながらゴールまで走ろう。", "Jump over blocks and run to the goal.", "点击跳跃，躲避方块冲向终点。", "탭으로 점프해 블록을 피하며 골인!"],
+        how: ["タップ／スペース／↑ でジャンプ。ぶつかるとおしまい。距離はメートル。", "Tap / Space / Up to jump. Hitting a block ends the run.", "点击/空格/↑跳跃，撞到方块就结束。", "탭/스페이스/↑로 점프. 부딪치면 끝."],
         start(c){
             const W = 360, H = 240, cv = c.canvas(W, H), g = cv.getContext("2d"), goal = 300 + c.stage * 120; let x = 0, y = 0, vy = 0, sp = 150 + c.stage * 12, obs = [], nx = 260, air = false;
             const jump = () => { if(!air){ vy = -430; air = true; } }; c.press = (k) => { if(k === " " || k === "ArrowUp" || k === "w") jump(); }; c.on(cv, "pointerdown", jump);

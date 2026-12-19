@@ -7,9 +7,9 @@
 
     G.push({id: "mbattle", icon: "⏳", n: "mbattle", d: "", how: "", ph: 1});
     // ===== 17. AREもぐら：でてくる ぬいぐるみを たたく =====
-    G.push({id: "mole", icon: "🐹", n: ["AREもぐら 〜ぽこぽこ たたき〜", "ARE Whack-a-Hamster", "ARE打地鼠 〜啪啪啪〜", "ARE 두더지 〜콩콩 잡기〜"],
-        d: ["でてきた ハムスターを タップ。 ばくだん💣は さわっちゃ ダメ！", "Tap the hamsters as they pop up. Never touch the bombs 💣!", "点击冒出来的仓鼠。不要碰炸弹💣！", "튀어나온 햄스터를 탭! 폭탄💣은 건드리면 안 돼요."],
-        how: ["30びょう いないに ノルマを たたく。 💣を たたくと げんてん。", "Hit the quota within 30s. Hitting 💣 costs points.", "30秒内达成目标数量。打到💣会扣分。", "30초 안에 목표 수를 채우세요. 💣을 치면 감점."],
+    G.push({id: "mole", icon: "🐹", n: ["AREもぐら 〜ぽこぽこたたき〜", "ARE Whack-a-Hamster", "ARE打地鼠 〜啪啪啪〜", "ARE 두더지 〜콩콩 잡기〜"],
+        d: ["出てきたハムスターをタップ。爆弾💣は触っちゃダメ！", "Tap the hamsters as they pop up. Never touch the bombs 💣!", "点击冒出来的仓鼠。不要碰炸弹💣！", "튀어나온 햄스터를 탭! 폭탄💣은 건드리면 안 돼요."],
+        how: ["30秒いないにノルマを叩く。 💣を叩くと減点。", "Hit the quota within 30s. Hitting 💣 costs points.", "30秒内达成目标数量。打到💣会扣分。", "30초 안에 목표 수를 채우세요. 💣을 치면 감점."],
         start(c){
             const need = 10 + c.stage * 2, up = Math.max(.55, 1.2 - c.stage * .07); let tl = 30, got = 0, bad = 0; const H = Array.from({length: 9}, () => ({s: 0, t: 0, b: 0}));
             const grid = el("div", "display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:center;margin:8px auto"); c.host.appendChild(grid); const B = [];
@@ -19,9 +19,9 @@
         }});
 
     // ===== 18. AREブロック：ブロックくずし =====
-    G.push({id: "breakout", icon: "🧱", n: ["AREブロック 〜ぜんぶ くずせ〜", "ARE Block Smash", "ARE打砖块 〜全部击碎〜", "ARE 블록 〜모두 부숴라〜"],
-        d: ["ボールを うちかえして、ブロックを ぜんぶ くずそう。", "Bounce the ball and smash every block.", "反弹小球，击碎所有砖块。", "공을 튕겨 모든 블록을 부수세요."],
-        how: ["ゆびを よこに うごかす（◀▶ボタン／←→キーも OK）。 ボールを おとすと ライフが へる（3つ）。", "Slide your finger sideways (◀▶ or arrow keys). Missing the ball costs a life (3).", "左右滑动手指（也可用◀▶或方向键）。漏球扣一条命（共3条）。", "손가락을 좌우로 (◀▶ 또는 방향키). 공을 놓치면 생명 감소(3개)."],
+    G.push({id: "breakout", icon: "🧱", n: ["AREブロック 〜全部崩せ〜", "ARE Block Smash", "ARE打砖块 〜全部击碎〜", "ARE 블록 〜모두 부숴라〜"],
+        d: ["ボールを打ち返して、ブロックを全部崩そう。", "Bounce the ball and smash every block.", "反弹小球，击碎所有砖块。", "공을 튕겨 모든 블록을 부수세요."],
+        how: ["指を横に動かす（◀▶ボタン／←→キーもOK）。ボールを落とすとライフが減る（3つ）。", "Slide your finger sideways (◀▶ or arrow keys). Missing the ball costs a life (3).", "左右滑动手指（也可用◀▶或方向键）。漏球扣一条命（共3条）。", "손가락을 좌우로 (◀▶ 또는 방향키). 공을 놓치면 생명 감소(3개)."],
         start(c){
             c.pad(); const W = 360, H = 460, cv = c.canvas(W, H), g = cv.getContext("2d"), rows = Math.min(7, 3 + Math.ceil(c.stage / 2)), cols = 8, bw = W / cols, bh = 22; let px = W / 2, pw = Math.max(54, 96 - c.stage * 4), lives = 3, sp = 230 + c.stage * 14, ball = {x: W / 2, y: H - 60, vx: 0, vy: 0, on: 1};
             const blocks = []; for(let r = 0; r < rows; r++) for(let k = 0; k < cols; k++) if(c.rng() > .06 * c.stage / 2) blocks.push({x: k * bw, y: 50 + r * (bh + 3), r, a: 1});
@@ -46,9 +46,9 @@
         }});
 
     // ===== 19. ARE配達：にもつを はこぶ=====
-    G.push({id: "deliver", icon: "📦", n: ["ARE配達 〜にもつ はこび〜", "ARE Delivery: Box Push", "ARE配送 〜搬运包裹〜", "ARE 배달 〜짐 옮기기〜"],
-        d: ["にもつを おして ⭐の ばしょへ。 ひっぱる ことは できないよ。", "Push every box onto a ⭐ spot. You cannot pull.", "把所有箱子推到⭐位置，不能拉。", "상자를 밀어 ⭐ 자리에 놓으세요. 당길 수는 없어요."],
-        how: ["十字キー（画面の ▲▼◀▶）で いどう。 にもつに ぶつかると おす。 リセットボタンで やりなおし。", "Move with arrows. Walk into a box to push it. Use Reset to retry.", "用方向键移动，撞上箱子即推动。可点重置重来。", "방향키로 이동. 상자에 부딪히면 밀어요. 리셋으로 다시 시작."],
+    G.push({id: "deliver", icon: "📦", n: ["ARE配達 〜荷物運び〜", "ARE Delivery: Box Push", "ARE配送 〜搬运包裹〜", "ARE 배달 〜짐 옮기기〜"],
+        d: ["荷物を押して⭐の場所へ。引っぱることはできないよ。", "Push every box onto a ⭐ spot. You cannot pull.", "把所有箱子推到⭐位置，不能拉。", "상자를 밀어 ⭐ 자리에 놓으세요. 당길 수는 없어요."],
+        how: ["十字キー（画面の ▲▼◀▶）で移動。荷物にぶつかると押す。リセットボタンでやり直し。", "Move with arrows. Walk into a box to push it. Use Reset to retry.", "用方向键移动，撞上箱子即推动。可点重置重来。", "방향키로 이동. 상자에 부딪히면 밀어요. 리셋으로 다시 시작."],
         start(c){
             c.pad();
             // 10 ステージ分の ていばん マップ（# かべ / . ばしょ / $ にもつ / @ じぶん / * にもつ+ばしょ / + じぶん+ばしょ）
@@ -78,9 +78,9 @@
         }});
 
     // ===== 20. AREことば：ひらがな ならべかえ =====
-    G.push({id: "word", icon: "🔤", n: ["AREことば 〜ならべかえ クイズ〜", "ARE Word Scramble", "ARE词语 〜字母重排〜", "ARE 단어 〜글자 맞추기〜"],
-        d: ["ばらばらの もじを ならべかえて、ことばを つくろう。", "Rearrange the scrambled letters into the right word.", "把打乱的字母重新排成正确的词。", "흩어진 글자를 다시 배열해 단어를 만드세요."],
-        how: ["もじを じゅんばんに タップ。 まちがえたら「けす」。 ステージが すすむと もじが ふえる。", "Tap letters in order. Use Clear if wrong. Words get longer with stages.", "按顺序点击字母，错了点“清除”。关卡越高词越长。", "글자를 순서대로 탭. 틀리면 '지우기'. 단계가 오를수록 길어져요."],
+    G.push({id: "word", icon: "🔤", n: ["ARE言葉 〜並べかえクイズ〜", "ARE Word Scramble", "ARE词语 〜字母重排〜", "ARE 단어 〜글자 맞추기〜"],
+        d: ["ばらばらの文字を並べかえて、言葉を作ろう。", "Rearrange the scrambled letters into the right word.", "把打乱的字母重新排成正确的词。", "흩어진 글자를 다시 배열해 단어를 만드세요."],
+        how: ["文字を順番にタップ。間違えたら「消す」。ステージが進むと文字が増える。", "Tap letters in order. Use Clear if wrong. Words get longer with stages.", "按顺序点击字母，错了点“清除”。关卡越高词越长。", "글자를 순서대로 탭. 틀리면 '지우기'. 단계가 오를수록 길어져요."],
         start(c){
             const li = c.T([0, 1, 2, 3]), WORDS = [
                 [["さくら", "ねこ", "うみ", "ほし", "つき", "かぜ", "はな", "そら"], ["CAT", "SUN", "MOON", "STAR", "RAIN", "WIND", "TREE", "FISH"], ["星星", "月亮", "大海", "天空", "花朵", "清风", "彩虹", "森林"], ["고양이", "바다", "하늘", "구름", "나무", "바람", "무지개", "별빛"]],

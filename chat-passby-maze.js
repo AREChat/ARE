@@ -7,7 +7,7 @@
 (function(){
     const PBG = window.PBG; if(!PBG || !PBG.T) return;
     const T = PBG.T, esc = PBG.esc;
-    const WN = [["ほのおの けん", "Flame Blade", "火焰剑", "불꽃의 검"], ["みずの けん", "Water Blade", "水之剑", "물의 검"], ["かぜの けん", "Wind Blade", "风之剑", "바람의 검"], ["つちの けん", "Earth Blade", "土之剑", "대지의 검"], ["ふつうの けん", "Plain Blade", "普通的剑", "평범한 검"]];
+    const WN = [["炎の剣", "Flame Blade", "火焰剑", "불꽃의 검"], ["水の剣", "Water Blade", "水之剑", "물의 검"], ["風の剣", "Wind Blade", "风之剑", "바람의 검"], ["土の剣", "Earth Blade", "土之剑", "대지의 검"], ["普通の剣", "Plain Blade", "普通的剑", "평범한 검"]];
     const WI = ["🔥", "💧", "🌪️", "🪨", "🗡️"], WC = ["#ff7a4a", "#4aa8ff", "#8ae6a0", "#c9a06a", "#cfd6e6"];
     const BEATS = [2, 0, 3, 1];     // 火(0)は 風(2)に つよい／水(1)は 火(0)に／風(2)は 土(3)に／土(3)は 水(1)に
     const ghostWeak = (g) => BEATS.indexOf(g);   // ゆうれい ぞくせい g に つよい ぶき

@@ -10,10 +10,10 @@
 //  ・いつでも、オフ・記録の削除ができます。ブロック／ミュートした人・お試し（ゲスト）・管理者とは すれ違いません。
 //  ・ブラウザの決まりで、AREを閉じているあいだは位置が取れません。そのかわり、あとからすれ違い／かざし合い／おでかけモード（画面をつけたまま）があります。
 const PB_GRID = 0.003, PB_EDGE = 0.0007, PB_SALT = "ARE-passby-v1";
-const PB_GREET = ["こんにちは！", "はじめまして！", "よろしくね！", "今日もいい天気だね", "おつかれさま！", "ゲームしよう！", "おなかすいたね", "のんびり中です", "おさんぽ中！", "また会えたね！", "いい一日を！", "チャットしよう！", "音楽をきいてるよ", "勉強をがんばってる", "散歩日和だね", "ひとやすみ中", "ぼうけんに出発！", "ちょっとねむい…", "お昼は何を食べた？", "笑顔でいこう", "ありがとう！", "元気だよ！", "ひまだよー", "またね！"];
-const PB_MOOD = [["🙂", "ふつう"], ["😀", "ごきげん"], ["😌", "のんびり"], ["🤔", "考えごと"], ["😴", "ねむい"], ["🎮", "ゲーム気分"], ["📚", "勉強中"], ["🍙", "おなかすいた"], ["🚶", "おでかけ中"], ["🎧", "音楽きいてる"], ["🌟", "わくわく"], ["😅", "いそがしい"]];
-const PB_SETS = ["夕やけの海", "星ぞらの丘", "花ばたけ", "雪のまち", "もりの小道", "にじのそら"];
-const PB_LEVELS = [[0, "はじめの一歩"], [1, "すれ違いビギナー"], [5, "顔見知りさん"], [15, "まちの人気者"], [30, "広場の名人"], [60, "町のレジェンド"], [120, "伝説の旅人"]];
+const PB_GREET = ["こんにちは！", "はじめまして！", "よろしくね！", "今日もいい天気だね", "お疲れさま！", "ゲームしよう！", "おなかすいたね", "のんびり中です", "お散歩中！", "また会えたね！", "いい一日を！", "チャットしよう！", "音楽をきいてるよ", "勉強をがんばってる", "散歩日和だね", "ひと休み中", "冒険に出発！", "ちょっとねむい…", "お昼は何を食べた？", "笑顔でいこう", "ありがとう！", "元気だよ！", "ひまだよー", "またね！"];
+const PB_MOOD = [["🙂", "普通"], ["😀", "ご機嫌"], ["😌", "のんびり"], ["🤔", "考えごと"], ["😴", "眠い"], ["🎮", "ゲーム気分"], ["📚", "勉強中"], ["🍙", "おなかすいた"], ["🚶", "お出かけ中"], ["🎧", "音楽きいてる"], ["🌟", "わくわく"], ["😅", "忙しい"]];
+const PB_SETS = ["夕焼けの海", "星空の丘", "花畑", "雪の町", "森の小道", "虹の空"];
+const PB_LEVELS = [[0, "初めの一歩"], [1, "すれ違いビギナー"], [5, "顔見知りさん"], [15, "町の人気者"], [30, "広場の名人"], [60, "町のレジェンド"], [120, "伝説の旅人"]];
 const pb = {avail:null, st:null, perm:"unknown", timer:0, busy:false, lastPing:0, lastUnseenAt:0, unseen:0, toasted:new Set(), popTimer:0, stream:null, raf:0, qrTimer:0, qrPoll:0, qrExpire:0, qrStart:0, qrFound:false, wake:null, invited:false, lastErr:""};
 
 const pbKey = (n) => "are_pb_" + n + "_" + (state.user ? state.user.id : "x");
@@ -176,7 +176,7 @@ function pbCelebrate(list){
     if(typeof PBG !== "undefined" && PBG.onReal){ try{ PBG.onReal(list); }catch(_e){ /* ひろばに 出せなくても 知らせは出す */ } }
     const names = list.map((c) => escapeHtml(c.name || "ユーザー"));
     const head = list.length === 1 ? "<b>" + names[0] + "</b> さんとすれ違いました！"
-        : "<b>" + names.slice(0, 2).join("さん・") + "</b> さん" + (list.length > 2 ? " ほか" + (list.length - 2) + "人" : "") + "と すれ違いました！";
+        : "<b>" + names.slice(0, 2).join("さん・") + "</b> さん" + (list.length > 2 ? " ほか" + (list.length - 2) + "人" : "") + "とすれ違いました！";
     const c0 = list[0], gr = PB_GREET[c0.greeting_id] || PB_GREET[0], mo = PB_MOOD[c0.mood_id] || PB_MOOD[0];
     pbPop('<div class="pb-pop-ic">📡</div><div class="pb-pop-tx">' + head + '<small>' + mo[0] + ' 「' + escapeHtml(gr) + '」 ・ 🧩 かけら ' + (list.length > 1 ? "+" + list.length : "+1") + '</small></div>' +
         '<button type="button" data-pb="inbox">見る</button><button type="button" class="pb-x" data-pb="x" aria-label="閉じる">✕</button>', 9000);
@@ -203,11 +203,11 @@ function pbAv(c){
 }
 function pbCardHtml(c, extra){
     const gr = PB_GREET[c.greeting_id] || PB_GREET[0], mo = PB_MOOD[c.mood_id] || PB_MOOD[0];
-    const piece = c.piece !== null && c.piece !== undefined && c.piece >= 0 && c.piece < 54 ? "🧩 " + PB_SETS[Math.floor(c.piece / 9)] + " の かけら #" + (c.piece % 9 + 1) : "";
+    const piece = c.piece !== null && c.piece !== undefined && c.piece >= 0 && c.piece < 54 ? "🧩 " + PB_SETS[Math.floor(c.piece / 9)] + " のかけら #" + (c.piece % 9 + 1) : "";
     return '<div class="admin-card pb-card"><div class="pb-row">' + pbAv(c) + '<div class="pb-main"><div><b>' + escapeHtml(c.name || "ユーザー") + '</b>' +
         (c.seen === false ? ' <span class="pb-tag">NEW</span>' : "") + (c.friend ? ' <span class="pb-tag">友だち</span>' : "") + '</div>' +
         '<div class="meta">' + mo[0] + " " + mo[1] + ' ・ 「' + escapeHtml(gr) + '」</div>' +
-        (c.last_at ? '<div class="meta">' + (c.count || 1) + '回目 ・ ' + pbAgo(c.last_at) + (c.kind === "qr" ? " ・ かざし合い" : "") + '</div>' : "") +
+        (c.last_at ? '<div class="meta">' + (c.count || 1) + '回目 ・ ' + pbAgo(c.last_at) + (c.kind === "qr" ? " ・かざし合い" : "") + '</div>' : "") +
         (piece ? '<div class="meta">' + piece + '</div>' : "") + '</div></div>' +
         '<div class="row"><button type="button" data-t="pb:chat" data-id="' + escapeHtml(c.id) + '">💬 チャット</button><button type="button" class="button-secondary" data-t="pb:prof" data-id="' + escapeHtml(c.id) + '">👤 プロフィール</button></div>' + (extra || "") + '</div>';
 }
@@ -257,7 +257,7 @@ function pbPieceHtml(set, idx, n){
 // ---------- メイン画面 ----------
 function pbStatusHtml(){
     const on = pb.st && pb.st.enabled;
-    const geo = pb.perm === "granted" ? "📍 位置：使えます" + (pb.lastPing ? "（さいごの更新：" + pbAgo(pb.lastPing) + "）" : "") + (pb.lastErr === "accuracy" ? " ※いまは位置があらすぎて、すれ違えません" : "")
+    const geo = pb.perm === "granted" ? "📍 位置：使えます" + (pb.lastPing ? "（最後の更新：" + pbAgo(pb.lastPing) + "）" : "") + (pb.lastErr === "accuracy" ? " ※今は位置が粗すぎて、すれ違えません" : "")
         : pb.perm === "denied" ? "📍 位置：ブラウザで止められています"
         : pb.perm === "none" ? "📍 この端末では位置が使えません（かざし合いは使えます）"
         : "📍 位置：まだ許可していません";
@@ -265,16 +265,16 @@ function pbStatusHtml(){
         '<div class="meta">' + geo + '</div>' + (pbOuting() ? '<div class="meta">🎒 おでかけモード中（画面をつけたままにします）</div>' : "") +
         (on && pb.perm !== "granted" && pb.perm !== "none" ? '<div class="row"><button type="button" data-t="pb:intro">📍 位置を許可して はじめる</button></div>' : "") + '</div>';
 }
-// すれちがいタウンの入口：いまは「ひろば」（歩く人たち・ゲーム）。 くわしい記録・設定は openPassbyHome
+// すれちがいタウンの入口：今は「ひろば」（歩く人たち・ゲーム）。 くわしい記録・設定は openPassbyHome
 async function openPassby(){
     if(typeof PBG !== "undefined" && PBG.openPlaza){ await PBG.openPlaza(); return; }
     await openPassbyHome();
 }
 async function openPassbyHome(){
-    if(pb.avail !== true){ showToast(pb.avail === false ? "すれ違いタウンは、いまは使えません（準備中か、お試しアカウントです）。" : "つながっていません。少し待ってからもう一度どうぞ。"); return; }
+    if(pb.avail !== true){ showToast(pb.avail === false ? "すれ違いタウンは、今は使えません（準備中か、お試しアカウントです）。" : "つながっていません。少し待ってからもう一度どうぞ。"); return; }
     openSheet(toolHead("📡 すれ違いタウン", "近くにいた人と、自動で「すれ違い」。かけらを集めよう") + '<div class="meta">読み込み中…</div>');
     const [stats, inbox, mis] = await Promise.all([pbRpc("passby_stats_v1"), pbRpc("passby_inbox_v1", {p_limit:4}), typeof pbtMissions === "function" ? pbtMissions() : Promise.resolve(null)]);
-    if(!stats || stats.ok === false){ closeSheet(); showToast("すれ違いタウンは、いまは使えません。"); return; }
+    if(!stats || stats.ok === false){ closeSheet(); showToast("すれ違いタウンは、今は使えません。"); return; }
     pb.stats = stats;
     const have = new Set((stats.pieces || []).map((p) => p.piece)), done = [0, 1, 2, 3, 4, 5].filter((s) => [0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => have.has(s * 9 + k))).length;
     const nx = pbNextLevel(pbtAll(stats.unique)), claimable = typeof pbtClaimable === "function" ? pbtClaimable(mis) : 0;
@@ -293,7 +293,7 @@ function pbInboxPaint(){
     const st = pb.inbox || {list:[], f:"all"}, f = st.f, list = st.list.filter((c) => pbFilterOk(c, f));
     const chips = PB_FILTERS.map((x) => '<button type="button" class="pb-chip' + (x[0] === f ? " on" : "") + '" data-t="pbt:filt" data-f="' + x[0] + '">' + x[1] + ' ' + st.list.filter((c) => pbFilterOk(c, x[0])).length + '</button>').join("");
     openSheet(toolHead("📖 すれ違った人", st.list.length + " 人") + '<div class="pb-chips">' + chips + '</div>' +
-        (list.length ? list.map((c) => pbCardHtml(c)).join("") : '<div class="admin-card"><div class="meta">' + (st.list.length ? "この しぼりこみに あてはまる人は いません。" : "まだ すれ違いはありません。") + '</div></div>') +
+        (list.length ? list.map((c) => pbCardHtml(c)).join("") : '<div class="admin-card"><div class="meta">' + (st.list.length ? "この絞り込みに当てはまる人はいません。" : "まだすれ違いはありません。") + '</div></div>') +
         '<div class="row"><button type="button" class="button-secondary" data-t="pb:main">← もどる</button><button type="button" class="button-secondary" data-pm="close">閉じる</button></div>');
 }
 function pbInboxFilter(f){ if(!pb.inbox || !PB_FILTERS.some((x) => x[0] === f)) return; pb.inbox.f = f; pbInboxPaint(); }
@@ -307,10 +307,10 @@ async function openPbInbox(){
 
 async function openPbPuzzle(){
     const stats = await pbRpc("passby_stats_v1");
-    if(!stats || stats.ok === false){ showToast("いまは使えません。"); return; }
+    if(!stats || stats.ok === false){ showToast("今は使えません。"); return; }
     const n = {}; (stats.pieces || []).forEach((p) => { n[p.piece] = p.n; });
     const claims = new Set(stats.claims || []);
-    let h = toolHead("🧩 かけらパズル", "すれ違うたびに、かけらが1つもらえます。1まいそろえると ポイント +40") ;
+    let h = toolHead("🧩 かけらパズル", "すれ違うたびに、かけらが1つもらえます。1枚そろえるとポイント +40") ;
     for(let s = 0; s < 6; s++){
         const cnt = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((k) => n[s * 9 + k]).length, full = cnt === 9;
         h += '<div class="admin-card pb-set"><div><b>' + PB_SETS[s] + '</b> <span class="meta">' + cnt + ' / 9</span></div><div class="pb-grid">' +
@@ -323,11 +323,11 @@ async function openPbPuzzle(){
 // ---------- 設定・説明 ----------
 function openPbIntro(){
     const denied = pb.perm === "denied", none = pb.perm === "none";
-    openSheet(toolHead("📡 すれ違いタウンを はじめる", "はじめる前に、しくみを知ってください") +
+    openSheet(toolHead("📡 すれ違いタウンを始める", "始める前に、仕組みを知ってください") +
         '<div class="admin-card pb-explain"><b>こんなことが できます</b><br>近くにいた人と、自動で「すれ違い」になります。名前・ひとこと・気分が とどき、かけらパズルが すすみます。</div>' +
         '<div class="admin-card pb-explain"><b>位置の あつかい</b><br>・使うのは、AREを<b>開いているあいだだけ</b>です。<br>・「ざっくりの区画」を、この端末で暗号のような文字にして送ります。<b>正確な場所・住所・地名は、送りません・保存しません</b>。<br>・その文字は20分たつと、すれ違いに使われなくなります（2時間以内に消えます）。<br>・相手にも、あなたの場所は伝わりません（すれ違った事実だけ）。<br>・いつでも オフにできます。記録も、設定からぜんぶ消せます。<br>・ブロック／ミュートした人とは すれ違いません。</div>' +
         '<div class="admin-card pb-explain"><b>この「許可」について</b><br>下のボタンを押すと、ブラウザが「位置情報を使ってよいですか？」とたずねます。「許可」を選ぶと はじまります。</div>' +
-        (denied ? '<div class="admin-card" style="border-color:#ff7777">いまは、ブラウザで位置が止められています。アドレスバーの 🔒（またはサイトの設定）から、このサイトの「位置情報」を「許可」にして、もういちど開いてください。</div>' : "") +
+        (denied ? '<div class="admin-card" style="border-color:#ff7777">今は、ブラウザで位置が止められています。アドレスバーの 🔒（またはサイトの設定）から、このサイトの「位置情報」を「許可」にして、もういちど開いてください。</div>' : "") +
         (none ? '<div class="admin-card" style="border-color:#ff7777">この端末のブラウザでは、位置が使えません。「かざし合い」は使えます。</div>' : "") +
         '<div class="row"><button type="button" class="button-secondary" data-pm="close">あとで</button>' + (denied || none ? "" : '<button type="button" data-t="pb:ask">📍 位置を使う（許可する）</button>') + '</div>');
 }
@@ -335,12 +335,12 @@ async function pbAsk(){
     try{
         await pbGetPos(true);
         pbSet("geo", "1"); pb.perm = "granted";
-        showToast("すれ違いを はじめました。AREを開いたまま お出かけしてみよう。");
+        showToast("すれ違いを始めました。AREを開いたままお出かけしてみよう。");
         pbSchedule(1000);
         await openPassbyHome();
     }catch(e){
         if(e && e.code === 1){ pb.perm = "denied"; openPbIntro(); }
-        else showToast("位置を取得できませんでした。電波のよいところで もういちど どうぞ。");
+        else showToast("位置を取得できませんでした。電波のよいところでもう一度どうぞ。");
     }
 }
 function openPbSettings(){
@@ -353,7 +353,7 @@ function openPbSettings(){
         '<label for="pbGreet">あいさつ（相手に とどきます）</label><select id="pbGreet" class="status-select">' + opts(PB_GREET, st.greeting_id, (x) => escapeHtml(x)) + '</select>' +
         '<label for="pbMood">いまの気分</label><select id="pbMood" class="status-select">' + opts(PB_MOOD, st.mood_id, (x) => x[0] + " " + x[1]) + '</select>' +
         '<div class="row"><button type="button" data-t="pb:save">保存する</button></div>' +
-        '<div class="admin-card"><b>🎒 おでかけモード</b><div class="meta">画面を つけたままにして、30秒ごとに 位置を知らせます（電池を多く使います）。3時間で自動で終わります。</div><div class="row"><button type="button" class="button-secondary" data-t="pb:outing">' + (out ? "おでかけモードを やめる" : "おでかけモードを はじめる") + '</button></div></div>' +
+        '<div class="admin-card"><b>🎒 おでかけモード</b><div class="meta">画面を つけたままにして、30秒ごとに 位置を知らせます（電池を多く使います）。3時間で自動で終わります。</div><div class="row"><button type="button" class="button-secondary" data-t="pb:outing">' + (out ? "お出かけモードをやめる" : "お出かけモードを始める") + '</button></div></div>' +
         (typeof pbKeyPanel === "function" ? pbKeyPanel() : "") +
         '<div class="admin-card"><b>🗑 記録を消す</b><div class="meta">すれ違いの記録・かけら・設定を、ぜんぶ消して、すれ違いをオフにします（相手の画面の記録は、そのまま残ります）。</div><div class="row"><button type="button" class="button-danger" data-t="pb:wipe">ぜんぶ消す</button></div></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="pb:main">← もどる</button><button type="button" class="button-secondary" data-pm="close">閉じる</button></div>');
@@ -369,12 +369,12 @@ async function pbSave(){
     if(enabled && pb.perm === "prompt") openPbIntro(); else await openPassbyHome();
 }
 async function pbWipe(){
-    if(!confirm("すれ違いの記録・かけら・設定を、ぜんぶ消します。すれ違いは オフになります。よろしいですか？")) return;
+    if(!confirm("すれ違いの記録・かけら・設定を、全部消します。すれ違いはオフになります。よろしいですか？")) return;
     const r = await pbRpc("passby_delete_my_data_v1");
     if(!r || r.ok === false){ showToast("消せませんでした。"); return; }
     if(pb.st) pb.st.enabled = false;
     pb.unseen = 0; pb.toasted.clear(); pbPaintCard(); pbSet("out", null); pbWakeSync();
-    showToast("ぜんぶ消しました。すれ違いは オフです（設定で、またオンにできます）。");
+    showToast("全部消しました。すれ違いはオフです（設定で、またオンにできます）。");
     await openPassbyHome();
 }
 
@@ -388,10 +388,10 @@ async function pbWakeSync(){
     }catch(_e){ pb.wake = null; }
 }
 function pbToggleOuting(){
-    if(pbOuting()){ pbSet("out", null); showToast("おでかけモードを やめました。"); }
+    if(pbOuting()){ pbSet("out", null); showToast("お出かけモードをやめました。"); }
     else{
         if(pb.perm !== "granted"){ showToast("先に、位置の許可が必要です。"); openPbIntro(); return; }
-        pbSet("out", Date.now() + 3 * 3600000); showToast("おでかけモード：3時間、画面をつけたままにします。"); pbSchedule(500);
+        pbSet("out", Date.now() + 3 * 3600000); showToast("お出かけモード：3時間、画面をつけたままにします。"); pbSchedule(500);
     }
     pbWakeSync(); openPbSettings();
 }
@@ -406,7 +406,7 @@ const pbQrTabs = (cur) => '<div class="row"><button type="button" class="' + (cu
 
 async function pbQrShow(){
     pbStop();
-    openSheet(toolHead("📷 かざし合い", "おたがいのスマホで QR を見せ合うと、その場で すれ違いになります（位置は使いません）") + pbQrTabs("show") +
+    openSheet(toolHead("📷 かざし合い", "お互いのスマホでQRを見せ合うと、その場ですれ違いになります（位置は使いません）") + pbQrTabs("show") +
         '<div class="pb-qrbox"><canvas id="pbQr" width="220" height="220" aria-label="かざし合いのQRコード"></canvas></div><div class="pb-code" id="pbCode">……</div><div class="meta" id="pbCount" style="text-align:center"></div>' +
         '<div class="meta">・QR は 3分だけ有効です。そのあいだに、相手に読んでもらってください（読めないときは、下のコードを相手に打ってもらいます）。<br>・相手が読むと、この画面にも出ます。</div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="pb:main">← もどる</button><button type="button" class="button-secondary" data-pm="close">閉じる</button></div>');
@@ -417,7 +417,7 @@ async function pbQrMake(){
     const cv = document.getElementById("pbQr");
     if(!cv) return;
     if(!r || r.ok === false){
-        cv.insertAdjacentHTML("afterend", '<div class="admin-card" style="border-color:#ff7777">' + (r && r.error === "disabled" ? "すれ違いが オフです。設定で オンにしてください。" : "いまは使えません。") + '</div>'); cv.remove();
+        cv.insertAdjacentHTML("afterend", '<div class="admin-card" style="border-color:#ff7777">' + (r && r.error === "disabled" ? "すれ違いがオフです。設定でオンにしてください。" : "今は使えません。") + '</div>'); cv.remove();
         const c = document.getElementById("pbCode"); if(c) c.textContent = ""; return;
     }
     pb.qrStart = Date.now(); pb.qrExpire = pb.qrStart + (Number(r.seconds) || 180) * 1000; pb.qrFound = false;
@@ -429,7 +429,7 @@ async function pbQrMake(){
         const c = document.getElementById("pbCount");
         if(!c || !document.getElementById("pbQr")){ pbStop(); return; }
         const left = Math.max(0, Math.round((pb.qrExpire - Date.now()) / 1000));
-        c.textContent = "のこり " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+        c.textContent = "残り " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
         if(left <= 0){ clearInterval(pb.qrTimer); runTool(pbQrMake); }          // 期限が来たら、自動で新しいコードに
     }, 1000);
     pb.qrPoll = setInterval(async () => {
@@ -444,13 +444,13 @@ async function pbQrMake(){
 function pbShowMeet(c, already){
     pbStop();
     const piece = c.piece !== null && c.piece !== undefined && c.piece >= 0 && c.piece < 54 ? '<div class="meta" style="text-align:center">🧩 「' + PB_SETS[Math.floor(c.piece / 9)] + '」の かけら #' + (c.piece % 9 + 1) + ' を もらいました！</div>' : "";
-    openSheet(toolHead(already ? "👋 さっき すれ違ったばかりです" : "✨ すれ違いました！", already ? "5分あけると、また かざし合えます" : "かざし合い せいこう") + pbCardHtml(c) + (already ? "" : piece) +
+    openSheet(toolHead(already ? "👋 さっきすれ違ったばかりです" : "✨ すれ違いました！", already ? "5分あけると、またかざし合えます" : "かざし合い成功") + pbCardHtml(c) + (already ? "" : piece) +
         '<div class="row"><button type="button" class="button-secondary" data-t="pb:main">すれ違いタウンへ</button><button type="button" class="button-secondary" data-pm="close">閉じる</button></div>');
 }
 
 async function pbQrRead(){
     pbStop();
-    openSheet(toolHead("📷 かざし合い", "相手の QR を、枠に映してください") + pbQrTabs("read") +
+    openSheet(toolHead("📷 かざし合い", "相手のQRを、枠に映してください") + pbQrTabs("read") +
         '<video id="pbVideo" playsinline muted style="width:100%;max-height:300px;background:#000;border-radius:12px"></video>' +
         '<div class="admin-card" id="pbSt">カメラを起動しています…</div>' +
         '<label for="pbManual">または、相手のコード（8文字）を打つ</label><input id="pbManual" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="例：ABCD-EFGH">' +
@@ -486,13 +486,13 @@ async function pbQrRead(){
 function pbSt(t){ const a = document.getElementById("pbSt"); if(a) a.textContent = t; }
 async function pbHandleScan(raw){
     const m = /ARE-PB:([A-Za-z0-9]{8})/.exec(String(raw)) || /^\s*([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})\s*$/.exec(String(raw));
-    if(!m){ pbSt("これは、このアプリの かざし合いQRではありません。"); return; }
+    if(!m){ pbSt("これは、このアプリのかざし合いQRではありません。"); return; }
     if(pb.qrFound) return;
     pb.qrFound = true;
     const r = await pbRpc("passby_scan_v1", {p_code:m[1]});
     if(r && r.ok){ pbStop(); pbShowMeet(r.card || {}, !!r.already); return; }
     pb.qrFound = false;
-    const msg = {expired:"このコードは、期限が切れているか、まちがっています。相手に新しいコードを出してもらってください。", self:"これは あなた自身の QR です。", bad_code:"コードの形がちがいます（8文字）。", not_allowed:"この人とは すれ違えません（相手がオフ／ブロック中／区分がちがう など）。", guest:"お試しアカウントでは使えません。"}[r && r.error] || "すれ違えませんでした。";
+    const msg = {expired:"このコードは、期限が切れているか、間違っています。相手に新しいコードを出してもらってください。", self:"これはあなた自身のQRです。", bad_code:"コードの形がちがいます（8文字）。", not_allowed:"この人とはすれ違えません（相手がオフ／ブロック中／区分がちがうなど）。", guest:"お試しアカウントでは使えません。"}[r && r.error] || "すれ違えませんでした。";
     pbSt(msg);
 }
 
@@ -513,7 +513,7 @@ async function onPassbyAction(action, node){
     else if(action === "scan"){ const v = (document.getElementById("pbManual") || {}).value || ""; if(!v.trim()){ pbSt("コードを打ってください。"); return; } await pbHandleScan(v); }
     else if(action === "claim"){
         const r = await pbRpc("passby_claim_set_v1", {p_set:Number(node.dataset.set)});
-        showToast(r && r.ok ? "🎁 ポイントを " + r.gained + " もらいました！" : r && r.error === "already" ? "もう うけとっています。" : "まだ そろっていません。");
+        showToast(r && r.ok ? "🎁 ポイントを " + r.gained + " もらいました！" : r && r.error === "already" ? "もう受け取っています。" : "まだそろっていません。");
         await openPbPuzzle();
     }
     else if(action === "chat"){ const id = node.dataset.id; closeSheet(); await openOrCreateDirectChat(id); }
