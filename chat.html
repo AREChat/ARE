@@ -23,6 +23,7 @@
 <meta name="referrer" content="no-referrer">
 <script src="./guard.js"></script>
 <script src="./install-capture.js"></script>
+<script src="./chat-lock-early.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b1020">
 <meta name="theme-color" content="#111827">
@@ -75,6 +76,7 @@
                 <a class="admin-card more-item" href="./help.html" target="_blank" rel="noopener" style="text-decoration:none">📖 操作方法<small class="meta">使い方ガイド（スマホ・パソコン共通）</small></a>
                 <button class="admin-card more-item" id="installAppItem" type="button" hidden>📲 アプリ化<small class="meta">ホーム画面・デスクトップに追加（手順つき）</small></button>
                 <button class="admin-card more-item" id="passwordItem" type="button">🔑 パスワードを変える<small class="meta">ログアウトしなくても、いまのアカウントのパスワードを変えられます</small></button>
+                <button class="admin-card more-item" id="passkeyItem" type="button" hidden>🔐 パスキー<small class="meta">指紋・顔・画面ロックで、パスワードなしでログイン／ロック解除（この端末を登録）</small></button>
                 <button class="admin-card more-item" id="startupAppItem" type="button">🚀 電源を入れたら自動で開く<small class="meta">パソコン・スマホの起動時に ARE を開く設定（端末ごとの手順つき）</small></button>
                 <button class="admin-card more-item" id="telTestItem" type="button">🔔 着信音をためす<small class="meta">大きな着信音を3秒ならします。通知の許可もここで聞きます（許可すると、スマホ・PC で設定している通知音でも着信をお知らせします）</small></button>
                 <button class="admin-card more-item" id="telRecItem" type="button">🎞 通話の記録<small class="meta">通話の録音・録画（この端末の分）を、見る・保存・削除できます。ドライブへは自動で送られます</small></button>
@@ -186,7 +188,7 @@
 <script defer src="vendor/supabase/supabase-js-2.45.4.umd.js"></script>
 <!-- 下の chat.bundle.js は tools/chat-bundle-sources.txt の JS をまとめたもの。JS を直したら  node tools/build-bundle.js  で作り直す -->
 <script src="shared/are-intruder.js"></script>
-<script defer src="./chat.bundle.js?v=0c9eb2d912"></script><script defer src="./chat.bundle-2.js?v=49c8eb3a12"></script><script defer src="./chat.bundle-3.js?v=a61ac99aea"></script><script defer src="./chat.bundle-4.js?v=be9b7b3d95"></script><script defer src="./chat.bundle-5.js?v=208d7c6f6a"></script><script defer src="./chat.bundle-6.js?v=67c7b8d2c1"></script><script defer src="./chat.bundle-7.js?v=4a2558f909"></script><script defer src="./chat.bundle-8.js?v=3bcfb47f93"></script><script defer src="./chat.bundle-9.js?v=7d65400c80"></script><script defer src="./chat.bundle-10.js?v=175a7d7186"></script><script defer src="./chat.bundle-11.js?v=dd05e4e703"></script>
+<script defer src="./chat.bundle.js?v=0c9eb2d912"></script><script defer src="./chat.bundle-2.js?v=810a4bc738"></script><script defer src="./chat.bundle-3.js?v=b0d5dbe5cd"></script><script defer src="./chat.bundle-4.js?v=be9b7b3d95"></script><script defer src="./chat.bundle-5.js?v=208d7c6f6a"></script><script defer src="./chat.bundle-6.js?v=67c7b8d2c1"></script><script defer src="./chat.bundle-7.js?v=4a2558f909"></script><script defer src="./chat.bundle-8.js?v=3bcfb47f93"></script><script defer src="./chat.bundle-9.js?v=7d65400c80"></script><script defer src="./chat.bundle-10.js?v=175a7d7186"></script><script defer src="./chat.bundle-11.js?v=dd05e4e703"></script>
 <script defer src="./are-pwa.js" data-app="chat" data-show="1"></script><script defer src="./are-feedback.js" data-app="chat"></script><script defer src="./protect.js"></script>
 <script defer src="shared/are-pad.js"></script>
 <script src="shared/are-offline.js" defer></script>
