@@ -18,7 +18,7 @@
     const hstr = (str) => { let h = 2166136261 >>> 0; for(const ch of String(str)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
     const SKIN = ["#ffe0bd", "#f3c79a", "#d9a373", "#a8714a", "#ffd9c9", "#f6d8a8"], HAIR = ["#3b2a20", "#6a4a2a", "#b8862c", "#c8412f", "#2a2f4a", "#8a8a95", "#e9c46a"];
     const HUES = [48, 0, 22, 120, 170, 210, 270, 320];
-    const HATN = [["なし", "None", "无", "없음"], ["赤い帽子", "Red cap", "红帽子", "빨간 모자"], ["花かざり", "Flower", "花饰", "꽃 장식"], ["星かざり", "Star", "星饰", "별 장식"], ["王かん", "Crown", "王冠", "왕관"], ["魔法の帽子", "Wizard hat", "魔法帽", "마법 모자"], ["コック帽", "Chef hat", "厨师帽", "요리사 모자"], ["リボン", "Ribbon", "蝴蝶结", "리본"], ["ねこ耳", "Cat ears", "猫耳", "고양이 귀"], ["天使の輪", "Halo", "天使环", "천사 링"], ["若葉", "Sprout", "嫩芽", "새싹"]];
+    const HATN = [["なし", "None", "无", "없음"], ["赤い帽子", "Red cap", "红帽子", "빨간 모자"], ["花かざり", "Flower", "花饰", "꽃 장식"], ["星かざり", "Star", "星饰", "별 장식"], ["王かん", "Crown", "王冠", "왕관"], ["魔法の帽子", "Wizard hat", "魔法帽", "마법 모자"], ["コック帽", "Chef hat", "厨师帽", "요리사 모자"], ["リボン", "Ribbon", "蝴蝶结", "리본"], ["猫耳", "Cat ears", "猫耳", "고양이 귀"], ["天使の輪", "Halo", "天使环", "천사 링"], ["若葉", "Sprout", "嫩芽", "새싹"]];
     const MILE = [10, 25, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000];
     const FEAT = ["sengoku", "legend", "piece", "meikyu"];   // 広場に ならべる 4本（のこりは「＋」で ひらく）
 
@@ -341,7 +341,7 @@
         const ap = PBG.autoPass(), z = Z(), s = PBG.sv();
         PBG.plazaNew = 0; if(typeof pbPaintCard === "function") pbPaintCard();
         const total0 = totalN(), queued = ap.list.slice(-10);
-        PBG.sheet(PBG.head("🌳 " + T(["すれ違いタウン 広場", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]), T(["すれ違った人が広場を歩きます。人を触ってあいさつ！", "People you passed stroll the square. Tap them to say hi!", "擦肩而过的人会在广场漫步。点一下打招呼吧！", "스쳐 지나간 사람들이 광장을 걸어요. 눌러서 인사해요!"])) +
+        PBG.sheet(PBG.head("🌳 " + T(["すれ違いタウン広場", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]), T(["すれ違った人が広場を歩きます。人を触ってあいさつ！", "People you passed stroll the square. Tap them to say hi!", "擦肩而过的人会在广场漫步。点一下打招呼吧！", "스쳐 지나간 사람들이 광장을 걸어요. 눌러서 인사해요!"])) +
             '<div class="plz-top"><div class="plz-n"><span id="plzN">0</span><small>' + T(["人とすれ違い", "people passed", "人擦肩", "명과 스침"]) + '</small></div><div class="plz-sub" id="plzSub"></div></div>' +
             '<div class="plz-wrap"><canvas id="plzCv" width="' + W * DPR() + '" height="' + H * DPR() + '" role="img" aria-label="' + esc(T(["広場の様子", "The square", "广场的样子", "광장의 모습"])) + '"></canvas><div class="plz-ban" id="plzBan" hidden></div></div>' +
             '<div class="plz-chips" id="plzChips"></div><div class="plz-card" id="plzCard"></div>' +

@@ -5,28 +5,28 @@
 // ・バッジ：ずっと続く目標を達成すると もらえます（ポイントを うけとる前でも、達成したら バッジは点灯します）。
 // ・新しい仕組みは、サーバーの関数 passby_missions_v1 / passby_claim_mission_v1 が ある ときだけ 出ます（なければ 町の絵だけ出ます）。
 const PBT_MIS = {
-    d_meet1:  ["🚶", "きょう 1回 すれ違う"],
-    d_meet3:  ["🚶‍♀️", "きょう 3回 すれ違う"],
-    d_new1:   ["🆕", "きょう はじめましての人と すれ違う"],
-    l_u1:     ["👋", "はじめて すれ違う", "はじめの一歩"],
-    l_u5:     ["🏠", "5人と すれ違う", "顔見知り"],
-    l_u15:    ["🛍️", "15人と すれ違う", "まちの人気者"],
-    l_u30:    ["⛲", "30人と すれ違う", "中庭の名人"],
-    l_u60:    ["🗼", "60人と すれ違う", "町のレジェンド"],
-    l_u120:   ["🏰", "120人と すれ違う", "伝説の旅人"],
-    l_s3:     ["🔥", "3日 れんぞくで すれ違う", "3日れんぞく"],
-    l_s7:     ["🌈", "7日 れんぞくで すれ違う", "1週間れんぞく"],
-    l_s30:    ["🌟", "30日 れんぞくで すれ違う", "30日れんぞく"],
-    l_friend: ["🤝", "友だちと すれ違う", "友だち発見"],
-    l_qr:     ["📷", "かざし合いで すれ違う", "かざし合い"],
-    l_rep5:   ["🔁", "同じ人と 5回 すれ違う", "なかよし"]
+    d_meet1:  ["🚶", "今日1回すれ違う"],
+    d_meet3:  ["🚶‍♀️", "今日3回すれ違う"],
+    d_new1:   ["🆕", "今日はじめましての人とすれ違う"],
+    l_u1:     ["👋", "初めてすれ違う", "初めの一歩"],
+    l_u5:     ["🏠", "5人とすれ違う", "顔見知り"],
+    l_u15:    ["🛍️", "15人とすれ違う", "町の人気者"],
+    l_u30:    ["⛲", "30人とすれ違う", "中庭の名人"],
+    l_u60:    ["🗼", "60人とすれ違う", "町のレジェンド"],
+    l_u120:   ["🏰", "120人とすれ違う", "伝説の旅人"],
+    l_s3:     ["🔥", "3日連続ですれ違う", "3日連続"],
+    l_s7:     ["🌈", "7日連続ですれ違う", "1週間連続"],
+    l_s30:    ["🌟", "30日連続ですれ違う", "30日連続"],
+    l_friend: ["🤝", "友だちとすれ違う", "友だち発見"],
+    l_qr:     ["📷", "かざし合いですれ違う", "かざし合い"],
+    l_rep5:   ["🔁", "同じ人と5回すれ違う", "仲よし"]
 };
 const PBT_DAILY = ["d_meet1", "d_meet3", "d_new1"];
 const PBT_LIFE = ["l_u1", "l_u5", "l_u15", "l_u30", "l_u60", "l_u120", "l_s3", "l_s7", "l_s30", "l_friend", "l_qr", "l_rep5"];
-const PBT_STAGE_NOTE = ["草原に 立て札が ひとつ", "はじめての おうちが たちました", "おうちが ふえて 町らしくなりました", "お店と 公園が できました", "中庭に 噴水が わきました", "時計塔と 川に 橋が かかりました", "お城と にじの かかる 伝説の町！"];
+const PBT_STAGE_NOTE = ["草原に立て札が一つ", "初めてのおうちが立ちました", "おうちが増えて町らしくなりました", "お店と公園ができました", "中庭に噴水がわきました", "時計塔と川に橋がかかりました", "お城と虹のかかる伝説の町！"];
 
 /** すれ違いタウンの いちばん上の画面に 足す ボタン */
-const pbTownMenu = (hasMis, claimable) => '<button type="button" data-t="pbt:town">🏘 町のようす</button>' + (hasMis ? '<button type="button" data-t="pbt:mis">🎯 ミッション' + (claimable ? "（うけとれる " + claimable + "）" : "") + '</button>' : "") + (typeof pbgMenuHtml === "function" ? pbgMenuHtml() : "");
+const pbTownMenu = (hasMis, claimable) => '<button type="button" data-t="pbt:town">🏘 町のようす</button>' + (hasMis ? '<button type="button" data-t="pbt:mis">🎯 ミッション' + (claimable ? "（受け取れる " + claimable + "）" : "") + '</button>' : "") + (typeof pbgMenuHtml === "function" ? pbgMenuHtml() : "");
 
 /** すれ違った人の かず：ほんものの人 ＋ NPC（ひろばで すれちがった ぶん） */
 const pbtAll = (u) => (Number(u) || 0) + ((typeof PBG !== "undefined" && PBG.passN) ? PBG.passN() : 0);
@@ -77,9 +77,9 @@ const pbtClaimable = (m) => m ? Object.keys(m).filter((k) => m[k] && !m[k].claim
 
 // ---------- 町のようす ----------
 async function openPbTown(){
-    openSheet(toolHead("🏘 すれ違いタウンの町", "すれ違った人がふえるほど、町が育ちます") + '<div class="meta">読み込み中…</div>');
+    openSheet(toolHead("🏘 すれ違いタウンの町", "すれ違った人が増えるほど、町が育ちます") + '<div class="meta">読み込み中…</div>');
     const [stats, mis] = await Promise.all([pbRpc("passby_stats_v1"), pbtMissions()]);
-    if(!stats || stats.ok === false){ closeSheet(); showToast("いまは使えません。"); return; }
+    if(!stats || stats.ok === false){ closeSheet(); showToast("今は使えません。"); return; }
     const have = new Set((stats.pieces || []).map((p) => p.piece));
     const done = [0, 1, 2, 3, 4, 5].filter((s) => [0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => have.has(s * 9 + k))).length;
     const all = pbtAll(stats.unique), stage = pbtStage(all), nx = pbNextLevel(all);
@@ -93,12 +93,12 @@ async function openPbTown(){
         return '<div class="pbt-badge' + (ok ? " on" : "") + '" title="' + escapeHtml(nm + " を 完成") + '"><span>' + (ok ? "🧩" : "🔒") + '</span><small>' + escapeHtml(nm) + '</small></div>';
     }).join("");
     const cl = pbtClaimable(mis);
-    openSheet(toolHead("🏘 すれ違いタウンの町", "すれ違った人がふえるほど、町が育ちます") +
+    openSheet(toolHead("🏘 すれ違いタウンの町", "すれ違った人が増えるほど、町が育ちます") +
         '<div class="pbt-town">' + pbtTownSvg(stage, done) + '</div>' +
         '<div style="text-align:center;margin-top:6px"><b>' + escapeHtml(PB_LEVELS[stage][1]) + '</b> <span class="meta">（町のレベル ' + (stage + 1) + ' / ' + PB_LEVELS.length + '）</span><div class="meta">' + escapeHtml(PBT_STAGE_NOTE[stage]) + '</div></div>' +
         (nx ? '<div class="meta" style="margin-top:6px">つぎの「' + escapeHtml(nx[1]) + '」まで：あと <b>' + (nx[0] - all) + '</b> 人</div>' + pbtBar(all - from, nx[0] - from) : '<div class="meta" style="margin-top:6px;text-align:center">🎉 町は これいじょう ないほど 育ちました！ いつも ありがとう</div>') +
         '<div class="pb-stats"><div><b>' + all + '</b><small>すれ違った人</small></div><div><b>' + stats.meets + '</b><small>ぜんぶで</small></div><div><b>' + stats.streak + '</b><small>れんぞく日</small></div><div><b>' + done + '/6</b><small>パズル完成</small></div></div>' +
-        (mis ? '<div class="row"><button type="button" data-t="pbt:mis">🎯 ミッション' + (cl ? "（うけとれる " + cl + "）" : "") + '</button></div>' : "") +
+        (mis ? '<div class="row"><button type="button" data-t="pbt:mis">🎯 ミッション' + (cl ? "（受け取れる " + cl + "）" : "") + '</button></div>' : "") +
         '<div class="meta" style="margin-top:8px">🏅 バッジ（目標を達成すると 点灯します）</div><div class="pbt-badges">' + badges + '</div>' +
         '<div class="meta" style="margin-top:6px">🧩 かけらパズルの バッジ</div><div class="pbt-badges">' + setBadges + '</div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="pb:main">← もどる</button><button type="button" class="button-secondary" data-pm="close">閉じる</button></div>');
@@ -113,12 +113,12 @@ function pbtMissionCard(m, id){
     return '<div class="admin-card pbt-mis' + (m.claimed ? " done" : "") + '"><div class="pbt-mis-h"><span class="pbt-mis-ic">' + d[0] + '</span><div class="pbt-mis-t"><b>' + escapeHtml(d[1]) + '</b><div class="meta">' + Math.min(m.have, m.need) + ' / ' + m.need + '</div></div><div class="pbt-mis-b">' + btn + '</div></div>' + (m.claimed ? "" : pbtBar(m.have, m.need)) + '</div>';
 }
 async function openPbMissions(){
-    openSheet(toolHead("🎯 ミッション", "達成したら、自分で「うけとる」を押すと ポイントがもらえます") + '<div class="meta">読み込み中…</div>');
+    openSheet(toolHead("🎯 ミッション", "達成したら、自分で「受け取る」を押すとポイントがもらえます") + '<div class="meta">読み込み中…</div>');
     const mis = await pbtMissions();
-    if(!mis){ closeSheet(); showToast("ミッションは、いまは使えません（準備中か、お試しアカウントです）。"); return; }
+    if(!mis){ closeSheet(); showToast("ミッションは、今は使えません（準備中か、お試しアカウントです）。"); return; }
     const life = PBT_LIFE.filter((id) => mis[id]);
     const open = life.filter((id) => !mis[id].claimed), got = life.filter((id) => mis[id].claimed);
-    openSheet(toolHead("🎯 ミッション", "達成したら、自分で「うけとる」を押すと ポイントがもらえます") +
+    openSheet(toolHead("🎯 ミッション", "達成したら、自分で「受け取る」を押すとポイントがもらえます") +
         '<div class="meta" style="margin-top:6px">☀️ きょうのミッション（日本時間の0時に リセット）</div>' + PBT_DAILY.filter((id) => mis[id]).map((id) => pbtMissionCard(mis[id], id)).join("") +
         '<div class="meta" style="margin-top:10px">🏁 ずっと続く目標（1回だけ）</div>' + (open.length ? open.map((id) => pbtMissionCard(mis[id], id)).join("") : '<div class="admin-card"><div class="meta">ぜんぶ うけとりました！ すごい！</div></div>') +
         (got.length ? '<div class="meta" style="margin-top:10px">✅ うけとりずみ（' + got.length + '）</div>' + got.map((id) => pbtMissionCard(mis[id], id)).join("") : "") +
@@ -127,8 +127,8 @@ async function openPbMissions(){
 }
 async function pbtClaim(id){
     const r = await pbRpc("passby_claim_mission_v1", {p_id:String(id || "")});
-    showToast(r && r.ok ? (r.gained > 0 ? "🎁 ポイントを " + r.gained + " もらいました！" : "うけとりました（きょうの上限のため ポイントは 0 でした）。")
-        : r && r.error === "already" ? "もう うけとっています。" : r && r.error === "not_complete" ? "まだ 達成していません。" : r && r.error === "guest" ? "お試しアカウントでは 使えません。" : "うけとれませんでした。");
+    showToast(r && r.ok ? (r.gained > 0 ? "🎁 ポイントを " + r.gained + " もらいました！" : "受け取りました（今日の上限のためポイントは0でした）。")
+        : r && r.error === "already" ? "もう受け取っています。" : r && r.error === "not_complete" ? "まだ達成していません。" : r && r.error === "guest" ? "お試しアカウントでは使えません。" : "受け取れませんでした。");
     await openPbMissions();
 }
 
