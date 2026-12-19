@@ -8,20 +8,20 @@
     // ===== 1. ARE伝説（ヒーローの ぼうけん）：ARE オリジナルの ぜんこく じけん ものがたり。 まちの なまえ・ひとの なまえは すべて ARE の せかいの ものです =====
     //   10ステージ＝10の まち。 はなしを よむ → すいり（なぞ）で せめる／たたかう で たおす。 なかま（NPC）を つれていくと こうげきが つよくなる。
     const ST = [
-        {t: ["ユキノ町", "Yukino Town"], story: ["ゆきの 町に ついた ヒーローと ミカ。 まちの ほうそうが 「ちゃいろの サンダルの 女の人が まいごです」と つたえて いる。", "ふたりは 女の人を みつけたが、よるに さらわれて しまった。 ゆかには なぞの にっきが おちていた。"], q: ["にっきには「かれは ほかの ひとと あそんで いた」と ある。 はんにんは？", "The diary says “he played around with others.” Who did it?"], c: [["こんやくしゃ リョウタ", "Fiancé Ryota"], ["ミカ", "Mika"], ["まちの ほうそう", "Town radio"]], a: 0, e: ["こんやくしゃ リョウタ", "Ryota"]},
-        {t: ["リンゴ村", "Ringo Village"], story: ["リンゴを たべに きた ふたり。 のうかで おてつだい をして とまる ことに。 ゆうごはんの あと、みんな ぐっすり ねむって しまった。", "あさ、 おかねの はこが なくなって いた！"], q: ["ゆうごはんで やさいジュースを のまなかった ひとは？", "Who did NOT drink the vegetable juice at dinner?"], c: [["あにき", "The elder brother"], ["おじさん", "The uncle"], ["いもうと", "The younger sister"]], a: 0, e: ["あにき", "Elder brother"]},
-        {t: ["ワンコ町", "Wanko Town"], story: ["おそばの おみせで わんこそばを たいけん。 おみせを でると、 むらの おとこが あわてて いえを とびだして いった。", "おそばやの ひでんの レシピノートが ぬすまれた という。"], q: ["レシピノートを もちだせる ひとは？", "Who could take the recipe notebook?"], c: [["おみせの ぬしの おとうと", "The owner's younger brother"], ["とおりすがりの ネコ", "A passing cat"], ["ヒーロー", "Hero"]], a: 0, e: ["おとうと", "The brother"]},
-        {t: ["ギュウタン町", "Gyutan Town"], story: ["やきにくの いいにおいの まち。 たべていると おとうさんが「だれだ！」と おどろいた。 こうこうせいの たんていと しると おうえんして くれた。", "でも おみせの ひみつの タレが ひとびんだけ きえて いる。"], q: ["タレの びんを もちだしたのは？", "Who took the sauce bottle?"], c: [["あたらしい アルバイト", "The new part-timer"], ["おとうさん", "The father"], ["ミカ", "Mika"]], a: 0, e: ["アルバイトの おとこ", "The part-timer"]},
-        {t: ["ナマハ村", "Namaha Village"], story: ["おまつりの おめんを みに きた ふたり。 おかあさんが「あけみが まいごなの」と なきそうな かおで はなしかけて きた。", "かわの ちかくで あしあとと おとしものを みつけた。"], q: ["あしあとは どこへ つづいて いる？", "Where do the footprints lead?"], c: [["おじいさんの いえ", "Grandpa's house"], ["うみ", "The sea"], ["やま", "The mountain"]], a: 0, e: ["うそつき おじさん", "Liar uncle"]},
-        {t: ["チェリー町", "Cherry Town"], story: ["おいしそうな さくらんぼを かった ふたり。 5000えんの さいこうきゅう！ こうえんで たべていると、 となりの ベンチで さわぎが おきた。", "「わたしの さくらんぼが ない！」"], q: ["さくらんぼの ねだんを しって いたのは？", "Who knew the price of the cherries?"], c: [["さっき ならんで いた ひと", "The person in line earlier"], ["ヒーロー", "Hero"], ["ハト", "A pigeon"]], a: 0, e: ["ならんで いた ひと", "The person in line"]},
-        {t: ["キタカタ町", "Kitakata Town"], story: ["ラーメンで おなかいっぱい。 ちかくの がっこうを のぞいたら、 トイレで ひとが たおれて いた！", "ガスの におい。 だれかが わざと バルブを あけたらしい。"], q: ["バルブを あけられる ひとは？", "Who could open the valve?"], c: [["そうじの おじさん", "The janitor"], ["こうちょうせんせい", "The principal"], ["そとの ひと", "An outsider"]], a: 0, e: ["そうじの おじさん", "Janitor"]},
-        {t: ["ミズノ池", "Mizuno Pond"], story: ["まちを なおす ボランティアに さんか。 いけの みずを ぬいて ごみを ひろって いると、 ふるい きんこが でて きた。", "なかには ひとの なまえが かかれた めいぼが…。"], q: ["きんこに ふれた ことが あるのは？", "Who has touched the safe before?"], c: [["いけの かんりにん", "The pond keeper"], ["ヒーロー", "Hero"], ["ボランティアの ひと", "A volunteer"]], a: 0, e: ["いけの かんりにん", "Pond keeper"]},
-        {t: ["シカ公園", "Shika Park"], story: ["シカが たくさん いる こうえん。 かかりいんは「おこらせないでね」と いったのに、 ヒーローは シカを おこらせて しまった！", "シカせんべいの はこが ごっそり きえて いる。"], q: ["せんべいを ぬすめるのは？", "Who could steal the crackers?"], c: [["うりばの てんいん", "The shop clerk"], ["シカ", "A deer"], ["ミカ", "Mika"]], a: 0, e: ["てんいん", "Clerk"]},
-        {t: ["ヤキモノ町", "Yakimono Town"], story: ["やきものを つくりに きた ふたり。 しゃちょうは「きみたちは だれだ？」と ふしぎそう。 そのとき こうじょうの おくで ものおとが した。", "いちばん たかい つぼが われて いた。"], q: ["つぼを われた ままに して かくしたのは？", "Who hid the broken jar?"], c: [["しゃちょう", "The president"], ["ヒーロー", "Hero"], ["ミカ", "Mika"]], a: 0, e: ["しゃちょう", "The president"]}
+        {t: ["ユキノ町", "Yukino Town"], story: ["雪の町に着いたヒーローとミカ。町の放送が「茶色のサンダルの女の人が迷子です」と伝えている。", "二人は女の人を見つけたが、夜にさらわれてしまった。床には謎の日記が落ちていた。"], q: ["日記には「彼はほかの人と遊んでいた」とある。犯人は？", "The diary says “he played around with others.” Who did it?"], c: [["婚約者リョウタ", "Fiancé Ryota"], ["ミカ", "Mika"], ["町の放送", "Town radio"]], a: 0, e: ["婚約者リョウタ", "Ryota"]},
+        {t: ["リンゴ村", "Ringo Village"], story: ["リンゴを食べに来た二人。農家でお手伝いをして泊まることに。夕ごはんのあと、みんなぐっすり眠ってしまった。", "朝、お金の箱がなくなっていた！"], q: ["夕ごはんで野菜ジュースを飲まなかった人は？", "Who did NOT drink the vegetable juice at dinner?"], c: [["兄貴", "The elder brother"], ["おじさん", "The uncle"], ["妹", "The younger sister"]], a: 0, e: ["兄貴", "Elder brother"]},
+        {t: ["ワンコ町", "Wanko Town"], story: ["おそばのお店でわんこそばを体験。お店をでると、村の男があわてて家を飛び出して行った。", "おそば屋の秘伝のレシピノートが盗まれたという。"], q: ["レシピノートを持ち出せる人は？", "Who could take the recipe notebook?"], c: [["お店のぬしの弟", "The owner's younger brother"], ["通りすがりのネコ", "A passing cat"], ["ヒーロー", "Hero"]], a: 0, e: ["弟", "The brother"]},
+        {t: ["ギュウタン町", "Gyutan Town"], story: ["焼き肉のいいにおいの町。食べているとお父さんが「誰だ！」と驚いた。高校生の探偵と知ると応援してくれた。", "でもお店の秘密のタレが一瓶だけ消えている。"], q: ["タレの瓶を持ち出したのは？", "Who took the sauce bottle?"], c: [["新しいアルバイト", "The new part-timer"], ["お父さん", "The father"], ["ミカ", "Mika"]], a: 0, e: ["アルバイトの男", "The part-timer"]},
+        {t: ["ナマハ村", "Namaha Village"], story: ["お祭りのお面をみに来た二人。お母さんが「あけみが迷子なの」と泣きそうな顔で話しかけて来た。", "川の近くで足あとと落とし物を見つけた。"], q: ["足あとはどこへ続いている？", "Where do the footprints lead?"], c: [["おじいさんの家", "Grandpa's house"], ["海", "The sea"], ["山", "The mountain"]], a: 0, e: ["うそつきおじさん", "Liar uncle"]},
+        {t: ["チェリー町", "Cherry Town"], story: ["おいしそうなさくらんぼを買った二人。5000えんの最高級！公園で食べていると、隣のベンチで騒ぎが起きた。", "「わたしのさくらんぼがない！」"], q: ["さくらんぼの値段を知っていたのは？", "Who knew the price of the cherries?"], c: [["さっき並んでいた人", "The person in line earlier"], ["ヒーロー", "Hero"], ["ハト", "A pigeon"]], a: 0, e: ["並んでいた人", "The person in line"]},
+        {t: ["キタカタ町", "Kitakata Town"], story: ["ラーメンでおなかいっぱい。近くの学校をのぞいたら、トイレで人が倒れていた！", "ガスのにおい。誰かがわざとバルブを開けたらしい。"], q: ["バルブを開けられる人は？", "Who could open the valve?"], c: [["掃除のおじさん", "The janitor"], ["校長先生", "The principal"], ["外の人", "An outsider"]], a: 0, e: ["掃除のおじさん", "Janitor"]},
+        {t: ["ミズノ池", "Mizuno Pond"], story: ["町を直すボランティアに参加。池の水をぬいてごみを拾っていると、古い金庫が出て来た。", "中には人の名前が書かれた名簿が…。"], q: ["金庫に触れたことがあるのは？", "Who has touched the safe before?"], c: [["池の管理人", "The pond keeper"], ["ヒーロー", "Hero"], ["ボランティアの人", "A volunteer"]], a: 0, e: ["池の管理人", "Pond keeper"]},
+        {t: ["シカ公園", "Shika Park"], story: ["シカがたくさんいる公園。係員は「怒らせないでね」と言ったのに、ヒーローはシカを怒らせてしまった！", "シカせんべいの箱がごっそり消えている。"], q: ["せんべいを盗めるのは？", "Who could steal the crackers?"], c: [["売り場の店員", "The shop clerk"], ["シカ", "A deer"], ["ミカ", "Mika"]], a: 0, e: ["店員", "Clerk"]},
+        {t: ["ヤキモノ町", "Yakimono Town"], story: ["焼き物をつくりに来た二人。社長は「君たちは誰だ？」と不思議そう。そのとき工場のおくで物音がした。", "一番高いつぼが割れていた。"], q: ["つぼを割れたままにして隠したのは？", "Who hid the broken jar?"], c: [["社長", "The president"], ["ヒーロー", "Hero"], ["ミカ", "Mika"]], a: 0, e: ["社長", "The president"]}
     ];
-    PBG.addSub({id: "legend", icon: "📜", n: ["ARE伝説 〜ヒーローの ぼうけん〜", "ARE Legend: Hero's Adventure", "ARE传说 〜英雄的冒险〜", "ARE 전설 〜히어로의 모험〜"],
-        d: ["ぜんこくの じけんを かいけつする かんたんRPG。 すれちがった NPCを なかまに できる。", "A simple RPG about solving cases across the land. Take NPC friends along.", "解决各地事件的简易RPG，可带上NPC做伙伴。", "전국의 사건을 해결하는 간단한 RPG. NPC를 동료로 데려갈 수 있어요."],
-        how: ["はなしを よんで、「すいり」で なぞを とくか「たたかう」で はんにんに せまろう。 なかまが いると つよいよ。", "Read the story, then use Deduce or Fight. Party members make you stronger.", "读故事后，用“推理”或“战斗”接近真相。有伙伴更强。", "이야기를 읽고 ‘추리’나 ‘싸우기’로 범인을 몰아붙이세요. 동료가 있으면 더 강해요."],
+    PBG.addSub({id: "legend", icon: "📜", n: ["ARE伝説 〜ヒーローの冒険〜", "ARE Legend: Hero's Adventure", "ARE传说 〜英雄的冒险〜", "ARE 전설 〜히어로의 모험〜"],
+        d: ["全国の事件を解決する簡単RPG。すれちがったNPCを仲間にできる。", "A simple RPG about solving cases across the land. Take NPC friends along.", "解决各地事件的简易RPG，可带上NPC做伙伴。", "전국의 사건을 해결하는 간단한 RPG. NPC를 동료로 데려갈 수 있어요."],
+        how: ["話を読んで、「推理」で謎をとくか「戦う」で犯人に迫ろう。仲間がいると強いよ。", "Read the story, then use Deduce or Fight. Party members make you stronger.", "读故事后，用“推理”或“战斗”接近真相。有伙伴更强。", "이야기를 읽고 ‘추리’나 ‘싸우기’로 범인을 몰아붙이세요. 동료가 있으면 더 강해요."],
         start(c){
             const S = ST[c.stage - 1], T = c.T, party = c.party, pw = party.reduce((a, p) => a + p.pow, 0), host = c.host;
             let hp = 30 + c.stage * 5 + pw * 3, mhp = hp, ehp = 18 + c.stage * 10, emax = ehp, guard = false, page = 0, over = false;
@@ -70,9 +70,9 @@
         ["10011001", "11111111", "11011011", "11111111", "01111110", "01111110", "00100100", "01100110"], ["00011000", "00111100", "01111110", "11111111", "01111110", "00011000", "00011000", "00111100"], ["01100110", "11111111", "11111111", "11111111", "01111110", "00111100", "00011000", "00011000"]
     ];
     const clue = (line) => { const o = []; let n = 0; for(const ch of line){ if(ch === "1") n++; else if(n){ o.push(n); n = 0; } } if(n) o.push(n); return o.length ? o : [0]; };
-    PBG.addSub({id: "piece", icon: "🧩", n: ["AREパズル 〜ぬりえ ロジック〜", "ARE Puzzle: Logic Paint", "ARE拼图 〜涂色逻辑〜", "ARE 퍼즐 〜색칠 로직〜"],
-        d: ["すうじの ヒントから かくれた 絵を ぬりだそう。", "Use the number hints to reveal the hidden picture.", "根据数字提示涂出隐藏的图画。", "숫자 힌트로 숨은 그림을 칠하세요."],
-        how: ["すうじ＝つづけて ぬる マスの かず。 マスを タップで ぬる／もういちどで ×。 ぜんぶ あうと クリア。", "Numbers show runs of filled cells. Tap to fill, again for ×.", "数字表示连续涂格数。点击涂色，再点标×。", "숫자는 연속으로 칠할 칸 수. 탭하면 칠, 다시 탭하면 ×."],
+    PBG.addSub({id: "piece", icon: "🧩", n: ["AREパズル 〜ぬりえロジック〜", "ARE Puzzle: Logic Paint", "ARE拼图 〜涂色逻辑〜", "ARE 퍼즐 〜색칠 로직〜"],
+        d: ["数字のヒントから隠れた絵をぬりだそう。", "Use the number hints to reveal the hidden picture.", "根据数字提示涂出隐藏的图画。", "숫자 힌트로 숨은 그림을 칠하세요."],
+        how: ["数字＝続けて塗るマスの数。マスをタップで塗る／もう一度で ×。全部合うとクリア。", "Numbers show runs of filled cells. Tap to fill, again for ×.", "数字表示连续涂格数。点击涂色，再点标×。", "숫자는 연속으로 칠할 칸 수. 탭하면 칠, 다시 탭하면 ×."],
         start(c){
             const P = PIC[c.stage - 1], n = P.length, rows = P.map(clue), cols = []; for(let x = 0; x < n; x++) cols.push(clue(P.map((r) => r[x]).join("")));
             const st = Array.from({length: n}, () => Array(n).fill(0)); let t0 = Date.now();
@@ -90,9 +90,9 @@
     // ---- 下の4つは あたらしい ほんたい（chat-passby-kassen / legend / piece / maze .js）が この じゅんばんに はいる ばしょ ----
     ["legend", "piece", "sengoku", "meikyu"].forEach((id) => G.push({id, icon: "⏳", n: id, d: "", how: "", ph: 1}));
     // ===== 5. AREシューティング：うちゅうの ゴミ（ロボット まとまり）を うちおとせ =====
-    G.push({id: "shooting", icon: "🚀", n: ["AREシューティング 〜ほしぞら ぼうえい〜", "ARE Shooting: Star Defense", "ARE射击 〜星空防卫〜", "ARE 슈팅 〜별하늘 방어〜"],
-        d: ["ゆびで うごかして じどうで うつ。 てきを たおして ほしを まもろう。", "Drag to move; your ship fires automatically.", "手指拖动飞船，自动射击，守护星球。", "손가락으로 움직이면 자동 발사. 적을 쓰러뜨려 별을 지켜요."],
-        how: ["がめんを なぞって じぶんの きを うごかす（キーも OK）。 ノルマの かずを たおす。", "Drag across the screen to move (keys work too). Defeat the target number of enemies.", "在屏幕上拖动飞船（也可用键盘）。击败目标数量的敌人。", "화면을 끌어 이동(키보드도 가능). 목표 수만큼 적을 쓰러뜨리세요."],
+    G.push({id: "shooting", icon: "🚀", n: ["AREシューティング 〜星空防衛〜", "ARE Shooting: Star Defense", "ARE射击 〜星空防卫〜", "ARE 슈팅 〜별하늘 방어〜"],
+        d: ["指で動かして自動でうつ。敵を倒して星を守ろう。", "Drag to move; your ship fires automatically.", "手指拖动飞船，自动射击，守护星球。", "손가락으로 움직이면 자동 발사. 적을 쓰러뜨려 별을 지켜요."],
+        how: ["画面をなぞって自分のきを動かす（キーもOK）。ノルマの数を倒す。", "Drag across the screen to move (keys work too). Defeat the target number of enemies.", "在屏幕上拖动飞船（也可用键盘）。击败目标数量的敌人。", "화면을 끌어 이동(키보드도 가능). 목표 수만큼 적을 쓰러뜨리세요."],
         start(c){
             const W = 360, H = 480, cv = c.canvas(W, H), g = cv.getContext("2d"), rr = c.rng, S = c.stage;
             let px = W / 2, hp = 3 + c.party.length, kills = 0, need = 12 + S * 4, fire = 0, inv = 0, sp = 0; const bl = [], en = [], st = Array.from({length: 40}, () => [rr() * W, rr() * H, rr() * 2 + 1]);
