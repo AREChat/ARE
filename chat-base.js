@@ -998,6 +998,14 @@ function parseMessageContent(content){
     return {type:"text",text:content};
 }
 
+/** 写真・動画・ファイルといっしょに送った文章（1つのメッセージ）を、添付の下に出す（2026-12-19） */
+function withMediaCaption(item, html){
+    if(!item || !item.text || typeof item.text !== "string") return html;
+    const escaped = escapeHtml(String(item.text));
+    const cap = '<div class="media-cap" data-i18n-skip>' + ((window.AREText && typeof window.AREText.format === "function") ? window.AREText.format(escaped, item) : escaped) + '</div>';
+    return html.replace(/<\/div><\/div>$/, "</div>" + cap + "</div>");
+}
+
 function renderMessageContent(content){
     const item = parseMessageContent(content);
 
@@ -1046,16 +1054,16 @@ function renderMessageContent(content){
     }
 
     if(item.type === "image"){
-        return '<div class="bubble' + (item.stamp ? ' stamp-img' : '') + '"><div class="attachment"><a href="' + (DRIVE_ID_RE.test(String(item.drive || "")) ? escapeHtml(driveViewUrl(String(item.drive))) : safeUrl) + '" target="_blank" rel="noopener noreferrer"' + dataPath + '><img' + dataPath + ' src="' + safeUrl + '" alt="' + safeName + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a><div class="file-meta">' + safeName + '</div></div></div>';
+        return withMediaCaption(item, '<div class="bubble' + (item.stamp ? ' stamp-img' : '') + '"><div class="attachment"><a href="' + (DRIVE_ID_RE.test(String(item.drive || "")) ? escapeHtml(driveViewUrl(String(item.drive))) : safeUrl) + '" target="_blank" rel="noopener noreferrer"' + dataPath + '><img' + dataPath + ' src="' + safeUrl + '" alt="' + safeName + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a><div class="file-meta">' + safeName + '</div></div></div>');
     }
 
     if(item.type === "video"){
         // 画面を開くたびに動画を先読みすると、Supabase の通信量（Cached Egress）が増えるので、押して再生するまで読みこまない（3MB以下の小さい動画だけ、最初の絵を出す）
         const vPre = Number(item.size) > 0 && Number(item.size) <= 3 * 1024 * 1024 ? "metadata" : "none";
-        return '<div class="bubble"><div class="attachment"><video controls preload="' + vPre + '"' + dataPath + ' src="' + safeUrl + '"></video><a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer"' + dataPath + '>' + safeName + '</a>' + size + '</div></div>';
+        return withMediaCaption(item, '<div class="bubble"><div class="attachment"><video controls preload="' + vPre + '"' + dataPath + ' src="' + safeUrl + '"></video><a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer"' + dataPath + '>' + safeName + '</a>' + size + '</div></div>');
     }
 
-    return '<div class="bubble"><div class="attachment"><a class="file-card" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" download="' + safeName + '"' + dataPath + '><span class="file-icon">📄</span><span><span class="file-name">' + safeName + '</span>' + size + '</span></a></div></div>';
+    return withMediaCaption(item, '<div class="bubble"><div class="attachment"><a class="file-card" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" download="' + safeName + '"' + dataPath + '><span class="file-icon">📄</span><span><span class="file-name">' + safeName + '</span>' + size + '</span></a></div></div>');
 }
 
 function mediaBusyInMessages(){
@@ -1195,6 +1203,16 @@ async function sendMessagePayload(payload,options){
     state.sending = true;
     el.sendButton.disabled = true;
 
+    // 入力欄に文字があるときに 写真・動画・ファイルを送ると、文字もいっしょに「1つのメッセージ」にする（写真の下に文字が出る）
+    let capUsed = false;
+    try{
+        if(payload && (payload.type === "image" || payload.type === "video" || payload.type === "file") && !payload.text && !payload.stamp && !(options && options.keepInput) && el.messageInput){
+            const cap = String(el.messageInput.value || "").trim();
+            if(cap && Array.from(cap).length <= GROUP_CAPTION_MAX){ payload = Object.assign({}, payload, {text:cap}); capUsed = true; }
+            else if(cap) showToast("写真や動画といっしょに送れる文章は " + GROUP_CAPTION_MAX + " 文字までです。文章は別に送ってください。");
+        }
+    }catch(_e){}
+
     try{
         const client = requireClient();
         const content = JSON.stringify(payload);
@@ -1204,7 +1222,7 @@ async function sendMessagePayload(payload,options){
         // サーバーがNGワードで取り消したとき（メッセージIDが空）：すぐ状態を確認して、ウイルス画面などに移る
         if(!result.data && typeof ptRefresh === "function") ptRefresh();
 
-        if(payload.type === "text" && !(options && options.keepInput)){
+        if((payload.type === "text" || capUsed) && !(options && options.keepInput)){
             el.messageInput.value = "";
             updateCharCount();
         }
