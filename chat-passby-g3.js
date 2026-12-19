@@ -68,7 +68,7 @@
             const moves = (b, p) => { const m = []; for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ const f = flips(b, x, y, p); if(f.length) m.push({x, y, f}); } return m; };
             const cnt = (b, p) => b.flat().filter((v) => v === p).length;
             const grid = el("div", "display:grid;grid-template-columns:repeat(" + N + ",50px);gap:2px;justify-content:center;margin:8px auto;background:#0b5;padding:4px;border-radius:8px"); c.host.appendChild(grid); const cells = [];
-            const paint = () => { const mv = turn === 1 ? moves(B, 1) : []; cells.forEach((b, i) => { const x = i % N, y = (i / N) | 0, v = B[y][x]; b.textContent = v === 1 ? "⚫" : v === 2 ? "⚪" : (mv.some((q) => q.x === x && q.y === y) ? "·" : ""); b.style.background = "#0a8a4a"; }); c.hud(turn === 1 ? c.T(["あなたの ばん", "Your turn", "你的回合", "당신 차례"]) : "COM…", "⚫ " + cnt(B, 1) + " − " + cnt(B, 2) + " ⚪"); };
+            const paint = () => { const mv = turn === 1 ? moves(B, 1) : []; cells.forEach((b, i) => { const x = i % N, y = (i / N) | 0, v = B[y][x]; b.textContent = v === 1 ? "⚫" : v === 2 ? "⚪" : (mv.some((q) => q.x === x && q.y === y) ? "·" : ""); b.style.background = "#0a8a4a"; }); c.hud(turn === 1 ? c.T(["あなたの番", "Your turn", "你的回合", "당신 차례"]) : "COM…", "⚫ " + cnt(B, 1) + " − " + cnt(B, 2) + " ⚪"); };
             const apply = (m, p) => { B[m.y][m.x] = p; m.f.forEach(([x, y]) => B[y][x] = p); };
             const fin = () => { over = true; const a = cnt(B, 1), b = cnt(B, 2); c.wait(() => c.end(a > b, a * 10 - b * 5 + 100), 600); };
             const com = () => {

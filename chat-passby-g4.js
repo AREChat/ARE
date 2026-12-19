@@ -40,7 +40,7 @@
                 const left = blocks.filter((b) => b.a).length; if(!left) return c.end(true, lives * 200 + blocks.length * 10);
                 g.fillStyle = "#101a30"; g.fillRect(0, 0, W, H); for(const b of blocks){ if(!b.a) continue; g.fillStyle = ["#ff6b9d", "#ffd166", "#06d6a0", "#4cc9f0", "#a78bfa", "#fb923c", "#94a3b8"][b.r % 7]; g.fillRect(b.x + 1, b.y, bw - 2, bh); }
                 g.fillStyle = "#fff"; g.fillRect(px - pw / 2, H - 40, pw, 10); g.beginPath(); g.arc(ball.x, ball.y, 6, 0, 7); g.fill();
-                if(ball.on){ g.font = "14px sans-serif"; g.textAlign = "center"; g.fillText(c.T(["タップで はっしゃ", "Tap to launch", "点击发射", "탭하여 발사"]), W / 2, H / 2 + 80); }
+                if(ball.on){ g.font = "14px sans-serif"; g.textAlign = "center"; g.fillText(c.T(["タップで発射", "Tap to launch", "点击发射", "탭하여 발사"]), W / 2, H / 2 + 80); }
                 c.hud("❤ " + lives, "🧱 " + left);
             });
         }});
@@ -92,7 +92,7 @@
             const paint = () => { msg.textContent = st.map((i) => pick[i]).join("") || "…"; c.hud("⏱ " + tl, "✏ " + done + "/" + need);
                 row.innerHTML = ""; pick.forEach((ch, i) => { const b = btn(ch, () => { if(st.indexOf(i) >= 0) return; st.push(i); const cur = st.map((q) => pick[q]).join(""); if(st.length === pick.length){ if(cur === w){ done++; if(done >= need) return c.end(true, tl * 10 + done * 100); next(); return; } st = []; } paint(); }, "min-width:48px;height:54px;font-size:1.6em;font-weight:800;border-radius:10px;opacity:" + (st.indexOf(i) >= 0 ? .3 : 1)); row.appendChild(b); }); };
             const next = () => { const cand = pool.filter((q) => q !== w); w = cand[Math.floor(c.rng() * cand.length)]; const chars = Array.from(w); pick = shuffle(chars); if(pick.join("") === w && chars.length > 1) pick = pick.reverse(); st = []; paint(); };
-            ctl.appendChild(btn(c.T(["けす", "Clear", "清除", "지우기"]), () => { st = []; paint(); }));
+            ctl.appendChild(btn(c.T(["消す", "Clear", "清除", "지우기"]), () => { st = []; paint(); }));
             c.timer(() => { tl--; c.hud("⏱ " + tl, "✏ " + done + "/" + need); if(tl <= 0) c.end(false); }, 1000); next();
         }});
 })();
