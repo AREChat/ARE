@@ -1,0 +1,29 @@
+# 機能のオン・オフ（すべて／一部）
+すべての機能は 常にオンです。オフにしたいときは「すべて」か「一部」を選んでください。 || All features are always on. To turn some off, choose "All" or "Some". || 所有功能始终开启。想关闭时，请选择“全部”或“部分”。 || 모든 기능은 항상 켜져 있어요. 끄고 싶을 때는 「전체」나 「일부」를 골라 주세요.
+あなたの区分では、すべての機能が 常にオンです（オフにはできません）。 || For your account type, all features are always on (they cannot be turned off). || 您的类别下，所有功能始终开启（无法关闭）。 || 회원님의 구분에서는 모든 기능이 항상 켜져 있어요（끌 수 없어요）.
+あなたは 申告なしで 自由に オン／オフできます。 || You can turn features on or off freely, without a request. || 您无需申报，可以自由开启／关闭。 || 신청 없이 자유롭게 켜고 끌 수 있어요.
+オフにするには、管理者に申告して 許可（承認）をもらいます。 || To turn a feature off, send a request and get the administrator's approval. || 要关闭功能，需要向管理员申报并获得许可（批准）。 || 기능을 끄려면 관리자에게 신청해서 허가（승인）를 받아야 해요.
+すべて || All || 全部 || 전체
+一部 || Some || 部分 || 일부
+🔒 機能のオン・オフ（すべて） || 🔒 Feature on/off (all) || 🔒 功能开关（全部） || 🔒 기능 켜기/끄기（전체）
+すべての機能を まとめて オン／オフします。 || Turn all features on or off at once. || 一次性开启／关闭全部功能。 || 모든 기능을 한꺼번에 켜거나 꺼요.
+🔒 機能のオン・オフ（一部） || 🔒 Feature on/off (some) || 🔒 功能开关（部分） || 🔒 기능 켜기/끄기（일부）
+機能を えらんで（いくつでも）オン／オフします。 || Pick features (as many as you like) to turn on or off. || 选择功能（可多选）后开启／关闭。 || 기능을 골라서（여러 개 가능）켜거나 꺼요.
+✅ オフにできます（承認ずみ） || ✅ Can be turned off (approved) || ✅ 可以关闭（已批准） || ✅ 끌 수 있어요（승인됨）
+⏳ 申請中 || ⏳ Requested || ⏳ 申请中 || ⏳ 신청 중
+🚫 却下（オンのまま） || 🚫 Declined (stays on) || 🚫 已驳回（保持开启） || 🚫 거절됨（켜진 상태）
+← もどる || ← Back || ← 返回 || ← 돌아가기
+選んだ機能を オフにする || Turn off the selected features || 关闭所选功能 || 선택한 기능 끄기
+選んだ機能を オンにする || Turn on the selected features || 开启所选功能 || 선택한 기능 켜기
+選んだ機能を オフにする（承認ずみのもの） || Turn off the selected features (approved ones) || 关闭所选功能（已批准的） || 선택한 기능 끄기（승인된 것）
+📨 選んだ機能の オフを 管理者に申請する || 📨 Ask the administrator to turn off the selected features || 📨 向管理员申请关闭所选功能 || 📨 선택한 기능 끄기를 관리자에게 신청
+ぜんぶ えらぶ || Select all || 全选 || 모두 선택
+えらびなおす || Clear selection || 重新选择 || 다시 고르기
+選んだ機能を オンにしました。 || The selected features are now on. || 已开启所选功能。 || 선택한 기능을 켰어요.
+選んだ機能を オフにしました。 || The selected features are now off. || 已关闭所选功能。 || 선택한 기능을 껐어요.
+あなたの区分では、機能は 常にオンです。 || For your account type, features are always on. || 您的类别下，功能始终开启。 || 회원님의 구분에서는 기능이 항상 켜져 있어요.
+承認ずみの {n}個を オフにしました。ほかは 管理者への申請が いります。 || Turned off {n} approved feature(s). The others need a request to the administrator. || 已关闭 {n} 个已批准的功能。其他的需要向管理员申请。 || 승인된 {n}개를 껐어요. 나머지는 관리자에게 신청해야 해요.
+申請できる機能が ありません（承認ずみ・申請中のものは 除きます）。 || No features to request (approved or already requested ones are excluded). || 没有可申请的功能（已批准或申请中的除外）。 || 신청할 수 있는 기능이 없어요（승인됨·신청 중인 것은 제외）.
+{n}個の機能の オフを 申請しました。管理者の返事を おまちください。 || Requested turning off {n} feature(s). Please wait for the administrator's reply. || 已申请关闭 {n} 个功能。请等待管理员回复。 || {n}개 기능 끄기를 신청했어요. 관리자의 답을 기다려 주세요.
+新着メッセージの自動読み上げ || Auto read-aloud of new messages || 新消息自动朗读 || 새 메시지 자동 읽어주기
+予定のアラーム（音・ふるえ・読み上げ・通知） || Schedule alarms (sound, vibration, read-aloud, notification) || 日程闹钟（声音・震动・朗读・通知） || 일정 알람（소리·진동·읽어주기·알림）
