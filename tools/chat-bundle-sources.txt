@@ -35,6 +35,8 @@ chat-tools.js
 chat-segments.js
 chat-other.js
 chat-hdr.js
+are-passkey.js
+chat-passkey.js
 chat-hiderooms.js
 chat-firsttips.js
 chat-reco.js
