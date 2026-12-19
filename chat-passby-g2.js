@@ -7,7 +7,7 @@
 
     // ===== 6. ARE生け花：見せられた かざりかたを おぼえて、おなじ じゅんばんに はなを さそう =====
     G.push({id: "ikebana", icon: "💐", n: ["ARE生け花 〜花の生け方〜", "ARE Ikebana: Flower Memory", "ARE插花 〜花的排列〜", "ARE 꽃꽂이 〜꽃 배열〜"],
-        d: ["見せられた花の並びを覚えて、同じに誘う。", "Memorize the flower arrangement, then recreate it.", "记住花的排列，再原样插出来。", "보여 준 꽃 배열을 기억해 똑같이 꽂아요."],
+        d: ["見せられた花の並びを覚えて、同じように生けよう。", "Memorize the flower arrangement, then recreate it.", "记住花的排列，再原样插出来。", "보여 준 꽃 배열을 기억해 똑같이 꽂아요."],
         how: ["最初に並びが少しだけ見える。消えたら同じ順番に花を選ぶ。間違いは3回まで。", "The arrangement is shown briefly. After it hides, pick flowers in the same order. Up to 3 mistakes.", "排列短暂显示后消失，按相同顺序选花。最多错3次。", "배열이 잠깐 보인 뒤 사라져요. 같은 순서로 꽃을 고르세요. 실수는 3번까지."],
         start(c){
             const F = ["🌸", "🌻", "🌷", "🌹", "🌼", "💮"], n = 3 + Math.ceil(c.stage / 2), show = Math.max(1.2, 4 - c.stage * .25), RN = 3; let round = 0, lives = 3, tgt = [], idx = 0, phase = 0;
@@ -44,7 +44,7 @@
     // ===== 8. AREつり：タイミングよく リールを まく =====
     G.push({id: "fishing", icon: "🎣", n: ["AREつり 〜湖の大会〜", "ARE Fishing: Lake Tournament", "ARE钓鱼 〜湖畔大赛〜", "ARE 낚시 〜호수 대회〜"],
         d: ["当たりのタイミングでタップ。時間内にノルマの魚を釣ろう。", "Tap at the right moment and catch the target number of fish in time.", "抓准时机点击，在限时内钓到目标数量的鱼。", "타이밍에 맞춰 탭! 제한 시간 안에 목표 마리를 낚으세요."],
-        how: ["揺れる ● が緑のところにきたらタップ（スペースキーもOK）。", "Tap when the ● is inside the green zone (Space works too).", "当● 进入绿色区域时点击（空格键也可）。", "● 이 초록 구간에 들어오면 탭 (스페이스 키도 가능)."],
+        how: ["揺れる ● が緑のところに来たらタップ（スペースキーもOK）。", "Tap when the ● is inside the green zone (Space works too).", "当● 进入绿色区域时点击（空格键也可）。", "● 이 초록 구간에 들어오면 탭 (스페이스 키도 가능)."],
         start(c){
             const W = 360, H = 300, cv = c.canvas(W, H), g = cv.getContext("2d"), need = 3 + Math.floor(c.stage * .8) + c.stage % 2; let tl = 40 + c.stage * 2, caught = 0, ph = 0, zw = Math.max(26, 90 - c.stage * 7), zx = 150, sp = 1.4 + c.stage * .22, msg = "", mt = 0, bite = 0;
             const FISH = ["🐟", "🐠", "🐡", "🐙", "🐚", "🥾"];

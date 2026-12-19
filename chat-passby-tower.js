@@ -200,7 +200,7 @@
         shrine: {i: "⛩️", t: "古い祠|Old Shrine|古老神龛|오래된 사당", d: "こけの生えた祠がある。|A mossy shrine stands here.|这里有座长满青苔的神龛。|이끼 낀 사당이 있어요.",
             o: [["祈る（最大HP +6）|Pray (Max HP +6)|祈祷（最大HP+6）|기도한다 (최대 HP+6)", "shrine_pray"], ["荒らす（遺物・HP -12）|Plunder (relic, -12 HP)|洗劫（遗物，HP-12）|뒤진다 (유물, HP-12)", "shrine_rob"], ["立ち去る|Leave|离开|떠난다", "leave"]]},
         onigiri: {i: "🍙", t: "おにぎり屋さん|Rice Ball Stall|饭团摊|주먹밥 가게", d: "いいにおいがする。|It smells great.|闻起来很香。|맛있는 냄새가 나요.",
-            o: [["かう（コイン -20・HP +14）|Buy (-20 gold, +14 HP)|购买（金币-20，HP+14）|산다 (골드-20, HP+14)", "onigiri_buy"], ["あいさつ（HP +4）|Greet (+4 HP)|打招呼（HP+4）|인사한다 (HP+4)", "onigiri_greet"]]}
+            o: [["買う（コイン -20・HP +14）|Buy (-20 gold, +14 HP)|购买（金币-20，HP+14）|산다 (골드-20, HP+14)", "onigiri_buy"], ["あいさつ（HP +4）|Greet (+4 HP)|打招呼（HP+4）|인사한다 (HP+4)", "onigiri_greet"]]}
     };
     const EK = Object.keys(EVENTS);
 
@@ -626,7 +626,7 @@
     // 外から：ひらく
     PBG.tw = {home, state: () => ({R, B}), META, CD, eff, FOES};
     PBG.put({id: "tower", icon: "🏮", n: ["AREランタンの塔", "ARE Lantern Tower", "ARE 提灯之塔", "ARE 등불의 탑"],
-        d: ["登れ12回！カードで戦うローグライト（毎日チャレンジ・仲間といっしょ）", "Climb 12 floors! A card-battle roguelike with daily challenges and your companions", "攀登12层！卡牌战斗肉鸽（每日挑战・伙伴同行）", "12층을 올라라! 카드 배틀 로그라이크 (데일리 챌린지・동료와 함께)"],
-        how: ["カードで戦い、ご褒美でデッキを鍛えて12回のボスを倒そう。", "Fight with cards, grow your deck, and beat the boss on floor 12.", "用卡牌战斗、强化牌组，打倒第12层首领。", "카드로 싸우고 덱을 키워 12층 보스를 쓰러뜨리세요."],
+        d: ["登れ12階！カードで戦うローグライト（毎日チャレンジ・仲間といっしょ）", "Climb 12 floors! A card-battle roguelike with daily challenges and your companions", "攀登12层！卡牌战斗肉鸽（每日挑战・伙伴同行）", "12층을 올라라! 카드 배틀 로그라이크 (데일리 챌린지・동료와 함께)"],
+        how: ["カードで戦い、ご褒美でデッキを鍛えて12階のボスを倒そう。", "Fight with cards, grow your deck, and beat the boss on floor 12.", "用卡牌战斗、强化牌组，打倒第12层首领。", "카드로 싸우고 덱을 키워 12층 보스를 쓰러뜨리세요."],
         prog: (s) => { const M = s.tw || {}; return "🏆 " + (M.wins || 0) + " ／ 🏮" + (M.bestFloor || 0) + "/12"; }, open: home});
 })();
