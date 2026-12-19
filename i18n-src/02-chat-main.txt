@@ -234,7 +234,7 @@ ARE を「アプリ化」しましょう || Let's install ARE as an app || 把 A
 雨・雪の日の朝のお知らせ || Morning notice on rainy or snowy days || 雨雪天早晨提醒 || 비·눈 오는 날 아침 알림
 電車の遅れ・運転の乱れのお知らせ || Notice of train delays and disruptions || 电车延误・运行紊乱提醒 || 전철 지연・운행 차질 알림
 週刊ダイジェストのお知らせ || Weekly digest notice || 每周摘要提醒 || 주간 다이제스트 알림
-ユーザーが「すべての機能を オフにしたい」と まとめて申告したものです。承認すると、そのユーザーだけ オフにできます。 || Requests from users who want to turn all features off at once. If approved, only that user can turn them off. || 这是用户申报“想一次性关闭全部功能”的申请。批准后，仅该用户可以关闭。 || 사용자가 「모든 기능을 끄고 싶어요」라고 한꺼번에 신청한 내용이에요. 승인하면 그 사용자만 끌 수 있어요.
+ユーザーが「すべての機能」または「一部の機能」の オフを申告したものです。承認すると、そのユーザーだけ オフにできます。 || Requests from users to turn off all features or only some of them. If approved, only that user can turn them off. || 这是用户申报关闭“全部功能”或“部分功能”的申请。批准后，仅该用户可以关闭。 || 사용자가 「모든 기능」 또는 「일부 기능」을 끄겠다고 신청한 내용이에요. 승인하면 그 사용자만 끌 수 있어요.
 すべての機能 || All features || 全部功能 || 모든 기능
 対象の機能 || Features covered || 涉及的功能 || 대상 기능
 いま：すべての機能が オン || Now: all features are on || 当前：全部功能已开启 || 지금: 모든 기능이 켜져 있어요
