@@ -5,7 +5,7 @@
 (function(){
     const PBG = window.PBG; if(!PBG || !PBG.T) return;
     const T = PBG.T, esc = PBG.esc;
-    const NAME = [["ひだまりの丘", "Sunny Hill", "暖阳小丘", "햇살 언덕"], ["星空の夜", "Starry Night", "星空之夜", "별이 빛나는 밤"], ["青い海", "Blue Sea", "蔚蓝大海", "푸른 바다"], ["夕暮れの町", "Dusk Town", "黄昏小镇", "해질녘 마을"], ["はなばたけ", "Flower Field", "花田", "꽃밭"], ["ロケット発射", "Rocket Launch", "火箭发射", "로켓 발사"], ["雪の村", "Snow Village", "雪村", "눈 마을"], ["虹の空", "Rainbow Sky", "彩虹天空", "무지개 하늘"], ["眠りのお城", "Sleepy Castle", "沉睡城堡", "잠자는 성"], ["ARE広場の夜空", "ARE Plaza Night", "ARE广场夜空", "ARE 광장의 밤"]];
+    const NAME = [["ひだまりの丘", "Sunny Hill", "暖阳小丘", "햇살 언덕"], ["星空の夜", "Starry Night", "星空之夜", "별이 빛나는 밤"], ["青い海", "Blue Sea", "蔚蓝大海", "푸른 바다"], ["夕暮れの町", "Dusk Town", "黄昏小镇", "해질녘 마을"], ["花畑", "Flower Field", "花田", "꽃밭"], ["ロケット発射", "Rocket Launch", "火箭发射", "로켓 발사"], ["雪の村", "Snow Village", "雪村", "눈 마을"], ["虹の空", "Rainbow Sky", "彩虹天空", "무지개 하늘"], ["眠りのお城", "Sleepy Castle", "沉睡城堡", "잠자는 성"], ["ARE広場の夜空", "ARE Plaza Night", "ARE广场夜空", "ARE 광장의 밤"]];
     const W = 160, H = 120;
     const sky = (c, a, b) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, W, H); };
     const circ = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); };
@@ -76,6 +76,6 @@
     A.z_logic = () => { const s = P(); PBG.play("piece", Math.min(10, ((s.clear && s.clear.piece) || 0) + 1)); };
     PBG.openPuzzle = gallery;
     // ぬりえロジック（むかしの 1ほんめ）は ここから あそぶ。 クリアすると ピース+2
-    if(PBG.subs.piece){ PBG.subs.piece.onWin = () => { const s = P(); s.pieces = (s.pieces || 0) + 2; PBG.save(); PBG.toast("🧩 +2"); }; PBG.subs.piece.n = ["ぬりえ ロジック（ピースを かせぐ）", "Logic Paint (earn pieces)", "涂色逻辑（赚碎片）", "그림 로직(조각 얻기)"]; PBG.subs.piece.open = () => gallery(); }
-    PBG.put({id: "piece", icon: "🧩", n: ["AREパズル 〜ピースあつめ〜", "ARE Puzzle: Piece Hunt", "ARE拼图 〜收集碎片〜", "ARE 퍼즐 〜조각 모으기〜"], d: ["ピース集め ＋ ぬりえロジック。揃うと絵が動き出す！", "Piece hunt + Logic Paint. Finished pictures come alive!", "收集碎片 + 涂色逻辑。完成后画面会动！", "조각 모으기 + 그림 로직. 완성하면 그림이 움직여요!"], how: ["あいさつ・毎日の拾いもの・ぬりえロジックでピースを集め、10枚の絵を完成させよう。", "Collect pieces from greetings, daily picks and Logic Paint and finish all 10 pictures.", "通过打招呼、每日拾取和涂色逻辑收集碎片，完成10幅画。", "인사, 매일 줍기, 그림 로직으로 조각을 모아 10장을 완성해요."], prog: (s) => "🖼 " + Object.keys(s.pzDone || {}).length + " / 10 ／ 🧩" + (s.pieces || 0), open: gallery});
+    if(PBG.subs.piece){ PBG.subs.piece.onWin = () => { const s = P(); s.pieces = (s.pieces || 0) + 2; PBG.save(); PBG.toast("🧩 +2"); }; PBG.subs.piece.n = ["ぬりえロジック（ピースを稼ぐ）", "Logic Paint (earn pieces)", "涂色逻辑（赚碎片）", "그림 로직(조각 얻기)"]; PBG.subs.piece.open = () => gallery(); }
+    PBG.put({id: "piece", icon: "🧩", n: ["AREパズル 〜ピース集め〜", "ARE Puzzle: Piece Hunt", "ARE拼图 〜收集碎片〜", "ARE 퍼즐 〜조각 모으기〜"], d: ["ピース集め ＋ ぬりえロジック。揃うと絵が動き出す！", "Piece hunt + Logic Paint. Finished pictures come alive!", "收集碎片 + 涂色逻辑。完成后画面会动！", "조각 모으기 + 그림 로직. 완성하면 그림이 움직여요!"], how: ["あいさつ・毎日の拾いもの・ぬりえロジックでピースを集め、10枚の絵を完成させよう。", "Collect pieces from greetings, daily picks and Logic Paint and finish all 10 pictures.", "通过打招呼、每日拾取和涂色逻辑收集碎片，完成10幅画。", "인사, 매일 줍기, 그림 로직으로 조각을 모아 10장을 완성해요."], prog: (s) => "🖼 " + Object.keys(s.pzDone || {}).length + " / 10 ／ 🧩" + (s.pieces || 0), open: gallery});
 })();

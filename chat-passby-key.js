@@ -30,7 +30,7 @@ const pbkField = (id, label, value, k) =>
 async function openPbKey(){
     let st = null, err = "";
     try{ st = await pbRpc("passby_key_status_v1"); }
-    catch(e){ err = pbMissing(e) ? "まだ使えません（サーバーの準備が終わっていません）。" : "読み込めませんでした。しばらくしてから、もう一度ひらいてください。"; }
+    catch(e){ err = pbMissing(e) ? "まだ使えません（サーバーの準備が終わっていません）。" : "読み込めませんでした。しばらくしてから、もう一度開いてください。"; }
     pbk.st = st;
     const has = !!(st && st.has_key);
     const live = !!(pbk.key && Date.now() < pbk.exp);
@@ -41,7 +41,7 @@ async function openPbKey(){
         ? '<div class="admin-card pbk-box" id="pbKeyBox"><b>✅ 合いかぎができました</b><div class="meta">いまだけ見られます。下の3つを、ショートカット（や自動化アプリ）に入れてください。この画面を閉じたあとは、もう見られません（わすれたら、作りなおします）。</div>' +
             pbkField("pbkKey", "合いかぎ（人に見せない）", pbk.key, "key") +
             pbkField("pbkUrl", "送り先のURL", pbkEndpoint(), "url") +
-            pbkField("pbkApi", "ヘッダ apikey の値（公開キー）", pbkPublicKey(), "api") +
+            pbkField("pbkApi", "ヘッダapikeyの値（公開キー）", pbkPublicKey(), "api") +
             '<div class="row"><button type="button" data-t="pb:keytest">いま試しに送ってみる</button>' + pbkCopyBtn("body", "本文（JSON）をコピー") + '</div>' +
             '<div class="meta" id="pbkSt" role="status" aria-live="polite"></div></div>'
         : "";
@@ -54,7 +54,7 @@ async function openPbKey(){
             '・20秒に1回までしか受けつけません。1日に数回で十分です（電池も大切に）。<br>' +
             '・位置のずれが大きい（1.5km より大きい）ときは、使われません。' +
         '</div></div>' +
-        '<div class="admin-card"><b>いまの合いかぎ</b>' + info +
+        '<div class="admin-card"><b>今の合いかぎ</b>' + info +
             (st ? '<div class="row"><button type="button" data-t="pb:keymake">' + (has ? "🔑 作りなおす" : "🔑 合いかぎを作る") + '</button>' + (has ? '<button type="button" class="button-danger" data-t="pb:keyrevoke">無効にする</button>' : "") + '</div>' : "") +
         '</div>' + made +
         '<details class="admin-card pbk-steps"><summary><b>📱 iPhone（ショートカット）の設定</b></summary><div class="meta pbk-list">' +
@@ -82,7 +82,7 @@ async function openPbKey(){
 
 async function pbkMake(){
     const has = !!(pbk.st && pbk.st.has_key);
-    if(has && !confirm("合いかぎを作りなおします。いまの合いかぎは、すぐ使えなくなります（ショートカットの合いかぎも入れかえが必要です）。よろしいですか？")) return;
+    if(has && !confirm("合いかぎを作りなおします。今の合いかぎは、すぐ使えなくなります（ショートカットの合いかぎも入れかえが必要です）。よろしいですか？")) return;
     try{
         const r = await pbRpc("passby_key_create_v1");
         if(!r || !r.ok){ showToast(r && r.error === "guest" ? "お試し（ゲスト）では使えません。登録してからお使いください。" : "作れませんでした。"); return; }
@@ -112,7 +112,7 @@ async function pbkWriteClipboard(t){
 }
 /** コピーしたことは、この画面の中で見せる（下のほうに出る吹き出しは、この画面の うしろにかくれて見えないため） */
 function pbkCopyNote(node, ok){
-    const msg = ok ? "コピーしました。" : "コピーできませんでした。上の欄の文字を、手でえらんで コピーしてください。";
+    const msg = ok ? "コピーしました。" : "コピーできませんでした。上の欄の文字を、手で選んでコピーしてください。";
     pbkSt(ok ? "✅ " + msg : "⚠️ " + msg);
     if(node && node.dataset){
         if(!node.dataset.pbkLabel) node.dataset.pbkLabel = node.textContent;
@@ -142,8 +142,8 @@ async function pbkTest(){
         const r = await pbRpc("passby_key_ping_v1", {p_key:pbk.key, p_lat:c.latitude, p_lng:c.longitude, p_acc:c.accuracy});
         if(r && r.ok){
             pbkSt(r.enabled === false ? "合いかぎは使えました。ただし「すれ違い」がオフなので、記録はしていません。" :
-                r.throttled ? "合いかぎは使えました（すこし前に送っていたので、今回は記録しませんでした）。" :
-                "✅ 合いかぎは使えました。" + (r.matched ? r.matched + "人と すれ違いました！" : "いまは、近くに すれ違う人は いません。"));
+                r.throttled ? "合いかぎは使えました（少し前に送っていたので、今回は記録しませんでした）。" :
+                "✅ 合いかぎは使えました。" + (r.matched ? r.matched + "人とすれ違いました！" : "今は、近くにすれ違う人はいません。"));
             if(r.matched && typeof pbCheckUnseen === "function") pbCheckUnseen();
         }else{
             const e = r && r.error;

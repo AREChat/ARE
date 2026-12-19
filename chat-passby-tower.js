@@ -15,107 +15,107 @@
 
     // ---------- ことば ----------
     const S = {
-        title: "ARE ランタンの塔|ARE Lantern Tower|ARE 提灯之塔|ARE 등불의 탑",
-        sub: "のぼれ！ 12かい。 カードを あつめて ボスを たおそう|Climb 12 floors! Collect cards and beat the boss|攀登12层！收集卡牌打倒首领|12층을 올라라! 카드를 모아 보스를 쓰러뜨려요",
-        start: "▶ はじめる|▶ Start|▶ 开始|▶ 시작",
-        cont: "🔁 つづきから|🔁 Continue|🔁 继续|🔁 이어하기",
-        daily: "📅 きょうの チャレンジ|📅 Daily Challenge|📅 今日挑战|📅 오늘의 챌린지",
-        dailyDone: "✅ きょうは クリアずみ|✅ Done today|✅ 今日已完成|✅ 오늘 완료",
-        ups: "🛠 つよくなる|🛠 Upgrades|🛠 强化|🛠 강화",
-        dex: "📖 ずかん・きろく|📖 Collection & Records|📖 图鉴・记录|📖 도감・기록",
-        how: "❓ あそびかた|❓ How to play|❓ 玩法|❓ 방법",
+        title: "AREランタンの塔|ARE Lantern Tower|ARE 提灯之塔|ARE 등불의 탑",
+        sub: "登れ！12階。カードを集めてボスを倒そう|Climb 12 floors! Collect cards and beat the boss|攀登12层！收集卡牌打倒首领|12층을 올라라! 카드를 모아 보스를 쓰러뜨려요",
+        start: "▶ 始める|▶ Start|▶ 开始|▶ 시작",
+        cont: "🔁 続きから|🔁 Continue|🔁 继续|🔁 이어하기",
+        daily: "📅 今日のチャレンジ|📅 Daily Challenge|📅 今日挑战|📅 오늘의 챌린지",
+        dailyDone: "✅ 今日はクリアずみ|✅ Done today|✅ 今日已完成|✅ 오늘 완료",
+        ups: "🛠 強くなる|🛠 Upgrades|🛠 强化|🛠 강화",
+        dex: "📖 図鑑・記録|📖 Collection & Records|📖 图鉴・记录|📖 도감・기록",
+        how: "❓ 遊び方|❓ How to play|❓ 玩法|❓ 방법",
         list: "← ミニゲーム|← Mini-games|← 小游戏|← 미니게임",
-        diff: "むずかしさ|Difficulty|难度|난이도",
+        diff: "難しさ|Difficulty|难度|난이도",
         coin: "🏮 コイン|🏮 Coins|🏮 灯币|🏮 코인",
-        floor: "{n}かい|Floor {n}|第{n}层|{n}층",
+        floor: "{n}階|Floor {n}|第{n}层|{n}층",
         wins: "🏆 クリア|🏆 Wins|🏆 通关|🏆 클리어",
-        runs: "ぼうけん|Runs|次数|도전",
-        best: "さいこう|Best|最高|최고",
-        party: "いっしょに たたかう なかま|Companions|同行伙伴|함께 싸울 동료",
-        partyHint: "ひろばで なかまを えらぶと いっしょに たたかいます|Pick companions in the Square to fight with you|在广场选择伙伴即可同行|광장에서 동료를 고르면 함께 싸워요",
+        runs: "冒険|Runs|次数|도전",
+        best: "最高|Best|最高|최고",
+        party: "いっしょに戦う仲間|Companions|同行伙伴|함께 싸울 동료",
+        partyHint: "広場で仲間を選ぶといっしょに戦います|Pick companions in the Square to fight with you|在广场选择伙伴即可同行|광장에서 동료를 고르면 함께 싸워요",
         defComp: "ルミ|Lumi|鲁米|루미",
-        map: "どの へやに すすむ？|Which way?|前往哪个房间？|어디로 갈까?",
-        battle: "バトル|Battle|战斗|전투", elite: "つよい てき|Elite|精英|강적", boss: "ボス|Boss|首领|보스",
-        rest: "やすむ|Rest|休息|휴식", shop: "おみせ|Shop|商店|상점", treasure: "たからばこ|Treasure|宝箱|보물상자", event: "できごと|Event|事件|이벤트",
+        map: "どの部屋に進む？|Which way?|前往哪个房间？|어디로 갈까?",
+        battle: "バトル|Battle|战斗|전투", elite: "強い敵|Elite|精英|강적", boss: "ボス|Boss|首领|보스",
+        rest: "休む|Rest|休息|휴식", shop: "お店|Shop|商店|상점", treasure: "宝箱|Treasure|宝箱|보물상자", event: "出来事|Event|事件|이벤트",
         energy: "⚡|⚡|⚡|⚡",
-        endTurn: "ターン おわり|End turn|结束回合|턴 종료",
+        endTurn: "ターン終わり|End turn|结束回合|턴 종료",
         deck: "デッキ|Deck|牌组|덱",
-        draw: "山|Draw|抽牌堆|뽑을 덱", disc: "すて|Discard|弃牌堆|버린 덱",
-        pickCard: "カードを 1まい えらぼう|Choose a card|选择一张卡牌|카드를 한 장 고르세요",
-        skip: "とらない|Skip|跳过|건너뛰기",
+        draw: "山|Draw|抽牌堆|뽑을 덱", disc: "捨て|Discard|弃牌堆|버린 덱",
+        pickCard: "カードを1枚選ぼう|Choose a card|选择一张卡牌|카드를 한 장 고르세요",
+        skip: "取らない|Skip|跳过|건너뛰기",
         gotGold: "コイン +{n}|Gold +{n}|金币 +{n}|골드 +{n}",
-        relicGot: "いぶつを てにいれた！|Got a relic!|获得遗物！|유물 획득!",
-        victory: "ぼうけん せいこう！ 塔の てっぺんに ついた！|Victory! You reached the top!|冒险成功！登顶！|모험 성공! 정상에 도달!",
-        defeat: "ここまで…！ また ちょうせんしよう|Defeated… try again!|到此为止…再挑战吧！|여기까지…! 다시 도전해요",
-        reward: "ほうしゅう|Rewards|奖励|보상",
-        again: "もういちど|Play again|再来一次|다시 하기",
-        home: "← 塔の いりぐち|← Tower entrance|← 塔的入口|← 탑 입구",
-        heal30: "ぐっすり ねる（HP +{n}）|Sleep (HP +{n})|睡觉（HP +{n}）|푹 자기 (HP +{n})",
-        upgradeCard: "カードを つよくする|Upgrade a card|强化一张卡牌|카드 강화하기",
-        leave: "たちさる|Leave|离开|떠나기",
+        relicGot: "遺物を手に入れた！|Got a relic!|获得遗物！|유물 획득!",
+        victory: "冒険成功！塔のてっぺんに着いた！|Victory! You reached the top!|冒险成功！登顶！|모험 성공! 정상에 도달!",
+        defeat: "ここまで…！また挑戦しよう|Defeated… try again!|到此为止…再挑战吧！|여기까지…! 다시 도전해요",
+        reward: "報酬|Rewards|奖励|보상",
+        again: "もう一度|Play again|再来一次|다시 하기",
+        home: "← 塔の入口|← Tower entrance|← 塔的入口|← 탑 입구",
+        heal30: "ぐっすり寝る（HP +{n}）|Sleep (HP +{n})|睡觉（HP +{n}）|푹 자기 (HP +{n})",
+        upgradeCard: "カードを強くする|Upgrade a card|强化一张卡牌|카드 강화하기",
+        leave: "立ち去る|Leave|离开|떠나기",
         buy: "かう|Buy|购买|구매",
-        sold: "うりきれ|Sold|售罄|품절",
-        remove: "カードを 1まい すてる（{n}）|Remove a card ({n})|移除一张卡牌（{n}）|카드 1장 버리기 ({n})",
-        food: "ごはん HP+{h}（{n}）|Meal HP+{h} ({n})|美食 HP+{h}（{n}）|식사 HP+{h} ({n})",
-        needGold: "コインが たりない|Not enough gold|金币不足|골드가 부족해요",
-        owned: "もっている いぶつ|Relics|持有遗物|보유 유물",
-        mUp: "つよくなる（ランタンコインで ずっと つよく）|Upgrades (permanent, bought with coins)|强化（用灯币永久提升）|강화 (코인으로 영구 강화)",
+        sold: "売り切れ|Sold|售罄|품절",
+        remove: "カードを1枚捨てる（{n}）|Remove a card ({n})|移除一张卡牌（{n}）|카드 1장 버리기 ({n})",
+        food: "ご飯HP+{h}（{n}）|Meal HP+{h} ({n})|美食 HP+{h}（{n}）|식사 HP+{h} ({n})",
+        needGold: "コインが足りない|Not enough gold|金币不足|골드가 부족해요",
+        owned: "持っている遺物|Relics|持有遗物|보유 유물",
+        mUp: "強くなる（ランタンコインでずっと強く）|Upgrades (permanent, bought with coins)|强化（用灯币永久提升）|강화 (코인으로 영구 강화)",
         lv: "Lv|Lv|Lv|Lv",
-        maxed: "さいだい|MAX|已满|최대",
-        ach: "じっせき|Achievements|成就|업적",
+        maxed: "最大|MAX|已满|최대",
+        ach: "実績|Achievements|成就|업적",
         cards: "カード|Cards|卡牌|카드",
-        relics: "いぶつ|Relics|遗物|유물",
-        foes: "てき|Foes|敌人|적",
-        dayMod: "きょうの ルール|Today's rule|今日规则|오늘의 규칙",
-        streak: "れんぞく {n}日|{n}-day streak|连续{n}天|{n}일 연속",
+        relics: "遺物|Relics|遗物|유물",
+        foes: "敵|Foes|敌人|적",
+        dayMod: "今日のルール|Today's rule|今日规则|오늘의 규칙",
+        streak: "連続 {n}日|{n}-day streak|连续{n}天|{n}일 연속",
         newCard: "NEW",
         coinGain: "ランタンコイン +{n}|Lantern coins +{n}|灯币 +{n}|등불 코인 +{n}",
-        floorReached: "とうたつ：{n}かい|Reached: floor {n}|到达：第{n}层|도달: {n}층",
-        kills: "たおした てき {n}体|Foes defeated: {n}|击败敌人 {n} 个|쓰러뜨린 적 {n}마리",
-        selectTarget: "てきを タップで ねらいを かえる|Tap a foe to target it|点击敌人切换目标|적을 탭해서 목표 변경",
-        weak: "よわい（こうげき 25%へる）|Weak (-25% damage dealt)|虚弱（攻击减少25%）|약화 (공격 25% 감소)",
-        vuln: "もろい（うける ダメージ 50%ふえる）|Vulnerable (+50% damage taken)|易伤（受到伤害增加50%）|취약 (받는 피해 50% 증가)",
-        strn: "ちから（こうげきが ふえる）|Strength (more attack damage)|力量（攻击增加）|힘 (공격력 증가)",
-        howText: "1) 12かいを のぼる。 かいごとに すすむ へやを えらぶ。 2) バトルは カードで たたかう。 ⚡（エネルギー）は まいターン 3。 カードを タップで つかい、「ターン おわり」で てきが うごく。 3) てきの うえの マークが 「つぎの こうげき」。 ブロックで ふせごう。 4) かったら カードを 1まい ゲット。 デッキを きたえよう。 5) やられても ランタンコインが もらえる。 「つよくなる」で ずっと つよく！ 6) ひろばで えらんだ なかまが いっしょに たたかうよ。|1) Climb 12 floors, choosing a room each time. 2) Battles use cards. You get 3 ⚡ each turn; tap cards to play them and press End turn. 3) The icon above a foe shows its next attack — use Block! 4) Win to add a card to your deck. 5) Even if you lose you earn Lantern coins — spend them on permanent upgrades. 6) Companions picked in the Square fight with you.|1）攀登12层，每层选择前往的房间。2）战斗用卡牌进行，每回合有3点⚡，点击卡牌使用，按“结束回合”后敌人行动。3）敌人头上的图标是下一次攻击，用格挡防御。4）获胜后可选一张卡牌加入牌组。5）失败也能获得灯币，用来永久强化。6）在广场选择的伙伴会一起战斗。|1) 12층을 오르며 매번 갈 방을 고릅니다. 2) 전투는 카드로 합니다. 매 턴 ⚡ 3, 카드를 탭해 사용하고 '턴 종료'를 누르면 적이 움직여요. 3) 적 위의 아이콘이 다음 공격이니 방어로 막으세요. 4) 이기면 카드를 1장 얻어요. 5) 져도 코인을 얻어 영구 강화에 쓸 수 있어요. 6) 광장에서 고른 동료가 함께 싸워요."
+        floorReached: "到達：{n}階|Reached: floor {n}|到达：第{n}层|도달: {n}층",
+        kills: "倒した敵 {n}体|Foes defeated: {n}|击败敌人 {n} 个|쓰러뜨린 적 {n}마리",
+        selectTarget: "敵をタップでねらいをかえる|Tap a foe to target it|点击敌人切换目标|적을 탭해서 목표 변경",
+        weak: "弱い（攻撃25%減る）|Weak (-25% damage dealt)|虚弱（攻击减少25%）|약화 (공격 25% 감소)",
+        vuln: "脆い（うけるダメージ50%増える）|Vulnerable (+50% damage taken)|易伤（受到伤害增加50%）|취약 (받는 피해 50% 증가)",
+        strn: "力（攻撃が増える）|Strength (more attack damage)|力量（攻击增加）|힘 (공격력 증가)",
+        howText: "1) 12階を登る。階ごとに進む部屋を選ぶ。2) バトルはカードで戦う。 ⚡（エネルギー）は毎ターン3。カードをタップで使い、「ターン終わり」で敵が動く。3) 敵の上のマークが「次の攻撃」。ブロックで防ごう。4) 勝ったらカードを1枚ゲット。デッキを鍛えよう。5) やられてもランタンコインがもらえる。「強くなる」でずっと強く！6) 広場で選んだ仲間がいっしょに戦うよ。|1) Climb 12 floors, choosing a room each time. 2) Battles use cards. You get 3 ⚡ each turn; tap cards to play them and press End turn. 3) The icon above a foe shows its next attack — use Block! 4) Win to add a card to your deck. 5) Even if you lose you earn Lantern coins — spend them on permanent upgrades. 6) Companions picked in the Square fight with you.|1）攀登12层，每层选择前往的房间。2）战斗用卡牌进行，每回合有3点⚡，点击卡牌使用，按“结束回合”后敌人行动。3）敌人头上的图标是下一次攻击，用格挡防御。4）获胜后可选一张卡牌加入牌组。5）失败也能获得灯币，用来永久强化。6）在广场选择的伙伴会一起战斗。|1) 12층을 오르며 매번 갈 방을 고릅니다. 2) 전투는 카드로 합니다. 매 턴 ⚡ 3, 카드를 탭해 사용하고 '턴 종료'를 누르면 적이 움직여요. 3) 적 위의 아이콘이 다음 공격이니 방어로 막으세요. 4) 이기면 카드를 1장 얻어요. 5) 져도 코인을 얻어 영구 강화에 쓸 수 있어요. 6) 광장에서 고른 동료가 함께 싸워요."
     };
     const t = (k, o) => fill(P(S[k]), o);
 
     // ---------- カード ----------
-    // [id, "ja|en|zh|ko", cost, type(A=こうげき S=まもり P=ちから), eff, rarity]  eff: d=ダメージ D=ぜんたい hits=かいすう b=ブロック dr=ひく e=⚡ h=かいふく w=よわい v=もろい s=ちから sd=じぶんに x=つかいきり
+    // [id, "ja|en|zh|ko", cost, type(A=こうげき S=まもり P=力), eff, rarity]  eff: d=ダメージ D=ぜんたい hits=かいすう b=ブロック dr=ひく e=⚡ h=かいふく w=よわい v=脆い s=力 sd=じぶんに x=つかいきり
     const CARDS = [
-        ["hit", "たたく|Hit|攻击|때리기", 1, "A", {d: 6}, -1],
-        ["def", "まもる|Guard|防御|막기", 1, "S", {b: 5}, -1],
-        ["lit", "てらす|Shine|照亮|비추기", 2, "A", {d: 8, v: 2}, -1],
-        ["strike", "いちげき|Strike|一击|일격", 1, "A", {d: 9}, 0],
-        ["twin", "ふたつぎり|Double Cut|双斩|두 번 베기", 1, "A", {d: 5, hits: 2}, 0],
-        ["shock", "ひるませ|Stagger|震慑|움찔", 1, "A", {d: 6, w: 2}, 0],
-        ["pierce", "つらぬく|Pierce|穿刺|꿰뚫기", 1, "A", {d: 7, v: 2}, 0],
-        ["wave", "なみうち|Wave|浪击|물결치기", 1, "A", {D: 5}, 0],
-        ["spark", "ひばな|Spark|火花|불꽃", 0, "A", {d: 4}, 0],
-        ["bash", "たいあたり|Body Slam|冲撞|몸통박치기", 1, "A", {d: 6, b: 6}, 0],
-        ["aegis", "ぶあつい まもり|Thick Guard|厚实防御|두터운 방어", 1, "S", {b: 8}, 0],
+        ["hit", "叩く|Hit|攻击|때리기", 1, "A", {d: 6}, -1],
+        ["def", "守る|Guard|防御|막기", 1, "S", {b: 5}, -1],
+        ["lit", "照らす|Shine|照亮|비추기", 2, "A", {d: 8, v: 2}, -1],
+        ["strike", "一撃|Strike|一击|일격", 1, "A", {d: 9}, 0],
+        ["twin", "二つきり|Double Cut|双斩|두 번 베기", 1, "A", {d: 5, hits: 2}, 0],
+        ["shock", "怯ませ|Stagger|震慑|움찔", 1, "A", {d: 6, w: 2}, 0],
+        ["pierce", "貫く|Pierce|穿刺|꿰뚫기", 1, "A", {d: 7, v: 2}, 0],
+        ["wave", "波打ち|Wave|浪击|물결치기", 1, "A", {D: 5}, 0],
+        ["spark", "火花|Spark|火花|불꽃", 0, "A", {d: 4}, 0],
+        ["bash", "体当たり|Body Slam|冲撞|몸통박치기", 1, "A", {d: 6, b: 6}, 0],
+        ["aegis", "分厚い守り|Thick Guard|厚实防御|두터운 방어", 1, "S", {b: 8}, 0],
         ["lantern", "ランタン|Lantern|提灯|등불", 1, "S", {b: 4, dr: 1}, 0],
-        ["rest", "ひとやすみ|Breather|小憩|한숨 돌리기", 1, "S", {dr: 2}, 0],
-        ["stare", "にらみ|Glare|瞪视|노려보기", 1, "S", {w: 2, b: 3}, 0],
-        ["snack", "ひとくち ごはん|Snack|小点心|간식", 1, "S", {h: 6, x: 1}, 0],
-        ["heavy", "おおぶり|Big Swing|大挥|크게 휘두르기", 2, "A", {d: 16}, 1],
-        ["triple", "さんれんぎり|Triple Cut|三连斩|삼연참", 2, "A", {d: 4, hits: 3}, 1],
-        ["rain", "ゆうだち|Shower|骤雨|소나기", 2, "A", {D: 8}, 1],
-        ["gamble", "むちゃぶり|Reckless|蛮干|무모한 일격", 0, "A", {d: 9, sd: 3}, 1],
-        ["crit", "かいしん|Crit|会心|회심", 1, "A", {d: 11, v: 1}, 1],
-        ["wall", "かたい かべ|Hard Wall|坚固之墙|단단한 벽", 2, "S", {b: 13}, 1],
+        ["rest", "ひと休み|Breather|小憩|한숨 돌리기", 1, "S", {dr: 2}, 0],
+        ["stare", "睨み|Glare|瞪视|노려보기", 1, "S", {w: 2, b: 3}, 0],
+        ["snack", "一口ご飯|Snack|小点心|간식", 1, "S", {h: 6, x: 1}, 0],
+        ["heavy", "大ぶり|Big Swing|大挥|크게 휘두르기", 2, "A", {d: 16}, 1],
+        ["triple", "三連斬り|Triple Cut|三连斩|삼연참", 2, "A", {d: 4, hits: 3}, 1],
+        ["rain", "夕立|Shower|骤雨|소나기", 2, "A", {D: 8}, 1],
+        ["gamble", "無茶ぶり|Reckless|蛮干|무모한 일격", 0, "A", {d: 9, sd: 3}, 1],
+        ["crit", "会心|Crit|会心|회심", 1, "A", {d: 11, v: 1}, 1],
+        ["wall", "固い壁|Hard Wall|坚固之墙|단단한 벽", 2, "S", {b: 13}, 1],
         ["mend", "おまじない|Charm|护符|주문", 1, "S", {h: 4, b: 4}, 1],
-        ["bright", "あかるい みらい|Bright Future|光明未来|밝은 미래", 1, "S", {dr: 3, sd: 2}, 1],
-        ["vigor", "きあい|Spirit|气合|기합", 1, "P", {s: 1}, 1],
-        ["focus", "しゅうちゅう|Focus|专注|집중", 0, "S", {e: 1, x: 1}, 1],
+        ["bright", "明るい未来|Bright Future|光明未来|밝은 미래", 1, "S", {dr: 3, sd: 2}, 1],
+        ["vigor", "気合い|Spirit|气合|기합", 1, "P", {s: 1}, 1],
+        ["focus", "集中|Focus|专注|집중", 0, "S", {e: 1, x: 1}, 1],
         ["finisher", "とどめ|Finisher|终结|마무리", 3, "A", {d: 26, x: 1}, 2],
-        ["storm", "あらし|Storm|暴风|폭풍", 3, "A", {D: 15}, 2],
-        ["resolve", "かくご|Resolve|决心|각오", 2, "P", {s: 2}, 2],
-        ["star", "ほしふり|Starfall|星落|별똥별", 2, "A", {D: 12, w: 1}, 2],
-        ["holy", "せいなる ひかり|Holy Light|圣光|성스러운 빛", 2, "S", {h: 10, b: 10}, 2],
-        ["aura", "ひかりの たま|Light Orb|光之珠|빛의 구슬", 1, "S", {e: 2, dr: 1, x: 1}, 2],
-        ["flame", "ランタンの ほのお|Lantern Flame|提灯之焰|등불의 불꽃", 2, "A", {d: 10, hits: 2}, 2],
-        ["shield", "ひろばの たて|Plaza Shield|广场之盾|광장의 방패", 2, "S", {b: 20, x: 1}, 2]
+        ["storm", "嵐|Storm|暴风|폭풍", 3, "A", {D: 15}, 2],
+        ["resolve", "覚悟|Resolve|决心|각오", 2, "P", {s: 2}, 2],
+        ["star", "星降り|Starfall|星落|별똥별", 2, "A", {D: 12, w: 1}, 2],
+        ["holy", "聖なる光|Holy Light|圣光|성스러운 빛", 2, "S", {h: 10, b: 10}, 2],
+        ["aura", "光の玉|Light Orb|光之珠|빛의 구슬", 1, "S", {e: 2, dr: 1, x: 1}, 2],
+        ["flame", "ランタンの炎|Lantern Flame|提灯之焰|등불의 불꽃", 2, "A", {d: 10, hits: 2}, 2],
+        ["shield", "広場の盾|Plaza Shield|广场之盾|광장의 방패", 2, "S", {b: 20, x: 1}, 2]
     ];
     const CD = {}; CARDS.forEach((c) => { CD[c[0]] = {id: c[0], n: c[1], cost: c[2], type: c[3], e: c[4], r: c[5]}; });
     const POOL = CARDS.filter((c) => c[5] >= 0).map((c) => c[0]);
@@ -126,10 +126,10 @@
         return e;
     }
     const TPL = {
-        d: "ダメージ{n}|Deal {n}|造成{n}|피해 {n}", D: "ぜんたいに{n}|{n} to all|全体{n}|전체 {n}", b: "ブロック{n}|Block {n}|格挡{n}|방어 {n}",
-        dr: "{n}まい ひく|Draw {n}|抽{n}张|{n}장 뽑기", e: "⚡+{n}|⚡+{n}|⚡+{n}|⚡+{n}", h: "HP+{n}|Heal {n}|回复{n}|HP+{n}",
-        w: "よわい{n}|Weak {n}|虚弱{n}|약화 {n}", v: "もろい{n}|Vuln {n}|易伤{n}|취약 {n}", s: "ちから+{n}|Str +{n}|力量+{n}|힘+{n}",
-        sd: "じぶんに{n}|Take {n}|自伤{n}|자해 {n}", x: "つかいきり|Exhaust|消耗|소멸"
+        d: "ダメージ{n}|Deal {n}|造成{n}|피해 {n}", D: "全体に{n}|{n} to all|全体{n}|전체 {n}", b: "ブロック{n}|Block {n}|格挡{n}|방어 {n}",
+        dr: "{n}枚ひく|Draw {n}|抽{n}张|{n}장 뽑기", e: "⚡+{n}|⚡+{n}|⚡+{n}|⚡+{n}", h: "HP+{n}|Heal {n}|回复{n}|HP+{n}",
+        w: "弱い{n}|Weak {n}|虚弱{n}|약화 {n}", v: "脆い{n}|Vuln {n}|易伤{n}|취약 {n}", s: "力+{n}|Str +{n}|力量+{n}|힘+{n}",
+        sd: "自分に{n}|Take {n}|自伤{n}|자해 {n}", x: "使い切り|Exhaust|消耗|소멸"
     };
     function descOf(id, up){
         const e = eff(id, up), out = [];
@@ -142,18 +142,18 @@
 
     // ---------- いぶつ ----------
     const RELICS = {
-        star: ["🌟", "ほしの かけら|Star Shard|星之碎片|별 조각", "バトルの はじめに ちから+1|Start each battle with +1 Strength|战斗开始时力量+1|전투 시작 시 힘+1"],
-        scarf: ["🧣", "あかい マフラー|Red Scarf|红围巾|빨간 목도리", "さいだいHP +12|Max HP +12|最大HP +12|최대 HP +12"],
-        bag: ["👝", "ふくろ|Pouch|小袋|주머니", "バトルの あと コイン +8|+8 gold after battles|战斗后金币+8|전투 후 골드 +8"],
-        chick: ["🐥", "ひよこ にんぎょう|Chick Doll|小鸡玩偶|병아리 인형", "まいターン ブロック 3|3 Block each turn|每回合格挡3|매 턴 방어 3"],
-        map: ["🗺️", "ふるい ちず|Old Map|旧地图|낡은 지도", "てふだ +1まい|+1 card in hand|手牌+1|손패 +1"],
-        soup: ["🍲", "あたたかい スープ|Warm Soup|温热汤|따뜻한 수프", "バトルの あと HP +4|Heal 4 after battles|战斗后回复4|전투 후 HP +4"],
-        charm: ["🧿", "おまもり|Amulet|护身符|부적", "バトルの はじめに ブロック 8|Start battles with 8 Block|战斗开始时格挡8|전투 시작 시 방어 8"],
-        shoes: ["👟", "ひかる くつ|Glow Shoes|发光鞋|빛나는 신발", "1ターン目 ⚡+1|+1 ⚡ on turn 1|第1回合⚡+1|첫 턴 ⚡+1"],
-        fist: ["🥊", "かたい こぶし|Hard Fist|硬拳套|단단한 주먹", "こうげき ダメージ +1|+1 attack damage|攻击伤害+1|공격 피해 +1"],
-        mirror: ["🪞", "まんげつの かがみ|Moon Mirror|满月之镜|보름달 거울", "はじめに てき ぜんいん もろい 2|Foes start Vulnerable 2|敌人开局易伤2|적 전원 취약 2로 시작"],
-        drum: ["🥁", "ゆうきの たいこ|Brave Drum|勇气之鼓|용기의 북", "HP はんぶん いかで ダメージ +25%|+25% damage at half HP or less|HP一半以下伤害+25%|HP 절반 이하일 때 피해 +25%"],
-        fire: ["🔥", "ぬくもりの ひ|Warm Fire|温暖之火|따뜻한 불", "やすむ ときの かいふく +50%|+50% rest healing|休息回复+50%|휴식 회복 +50%"]
+        star: ["🌟", "星のかけら|Star Shard|星之碎片|별 조각", "バトルの初めに力+1|Start each battle with +1 Strength|战斗开始时力量+1|전투 시작 시 힘+1"],
+        scarf: ["🧣", "赤いマフラー|Red Scarf|红围巾|빨간 목도리", "最大HP +12|Max HP +12|最大HP +12|최대 HP +12"],
+        bag: ["👝", "袋|Pouch|小袋|주머니", "バトルのあとコイン +8|+8 gold after battles|战斗后金币+8|전투 후 골드 +8"],
+        chick: ["🐥", "ひよこ人形|Chick Doll|小鸡玩偶|병아리 인형", "毎ターンブロック3|3 Block each turn|每回合格挡3|매 턴 방어 3"],
+        map: ["🗺️", "古い地図|Old Map|旧地图|낡은 지도", "手札 +1枚|+1 card in hand|手牌+1|손패 +1"],
+        soup: ["🍲", "暖かいスープ|Warm Soup|温热汤|따뜻한 수프", "バトルのあとHP +4|Heal 4 after battles|战斗后回复4|전투 후 HP +4"],
+        charm: ["🧿", "お守り|Amulet|护身符|부적", "バトルの初めにブロック8|Start battles with 8 Block|战斗开始时格挡8|전투 시작 시 방어 8"],
+        shoes: ["👟", "光る靴|Glow Shoes|发光鞋|빛나는 신발", "1ターン目 ⚡+1|+1 ⚡ on turn 1|第1回合⚡+1|첫 턴 ⚡+1"],
+        fist: ["🥊", "固いこぶし|Hard Fist|硬拳套|단단한 주먹", "攻撃ダメージ +1|+1 attack damage|攻击伤害+1|공격 피해 +1"],
+        mirror: ["🪞", "満月の鏡|Moon Mirror|满月之镜|보름달 거울", "初めに敵全員脆い2|Foes start Vulnerable 2|敌人开局易伤2|적 전원 취약 2로 시작"],
+        drum: ["🥁", "勇気の太鼓|Brave Drum|勇气之鼓|용기의 북", "HP半分以下でダメージ +25%|+25% damage at half HP or less|HP一半以下伤害+25%|HP 절반 이하일 때 피해 +25%"],
+        fire: ["🔥", "ぬくもりの火|Warm Fire|温暖之火|따뜻한 불", "休むときの回復 +50%|+50% rest healing|休息回复+50%|휴식 회복 +50%"]
     };
     const RK = Object.keys(RELICS);
     const hasR = (id) => !!(R && R.relics.indexOf(id) >= 0);
@@ -162,68 +162,68 @@
     const m = (o) => o;
     const FOES = {
         bubble: ["🫧", "シャボン|Bubble|泡泡|비눗방울", 14, [m({a: 5}), m({a: 7}), m({b: 6})], 1],
-        ghost: ["👻", "おばけ|Ghost|幽灵|유령", 18, [m({a: 6}), m({w: 1, a: 3}), m({a: 8})], 1],
+        ghost: ["👻", "お化け|Ghost|幽灵|유령", 18, [m({a: 6}), m({w: 1, a: 3}), m({a: 8})], 1],
         frog: ["🐸", "かえる|Frog|青蛙|개구리", 16, [m({a: 4, h: 2}), m({b: 5}), m({a: 9})], 1],
-        rock: ["🪨", "いわころ|Pebble|小石|돌멩이", 22, [m({b: 8}), m({a: 9}), m({a: 6})], 1],
+        rock: ["🪨", "岩ころ|Pebble|小石|돌멩이", 22, [m({b: 8}), m({a: 9}), m({a: 6})], 1],
         bat: ["🦇", "こうもり|Bat|蝙蝠|박쥐", 12, [m({a: 3, h: 3}), m({a: 5})], 1],
         shroom: ["🍄", "きのこ|Mushroom|蘑菇|버섯", 20, [m({s: 2}), m({a: 6}), m({a: 8})], 1],
-        fox: ["🦊", "いたずら ぎつね|Trick Fox|淘气狐狸|장난꾸러기 여우", 17, [m({v: 1, a: 4}), m({a: 9}), m({b: 7})], 1],
+        fox: ["🦊", "いたずらぎつね|Trick Fox|淘气狐狸|장난꾸러기 여우", 17, [m({v: 1, a: 4}), m({a: 9}), m({b: 7})], 1],
         robot: ["🤖", "ガラクタ ロボ|Junk Robot|废料机器人|고철 로봇", 36, [m({a: 10}), m({b: 12}), m({a: 7, h: 2})], 2],
-        snake: ["🐍", "へび|Snake|蛇|뱀", 30, [m({w: 2, a: 5}), m({a: 11}), m({a: 6, h: 2})], 2],
+        snake: ["🐍", "蛇|Snake|蛇|뱀", 30, [m({w: 2, a: 5}), m({a: 11}), m({a: 6, h: 2})], 2],
         gang: ["👺", "ノイズ団 ヒラ|Noise Grunt|噪音团喽啰|노이즈단 졸개", 32, [m({a: 8}), m({s: 2}), m({a: 12})], 2],
-        bear: ["🐻", "くま|Bear|熊|곰", 44, [m({a: 14}), m({b: 10}), m({a: 10})], 2],
-        ninja: ["🥷", "ノイズ にんじゃ|Noise Ninja|噪音忍者|노이즈 닌자", 28, [m({a: 5, h: 3}), m({v: 2, b: 5}), m({a: 12})], 2],
+        bear: ["🐻", "熊|Bear|熊|곰", 44, [m({a: 14}), m({b: 10}), m({a: 10})], 2],
+        ninja: ["🥷", "ノイズ忍者|Noise Ninja|噪音忍者|노이즈 닌자", 28, [m({a: 5, h: 3}), m({v: 2, b: 5}), m({a: 12})], 2],
         troll: ["🧌", "トロル|Troll|巨魔|트롤", 50, [m({a: 16}), m({b: 8, s: 1}), m({a: 12})], 2],
-        wolf: ["🐺", "のらおおかみ|Wolf|野狼|늑대", 34, [m({a: 9, h: 2}), m({a: 13}), m({w: 1, a: 7})], 2],
-        bigrock: ["🗿", "だいいわ|Great Rock|大岩|큰 바위", 70, [m({b: 14}), m({a: 16}), m({a: 10, v: 1})], 3],
-        buchou: ["👹", "ノイズ団 ぶちょう|Noise Boss|噪音团部长|노이즈단 부장", 66, [m({s: 2, a: 6}), m({a: 14}), m({a: 9, h: 2})], 3],
-        babydrag: ["🐉", "こどもドラゴン|Baby Dragon|幼龙|아기 용", 62, [m({a: 12}), m({a: 7, w: 2}), m({a: 18})], 3],
-        witch: ["🧙", "くろまじょ|Dark Witch|黑魔女|흑마녀", 56, [m({v: 2, w: 2}), m({a: 15}), m({a: 8, h: 2})], 3],
+        wolf: ["🐺", "野良おおかみ|Wolf|野狼|늑대", 34, [m({a: 9, h: 2}), m({a: 13}), m({w: 1, a: 7})], 2],
+        bigrock: ["🗿", "大岩|Great Rock|大岩|큰 바위", 70, [m({b: 14}), m({a: 16}), m({a: 10, v: 1})], 3],
+        buchou: ["👹", "ノイズ団部長|Noise Boss|噪音团部长|노이즈단 부장", 66, [m({s: 2, a: 6}), m({a: 14}), m({a: 9, h: 2})], 3],
+        babydrag: ["🐉", "子どもドラゴン|Baby Dragon|幼龙|아기 용", 62, [m({a: 12}), m({a: 7, w: 2}), m({a: 18})], 3],
+        witch: ["🧙", "黒魔女|Dark Witch|黑魔女|흑마녀", 56, [m({v: 2, w: 2}), m({a: 15}), m({a: 8, h: 2})], 3],
         knight: ["🛡️", "ガラクタ ナイト|Junk Knight|废料骑士|고철 기사", 78, [m({b: 16}), m({a: 14}), m({a: 10, s: 1})], 3],
-        shadow: ["🌑", "ノイズの かげ|Noise Shadow|噪音之影|노이즈의 그림자", 95, [m({a: 10, h: 2}), m({b: 15, s: 2}), m({a: 18}), m({w: 2, v: 2, a: 8})], 4],
-        dragon: ["🐲", "ひろばの ドラゴン|Plaza Dragon|广场之龙|광장의 용", 110, [m({a: 14}), m({a: 7, h: 3}), m({s: 3, b: 10}), m({a: 24})], 4],
+        shadow: ["🌑", "ノイズの影|Noise Shadow|噪音之影|노이즈의 그림자", 95, [m({a: 10, h: 2}), m({b: 15, s: 2}), m({a: 18}), m({w: 2, v: 2, a: 8})], 4],
+        dragon: ["🐲", "広場のドラゴン|Plaza Dragon|广场之龙|광장의 용", 110, [m({a: 14}), m({a: 7, h: 3}), m({s: 3, b: 10}), m({a: 24})], 4],
         king: ["👑", "ノイズ王|Noise King|噪音王|노이즈 왕", 105, [m({s: 2, a: 8}), m({a: 13, h: 2}), m({b: 20}), m({a: 22, v: 1})], 4],
-        vortex: ["🌀", "みだれ うず|Chaos Vortex|紊乱漩涡|혼돈의 소용돌이", 100, [m({w: 2, a: 10}), m({a: 5, h: 4}), m({v: 2, s: 2}), m({a: 20})], 4]
+        vortex: ["🌀", "乱れ渦|Chaos Vortex|紊乱漩涡|혼돈의 소용돌이", 100, [m({w: 2, a: 10}), m({a: 5, h: 4}), m({v: 2, s: 2}), m({a: 20})], 4]
     };
     const FK = Object.keys(FOES), byTier = (n) => FK.filter((k) => FOES[k][4] === n);
 
     // ---------- できごと ----------
     const EVENTS = {
-        spring: {i: "⛲", t: "ふしぎな いずみ|Mysterious Spring|神秘泉水|신비한 샘", d: "すきとおった みずが わいている…|Crystal-clear water bubbles up…|清澈的泉水涌出…|맑은 물이 솟아요…",
-            o: [["のむ（HP +15。 3わりで HP -8）|Drink (+15 HP, 30%: -8 HP)|喝（HP+15，30%概率HP-8）|마신다 (HP+15, 30%: HP-8)", "spring_drink"], ["たちさる|Leave|离开|떠난다", "leave"]]},
-        bag: {i: "👝", t: "おちている ふくろ|A Dropped Pouch|掉落的小袋|떨어진 주머니", d: "道ばたに ふくろが おちている。|A pouch lies by the road.|路边有个小袋。|길가에 주머니가 떨어져 있어요.",
-            o: [["ひろう（コイン +30）|Take it (+30 gold)|捡起（金币+30）|줍는다 (골드 +30)", "bag_take"], ["さわらない|Leave it|不碰|건드리지 않는다", "leave"]]},
-        noise: {i: "👺", t: "ノイズ団の とりひき|Noise Gang's Deal|噪音团的交易|노이즈단의 거래", d: "「HPを すこし よこせば、いい カードを やるぜ」|“Give me some HP and I'll give you a good card.”|“给我点HP，我就给你好卡。”|“HP를 좀 주면 좋은 카드를 주지.”",
-            o: [["うける（HP -10・つよい カード）|Accept (-10 HP, a strong card)|接受（HP-10，获得强力卡牌）|받는다 (HP-10, 강한 카드)", "noise_deal"], ["ことわる|Refuse|拒绝|거절한다", "leave"]]},
-        story: {i: "🧓", t: "たびの はなし|Traveler's Tale|旅人的故事|여행자의 이야기", d: "ろうじんが 「コイン 20で とっておきの はなしを…」|An old man offers a tale for 20 gold.|老人说“20金币给你讲个绝招”。|노인이 “20골드에 비법을 알려주지”라고 해요.",
-            o: [["きく（コイン -20・ちから +1）|Listen (-20 gold, +1 Strength)|听（金币-20，力量+1）|듣는다 (골드-20, 힘+1)", "story_buy"], ["たちさる|Leave|离开|떠난다", "leave"]]},
-        shrine: {i: "⛩️", t: "ふるい ほこら|Old Shrine|古老神龛|오래된 사당", d: "こけの はえた ほこらが ある。|A mossy shrine stands here.|这里有座长满青苔的神龛。|이끼 낀 사당이 있어요.",
-            o: [["いのる（さいだいHP +6）|Pray (Max HP +6)|祈祷（最大HP+6）|기도한다 (최대 HP+6)", "shrine_pray"], ["あらす（いぶつ・HP -12）|Plunder (relic, -12 HP)|洗劫（遗物，HP-12）|뒤진다 (유물, HP-12)", "shrine_rob"], ["たちさる|Leave|离开|떠난다", "leave"]]},
-        onigiri: {i: "🍙", t: "おにぎり やさん|Rice Ball Stall|饭团摊|주먹밥 가게", d: "いい においが する。|It smells great.|闻起来很香。|맛있는 냄새가 나요.",
+        spring: {i: "⛲", t: "不思議な泉|Mysterious Spring|神秘泉水|신비한 샘", d: "すきとおった水がわいている…|Crystal-clear water bubbles up…|清澈的泉水涌出…|맑은 물이 솟아요…",
+            o: [["飲む（HP +15。3割でHP -8）|Drink (+15 HP, 30%: -8 HP)|喝（HP+15，30%概率HP-8）|마신다 (HP+15, 30%: HP-8)", "spring_drink"], ["立ち去る|Leave|离开|떠난다", "leave"]]},
+        bag: {i: "👝", t: "落ちている袋|A Dropped Pouch|掉落的小袋|떨어진 주머니", d: "道ばたに袋が落ちている。|A pouch lies by the road.|路边有个小袋。|길가에 주머니가 떨어져 있어요.",
+            o: [["拾う（コイン +30）|Take it (+30 gold)|捡起（金币+30）|줍는다 (골드 +30)", "bag_take"], ["触らない|Leave it|不碰|건드리지 않는다", "leave"]]},
+        noise: {i: "👺", t: "ノイズ団の取引|Noise Gang's Deal|噪音团的交易|노이즈단의 거래", d: "「HPを少しよこせば、いいカードをやるぜ」|“Give me some HP and I'll give you a good card.”|“给我点HP，我就给你好卡。”|“HP를 좀 주면 좋은 카드를 주지.”",
+            o: [["受ける（HP -10・強いカード）|Accept (-10 HP, a strong card)|接受（HP-10，获得强力卡牌）|받는다 (HP-10, 강한 카드)", "noise_deal"], ["断る|Refuse|拒绝|거절한다", "leave"]]},
+        story: {i: "🧓", t: "旅の話|Traveler's Tale|旅人的故事|여행자의 이야기", d: "老人が「コイン20でとっておきの話を…」|An old man offers a tale for 20 gold.|老人说“20金币给你讲个绝招”。|노인이 “20골드에 비법을 알려주지”라고 해요.",
+            o: [["聞く（コイン -20・力 +1）|Listen (-20 gold, +1 Strength)|听（金币-20，力量+1）|듣는다 (골드-20, 힘+1)", "story_buy"], ["立ち去る|Leave|离开|떠난다", "leave"]]},
+        shrine: {i: "⛩️", t: "古い祠|Old Shrine|古老神龛|오래된 사당", d: "こけの生えた祠がある。|A mossy shrine stands here.|这里有座长满青苔的神龛。|이끼 낀 사당이 있어요.",
+            o: [["祈る（最大HP +6）|Pray (Max HP +6)|祈祷（最大HP+6）|기도한다 (최대 HP+6)", "shrine_pray"], ["荒らす（遺物・HP -12）|Plunder (relic, -12 HP)|洗劫（遗物，HP-12）|뒤진다 (유물, HP-12)", "shrine_rob"], ["立ち去る|Leave|离开|떠난다", "leave"]]},
+        onigiri: {i: "🍙", t: "おにぎり屋さん|Rice Ball Stall|饭团摊|주먹밥 가게", d: "いいにおいがする。|It smells great.|闻起来很香。|맛있는 냄새가 나요.",
             o: [["かう（コイン -20・HP +14）|Buy (-20 gold, +14 HP)|购买（金币-20，HP+14）|산다 (골드-20, HP+14)", "onigiri_buy"], ["あいさつ（HP +4）|Greet (+4 HP)|打招呼（HP+4）|인사한다 (HP+4)", "onigiri_greet"]]}
     };
     const EK = Object.keys(EVENTS);
 
     // ---------- つよくなる ----------
     const UPS = [
-        ["hp", "さいだいHP|Max HP|最大HP|최대 HP", "ぼうけんの はじめの さいだいHP +6|+6 starting max HP|初始最大HP+6|시작 최대 HP +6", 5, [40, 70, 100, 140, 180]],
-        ["gold", "スタートの コイン|Starting gold|初始金币|시작 골드", "はじめから コイン +20|+20 starting gold|初始金币+20|시작 골드 +20", 5, [30, 50, 70, 90, 110]],
-        ["str", "ちから|Strength|力量|힘", "はじめから ちから +1|+1 Strength at start|初始力量+1|시작 힘 +1", 3, [120, 220, 320]],
-        ["heal", "やすむ ちから|Resting|休息力|휴식 회복", "やすむ ときの かいふく +10%|+10% rest healing|休息回复+10%|휴식 회복 +10%", 3, [60, 100, 140]],
-        ["pick", "カードえらび|Card choice|选卡|카드 선택", "ほうしゅうの カードが 1まい ふえる|One more card choice|奖励多一张可选|보상 카드 선택지 +1", 1, [200]],
-        ["relic", "スタートの いぶつ|Starting relic|初始遗物|시작 유물", "はじめから ランダムな いぶつ +1|A random relic at start|开局随机遗物+1|시작 시 랜덤 유물 +1", 2, [150, 300]]
+        ["hp", "最大HP|Max HP|最大HP|최대 HP", "冒険の初めの最大HP +6|+6 starting max HP|初始最大HP+6|시작 최대 HP +6", 5, [40, 70, 100, 140, 180]],
+        ["gold", "スタートのコイン|Starting gold|初始金币|시작 골드", "初めからコイン +20|+20 starting gold|初始金币+20|시작 골드 +20", 5, [30, 50, 70, 90, 110]],
+        ["str", "力|Strength|力量|힘", "初めから力 +1|+1 Strength at start|初始力量+1|시작 힘 +1", 3, [120, 220, 320]],
+        ["heal", "休む力|Resting|休息力|휴식 회복", "休むときの回復 +10%|+10% rest healing|休息回复+10%|휴식 회복 +10%", 3, [60, 100, 140]],
+        ["pick", "カード選び|Card choice|选卡|카드 선택", "報酬のカードが1枚増える|One more card choice|奖励多一张可选|보상 카드 선택지 +1", 1, [200]],
+        ["relic", "スタートの遺物|Starting relic|初始遗物|시작 유물", "初めからランダムな遺物 +1|A random relic at start|开局随机遗物+1|시작 시 랜덤 유물 +1", 2, [150, 300]]
     ];
 
     // ---------- じっせき ----------
     const ACH = [
-        ["a1", "はじめての クリア|First victory|首次通关|첫 클리어", (m_) => m_.wins >= 1],
-        ["a2", "6かいに とうたつ|Reach floor 6|到达第6层|6층 도달", (m_) => m_.bestFloor >= 6],
-        ["a3", "むずかしさ 2を かいほう|Unlock difficulty 2|解锁难度2|난이도 2 해금", (m_) => m_.asc >= 2],
-        ["a4", "てきを 50体 たおす|Defeat 50 foes|击败50个敌人|적 50마리 처치", (m_) => m_.kills >= 50],
-        ["a5", "5かい ぼうけんする|Make 5 runs|冒险5次|5번 모험", (m_) => m_.runs >= 5],
-        ["a6", "カードを 20しゅるい みる|See 20 cards|见到20种卡牌|카드 20종 확인", (m_) => Object.keys(m_.seen).length >= 20],
-        ["a7", "きょうの チャレンジを クリア|Clear a Daily Challenge|通关每日挑战|데일리 챌린지 클리어", (m_) => (m_.dwins || 0) >= 1],
-        ["a8", "5日 れんぞくで あそぶ|Play 5 days in a row|连续玩5天|5일 연속 플레이", (m_) => m_.streak >= 5]
+        ["a1", "初めてのクリア|First victory|首次通关|첫 클리어", (m_) => m_.wins >= 1],
+        ["a2", "6階に到達|Reach floor 6|到达第6层|6층 도달", (m_) => m_.bestFloor >= 6],
+        ["a3", "難しさ2を解放|Unlock difficulty 2|解锁难度2|난이도 2 해금", (m_) => m_.asc >= 2],
+        ["a4", "敵を50体倒す|Defeat 50 foes|击败50个敌人|적 50마리 처치", (m_) => m_.kills >= 50],
+        ["a5", "5回冒険する|Make 5 runs|冒险5次|5번 모험", (m_) => m_.runs >= 5],
+        ["a6", "カードを20種類見る|See 20 cards|见到20种卡牌|카드 20종 확인", (m_) => Object.keys(m_.seen).length >= 20],
+        ["a7", "今日のチャレンジをクリア|Clear a Daily Challenge|通关每日挑战|데일리 챌린지 클리어", (m_) => (m_.dwins || 0) >= 1],
+        ["a8", "5日連続で遊ぶ|Play 5 days in a row|连续玩5天|5일 연속 플레이", (m_) => m_.streak >= 5]
     ];
 
     // ---------- ほぞん ----------
@@ -279,14 +279,14 @@
         if(!out.length) out.push({n: P(S.defComp), e: "🏮", ty: 2, pow: 2, b: 0});
         return out;
     }
-    const TYN = [["🛡", "ターンはじめに ブロック|Block at turn start|回合开始格挡|턴 시작 방어"], ["⚔️", "さいしょの こうげき ダメージ +|First attack +dmg|首次攻击加伤|첫 공격 추가 피해"], ["🏹", "ターンはじめに てきに ダメージ|Hit a foe at turn start|回合开始攻击敌人|턴 시작 시 적 공격"]];
+    const TYN = [["🛡", "ターン初めにブロック|Block at turn start|回合开始格挡|턴 시작 방어"], ["⚔️", "最初の攻撃ダメージ +|First attack +dmg|首次攻击加伤|첫 공격 추가 피해"], ["🏹", "ターン初めに敵にダメージ|Hit a foe at turn start|回合开始攻击敌人|턴 시작 시 적 공격"]];
     const mateVal = (c) => c.ty === 0 ? 2 + c.pow + c.b : c.ty === 1 ? 1 + c.pow + c.b : 1 + c.pow + c.b;
 
     // ---------- ぼうけんの はじまり ----------
     const MODS = [
-        ["💪", "ちから +1 で スタート|Start with +1 Strength|力量+1开局|힘+1로 시작"], ["💰", "コイン +60 で スタート|Start with +60 gold|开局金币+60|골드 +60으로 시작"],
-        ["🫧", "てきの HP が 15%へる|Foes have 15% less HP|敌人HP减少15%|적 HP 15% 감소"], ["❤️", "さいだいHP +15|Max HP +15|最大HP+15|최대 HP +15"],
-        ["🛡", "まいターン ブロック 2|2 Block each turn|每回合格挡2|매 턴 방어 2"], ["🃏", "てふだ +1まい|+1 card in hand|手牌+1|손패 +1"]
+        ["💪", "力 +1でスタート|Start with +1 Strength|力量+1开局|힘+1로 시작"], ["💰", "コイン +60でスタート|Start with +60 gold|开局金币+60|골드 +60으로 시작"],
+        ["🫧", "敵のHPが15%減る|Foes have 15% less HP|敌人HP减少15%|적 HP 15% 감소"], ["❤️", "最大HP +15|Max HP +15|最大HP+15|최대 HP +15"],
+        ["🛡", "毎ターンブロック2|2 Block each turn|每回合格挡2|매 턴 방어 2"], ["🃏", "手札 +1枚|+1 card in hand|手牌+1|손패 +1"]
     ];
     const modOf = () => MODS[dayNo() % MODS.length];
     function newRun(daily){
@@ -334,7 +334,7 @@
             '<div class="tw-top"><span>' + P(S.party) + "：" + mt.map((c) => c.e + esc(c.n)).join(" ") + '</span></div><div class="meta">' + P(S.partyHint) + '</div></div>' +
             (run ? '<div class="row">' + btn(P(S.cont) + "（" + fill(P(S.floor), {n: run.f}) + "）", "t_resume") + '</div>' : "") +
             '<div class="tw-box"><b>' + P(S.diff) + " " + M.sel + (M.sel >= M.asc && M.asc > 0 ? " (MAX)" : "") + '</b> ' + btn("◀", "t_asc", {d: -1}, "button-secondary") + btn("▶", "t_asc", {d: 1}, "button-secondary") +
-            '<div class="meta">' + (M.sel === 0 ? P(["ふつう|Normal|普通|보통"].join("")) : fill(P(["てきが つよくなる（HP +{h}%・こうげき +{a}）|Foes are tougher (HP +{h}%, attack +{a})|敌人更强（HP+{h}%，攻击+{a}）|적이 강해짐 (HP +{h}%, 공격 +{a})"].join("")), {h: M.sel * 8, a: M.sel})) + " ／ " + fill(P(["クリアで つぎの むずかしさが ひらく|Win to unlock the next level|通关后解锁下一难度|클리어하면 다음 난이도 해금"].join("")), {}) + '</div></div>' +
+            '<div class="meta">' + (M.sel === 0 ? P(["普通|Normal|普通|보통"].join("")) : fill(P(["敵が強くなる（HP +{h}%・攻撃 +{a}）|Foes are tougher (HP +{h}%, attack +{a})|敌人更强（HP+{h}%，攻击+{a}）|적이 강해짐 (HP +{h}%, 공격 +{a})"].join("")), {h: M.sel * 8, a: M.sel})) + " ／ " + fill(P(["クリアで次の難しさが開く|Win to unlock the next level|通关后解锁下一难度|클리어하면 다음 난이도 해금"].join("")), {}) + '</div></div>' +
             '<div class="row">' + btn(P(S.start), "t_new") + '</div>' +
             '<div class="tw-box"><b>' + P(S.dayMod) + "：" + mod[0] + " " + esc(P(mod[1])) + '</b><div class="row">' + (dd ? '<span class="meta">' + P(S.dailyDone) + "</span>" : btn(P(S.daily), "t_daily")) + '</div></div>' +
             '<div class="row">' + btn(P(S.ups), "t_ups", null, "button-secondary") + btn(P(S.dex) + "（" + ach + "/" + ACH.length + "）", "t_dex", null, "button-secondary") + btn(P(S.how), "t_how", null, "button-secondary") + '</div>' +
@@ -548,15 +548,15 @@
     }
     function evDo(key){
         const M4 = (a) => P(a), say = (a) => { R.cur.msg = P(a); };
-        if(key === "leave") say(["なにも せずに たちさった。|You walked away.|你什么也没做就离开了。|아무것도 하지 않고 떠났어요."]);
-        else if(key === "spring_drink"){ if(rnd() < .3){ R.hp -= 8; say(["おなかが いたい…（HP -8）|Ouch, your stomach hurts… (-8 HP)|肚子疼…（HP-8）|배가 아파요… (HP-8)"]); } else { R.hp = Math.min(R.mhp, R.hp + 15); say(["げんきが でた！（HP +15）|Refreshing! (+15 HP)|精神焕发！（HP+15）|기운이 났어요! (HP+15)"]); } }
-        else if(key === "bag_take"){ R.gold += 30; say(["コインを 30 ひろった！|Found 30 gold!|捡到30金币！|골드 30을 주웠어요!"]); }
-        else if(key === "noise_deal"){ R.hp -= 10; const id = pickOf(POOL.filter((x) => CD[x].r === 2)); R.deck.push({id, up: 0}); META().seen[id] = 1; say(["つよい カード「" + P(CD[id].n) + "」を もらった！|Got a strong card: " + P(CD[id].n) + "|获得强力卡牌：" + P(CD[id].n) + "|강한 카드를 받았어요: " + P(CD[id].n)]); }
-        else if(key === "story_buy"){ if(R.gold < 20){ showToast(P(S.needGold)); return false; } R.gold -= 20; R.str0 += 1; say(["ちから +1！ ずっと つよくなった。|Strength +1, permanently!|力量+1！永久提升。|힘 +1! 영구적으로 강해졌어요."]); }
-        else if(key === "shrine_pray"){ R.mhp += 6; R.hp += 6; say(["さいだいHP +6！|Max HP +6!|最大HP+6！|최대 HP +6!"]); }
-        else if(key === "shrine_rob"){ R.hp -= 12; const left = RK.filter((r) => R.relics.indexOf(r) < 0); if(left.length){ const r = pickOf(left); gainRelic(r); say(["いぶつ「" + P(RELICS[r][1]) + "」を てにいれた！（HP -12）|Got a relic: " + P(RELICS[r][1]) + " (-12 HP)|获得遗物：" + P(RELICS[r][1]) + "（HP-12）|유물 획득: " + P(RELICS[r][1]) + " (HP-12)"]); } else say(["なにも なかった…（HP -12）|Nothing… (-12 HP)|什么都没有…（HP-12）|아무것도 없었어요… (HP-12)"]); }
+        if(key === "leave") say(["何もせずに立ち去った。|You walked away.|你什么也没做就离开了。|아무것도 하지 않고 떠났어요."]);
+        else if(key === "spring_drink"){ if(rnd() < .3){ R.hp -= 8; say(["おなかが痛い…（HP -8）|Ouch, your stomach hurts… (-8 HP)|肚子疼…（HP-8）|배가 아파요… (HP-8)"]); } else { R.hp = Math.min(R.mhp, R.hp + 15); say(["元気が出た！（HP +15）|Refreshing! (+15 HP)|精神焕发！（HP+15）|기운이 났어요! (HP+15)"]); } }
+        else if(key === "bag_take"){ R.gold += 30; say(["コインを30拾った！|Found 30 gold!|捡到30金币！|골드 30을 주웠어요!"]); }
+        else if(key === "noise_deal"){ R.hp -= 10; const id = pickOf(POOL.filter((x) => CD[x].r === 2)); R.deck.push({id, up: 0}); META().seen[id] = 1; say(["強いカード「" + P(CD[id].n) + "」をもらった！|Got a strong card: " + P(CD[id].n) + "|获得强力卡牌：" + P(CD[id].n) + "|강한 카드를 받았어요: " + P(CD[id].n)]); }
+        else if(key === "story_buy"){ if(R.gold < 20){ showToast(P(S.needGold)); return false; } R.gold -= 20; R.str0 += 1; say(["力 +1！ずっと強くなった。|Strength +1, permanently!|力量+1！永久提升。|힘 +1! 영구적으로 강해졌어요."]); }
+        else if(key === "shrine_pray"){ R.mhp += 6; R.hp += 6; say(["最大HP +6！|Max HP +6!|最大HP+6！|최대 HP +6!"]); }
+        else if(key === "shrine_rob"){ R.hp -= 12; const left = RK.filter((r) => R.relics.indexOf(r) < 0); if(left.length){ const r = pickOf(left); gainRelic(r); say(["遺物「" + P(RELICS[r][1]) + "」を手に入れた！（HP -12）|Got a relic: " + P(RELICS[r][1]) + " (-12 HP)|获得遗物：" + P(RELICS[r][1]) + "（HP-12）|유물 획득: " + P(RELICS[r][1]) + " (HP-12)"]); } else say(["何もなかった…（HP -12）|Nothing… (-12 HP)|什么都没有…（HP-12）|아무것도 없었어요… (HP-12)"]); }
         else if(key === "onigiri_buy"){ if(R.gold < 20){ showToast(P(S.needGold)); return false; } R.gold -= 20; R.hp = Math.min(R.mhp, R.hp + 14); say(["おいしい！（HP +14）|Yummy! (+14 HP)|真好吃！（HP+14）|맛있어요! (HP+14)"]); }
-        else if(key === "onigiri_greet"){ R.hp = Math.min(R.mhp, R.hp + 4); say(["おまけを もらった！（HP +4）|Got a freebie! (+4 HP)|得到赠品！（HP+4）|덤을 받았어요! (HP+4)"]); }
+        else if(key === "onigiri_greet"){ R.hp = Math.min(R.mhp, R.hp + 4); say(["おまけをもらった！（HP +4）|Got a freebie! (+4 HP)|得到赠品！（HP+4）|덤을 받았어요! (HP+4)"]); }
         return true;
     }
     // ---------- おわり ----------
@@ -577,7 +577,7 @@
     function viewEnd(){
         const r = R.res;
         show('<div class="tw-big">' + (r.win ? "🏆" : "🏮") + '</div><h3 style="text-align:center;margin:4px 0">' + P(r.win ? S.victory : S.defeat) + '</h3><div class="tw-box"><div>' + fill(P(S.floorReached), {n: r.floor}) + '</div><div>' + fill(P(S.kills), {n: r.kills}) + '</div><div><b>' + fill(P(S.coinGain), {n: r.coins}) + '</b></div>' +
-            (r.unlocked ? '<div>🔓 ' + P(["つぎの むずかしさが ひらいた！|Next difficulty unlocked!|解锁了下一难度！|다음 난이도 해금!"].join("")) + '</div>' : "") + (r.pcs ? '<div>🧩 +' + r.pcs + '</div>' : "") +
+            (r.unlocked ? '<div>🔓 ' + P(["次の難しさが開いた！|Next difficulty unlocked!|解锁了下一难度！|다음 난이도 해금!"].join("")) + '</div>' : "") + (r.pcs ? '<div>🧩 +' + r.pcs + '</div>' : "") +
             r.newAch.map((a) => '<div>🏅 ' + esc(P(a)) + ' (+50)</div>').join("") + '</div><div class="row">' + btn(P(S.again), "t_new") + btn(P(S.home), "t_home", null, "button-secondary") + "</div>");
     }
     // ---------- つよくなる／ずかん／あそびかた ----------
@@ -625,8 +625,8 @@
     act("t_ev", (n, d) => { const ev = EVENTS[R.cur.ev], o = ev.o[+d.i]; if(!o || R.cur.msg) return; if(evDo(o[1]) === false) return; if(R.hp <= 0){ R.hp = 0; finish(false); return; } saveRun(); viewEvent(); });
     // 外から：ひらく
     PBG.tw = {home, state: () => ({R, B}), META, CD, eff, FOES};
-    PBG.put({id: "tower", icon: "🏮", n: ["ARE ランタンの塔", "ARE Lantern Tower", "ARE 提灯之塔", "ARE 등불의 탑"],
-        d: ["のぼれ 12かい！ カードで たたかう ローグライト（まいにち チャレンジ・なかまと いっしょ）", "Climb 12 floors! A card-battle roguelike with daily challenges and your companions", "攀登12层！卡牌战斗肉鸽（每日挑战・伙伴同行）", "12층을 올라라! 카드 배틀 로그라이크 (데일리 챌린지・동료와 함께)"],
-        how: ["カードで たたかい、ごほうびで デッキを きたえて 12かいの ボスを たおそう。", "Fight with cards, grow your deck, and beat the boss on floor 12.", "用卡牌战斗、强化牌组，打倒第12层首领。", "카드로 싸우고 덱을 키워 12층 보스를 쓰러뜨리세요."],
+    PBG.put({id: "tower", icon: "🏮", n: ["AREランタンの塔", "ARE Lantern Tower", "ARE 提灯之塔", "ARE 등불의 탑"],
+        d: ["登れ12回！カードで戦うローグライト（毎日チャレンジ・仲間といっしょ）", "Climb 12 floors! A card-battle roguelike with daily challenges and your companions", "攀登12层！卡牌战斗肉鸽（每日挑战・伙伴同行）", "12층을 올라라! 카드 배틀 로그라이크 (데일리 챌린지・동료와 함께)"],
+        how: ["カードで戦い、ご褒美でデッキを鍛えて12回のボスを倒そう。", "Fight with cards, grow your deck, and beat the boss on floor 12.", "用卡牌战斗、强化牌组，打倒第12层首领。", "카드로 싸우고 덱을 키워 12층 보스를 쓰러뜨리세요."],
         prog: (s) => { const M = s.tw || {}; return "🏆 " + (M.wins || 0) + " ／ 🏮" + (M.bestFloor || 0) + "/12"; }, open: home});
 })();

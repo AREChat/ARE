@@ -14,7 +14,7 @@ k = Kokoro(os.environ["KOKORO_MODEL"], os.environ["KOKORO_VOICES"])
 LANG = {"ja": ("jf_tebukuro", 1.0), "en": ("af_heart", 1.0), "zh": ("zf_xiaoxiao", 1.0)}
 items = {}
 for i, (key, v) in enumerate(VOICE.items()): items[key] = v
-for n, c in enumerate(CH): items["ch%02d" % (n + 1)] = [re.sub(r"[「」]", "", c["b"][0]), re.sub(r"[\"“”]", "", c["b"][1]), re.sub(r"[“”]", "", c["b"][2])]
+for n, c in enumerate(CH): items["ch%02d" % (n + 1)] = [re.sub(r"[「」]", "", c.get("v", c["b"][0])), re.sub(r"[\"“”]", "", c["b"][1]), re.sub(r"[“”]", "", c["b"][2])]
 man = {}
 for key, texts in items.items():
     for li, lg in enumerate(["ja", "en", "zh"]):
