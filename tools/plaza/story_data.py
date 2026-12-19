@@ -50,7 +50,7 @@ CH = [
         "이천 명을 넘기자 광장 둘레의 나무들이 사각사각 노래하고 숲지기가 살짝 얼굴을 내밀었어요."]},
  {"t": ["海からの手紙", "A Letter from the Sea", "来自海边的信", "바다에서 온 편지"],
   "b": ["3000人めの日、海の町から瓶の手紙が届きました。「そちらのランタンが遠くからも見えるよ！」",
-        "On the 3000th day's visitor, a bottle with a letter arrived from the seaside town. \"We can see your lanterns from far away!\"",
+        "On the day of the 3000th visitor, a bottle with a letter arrived from the seaside town. \"We can see your lanterns from far away!\"",
         "第3000位路人到来那天，海边小镇漂来了一封瓶中信：“从很远的地方就能看到你们的灯笼！”",
         "삼천 번째 손님이 온 날, 바닷가 마을에서 병 편지가 도착했어요. \"멀리서도 랜턴이 보여요!\""]},
  {"t": ["お祭りの準備", "Getting Ready for the Festival", "筹备庆典", "축제 준비"],
