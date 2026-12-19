@@ -9,7 +9,7 @@
     // ===== 17. AREもぐら：でてくる ぬいぐるみを たたく =====
     G.push({id: "mole", icon: "🐹", n: ["AREもぐら 〜ぽこぽこたたき〜", "ARE Whack-a-Hamster", "ARE打地鼠 〜啪啪啪〜", "ARE 두더지 〜콩콩 잡기〜"],
         d: ["出てきたハムスターをタップ。爆弾💣は触っちゃダメ！", "Tap the hamsters as they pop up. Never touch the bombs 💣!", "点击冒出来的仓鼠。不要碰炸弹💣！", "튀어나온 햄스터를 탭! 폭탄💣은 건드리면 안 돼요."],
-        how: ["30秒いないにノルマを叩く。 💣を叩くと減点。", "Hit the quota within 30s. Hitting 💣 costs points.", "30秒内达成目标数量。打到💣会扣分。", "30초 안에 목표 수를 채우세요. 💣을 치면 감점."],
+        how: ["30秒以内にノルマを叩く。 💣を叩くと減点。", "Hit the quota within 30s. Hitting 💣 costs points.", "30秒内达成目标数量。打到💣会扣分。", "30초 안에 목표 수를 채우세요. 💣을 치면 감점."],
         start(c){
             const need = 10 + c.stage * 2, up = Math.max(.55, 1.2 - c.stage * .07); let tl = 30, got = 0, bad = 0; const H = Array.from({length: 9}, () => ({s: 0, t: 0, b: 0}));
             const grid = el("div", "display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:center;margin:8px auto"); c.host.appendChild(grid); const B = [];
