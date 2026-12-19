@@ -161,7 +161,7 @@
         if(ban && !ban.hidden){ if(ban.textContent !== fx.ban){ fx.ban = ban.textContent; if(/🎉/.test(fx.ban)){ sfx("mile"); voice("mile", true); burst(W / 2, 70, "conf", 36); burst(W / 2 - 80, 90, "conf", 14); burst(W / 2 + 80, 90, "conf", 14); } } } else fx.ban = "";
         // ものがたりの あたらしい 章
         const u = unlocked(), s = PBG.sv(), ps = s.plzStory || (s.plzStory = {ack: 0});
-        if(u > (ps.ack || 0)){ ps.ack = u; PBG.save(); sfx("story"); fxBan("📖 " + T(["ものがたり 第" + u + "章「" + chapterTitle(u - 1) + "」が よめるよ！", "Story chapter " + u + " \"" + chapterTitle(u - 1) + "\" is open!", "故事第" + u + "章「" + chapterTitle(u - 1) + "」开启了！", "이야기 " + u + "장 \"" + chapterTitle(u - 1) + "\" 열림!"]), 6500); refreshBar(); }
+        if(u > (ps.ack || 0)){ ps.ack = u; PBG.save(); sfx("story"); fxBan("📖 " + T(["物語 第" + u + "章「" + chapterTitle(u - 1) + "」が読めるよ！", "Story chapter " + u + " \"" + chapterTitle(u - 1) + "\" is open!", "故事第" + u + "章「" + chapterTitle(u - 1) + "」开启了！", "이야기 " + u + "장 \"" + chapterTitle(u - 1) + "\" 열림!"]), 6500); refreshBar(); }
         void dt;
     }
 
@@ -174,7 +174,7 @@
     function padStep(dt){
         const P = PBG.plaza(), p = getPad(); if(!P || !p){ return; }
         const b = p.buttons, ax = p.axes || [], pr = (i) => !!(b[i] && b[i].pressed);
-        if(edgeP("sel8", pr(8))){ fx.walk = !fx.walk; sfx(fx.walk ? "on" : "off", true); PBG.toast(fx.walk ? T(["🎮 あるくモード（−で メニューそうさ）", "🎮 Walk mode (− for menu control)", "🎮 行走模式（按−切换菜单操作）", "🎮 걷기 모드 (−로 메뉴 조작)"]) : T(["🎮 メニューそうさ（−で あるくモード）", "🎮 Menu mode (− for walk mode)", "🎮 菜单操作（按−切换行走）", "🎮 메뉴 조작 (−로 걷기 모드)"])); return; }
+        if(edgeP("sel8", pr(8))){ fx.walk = !fx.walk; sfx(fx.walk ? "on" : "off", true); PBG.toast(fx.walk ? T(["🎮 歩くモード（−でメニュー操作）", "🎮 Walk mode (− for menu control)", "🎮 行走模式（按−切换菜单操作）", "🎮 걷기 모드 (−로 메뉴 조작)"]) : T(["🎮 メニュー操作（−で歩くモード）", "🎮 Menu mode (− for walk mode)", "🎮 菜单操作（按−切换行走）", "🎮 메뉴 조작 (−로 걷기 모드)"])); return; }
         if(!fx.walk || P.go) return;
         const dx = (pr(15) ? 1 : 0) - (pr(14) ? 1 : 0) + (Math.abs(ax[0] || 0) > .3 ? ax[0] : 0), dy = (pr(13) ? 1 : 0) - (pr(12) ? 1 : 0) + (Math.abs(ax[1] || 0) > .3 ? ax[1] : 0);
         if(dx || dy){ const m = P.me, l = Math.hypot(dx, dy) || 1; m.tx = clamp(m.x + dx / l * 26, X0, X1); m.ty = clamp(m.y + dy / l * 18, Y0, Y1); m.sp = 52; fx.stepT -= dt; if(fx.stepT <= 0){ fx.stepT = .3; sfx("step"); } }
@@ -191,14 +191,14 @@
         if(edgeP("zr", pr(7)) && A.pl_all) A.pl_all();
         if(edgeP("plus", pr(9)) && PBG.openMenu) PBG.openMenu();
     }
-    window.addEventListener("gamepadconnected", () => { if(fx) PBG.toast(T(["🎮 コントローラーが つながったよ！ スティックで あるけます（ボタンの せつめいは 🎮）", "🎮 Controller connected! Walk with the stick (🎮 for button help)", "🎮 手柄已连接！用摇杆行走（🎮查看按键说明）", "🎮 컨트롤러 연결됨! 스틱으로 걷기 (🎮 버튼 설명)"])); });
+    window.addEventListener("gamepadconnected", () => { if(fx) PBG.toast(T(["🎮 コントローラーがつながったよ！スティックで歩けます（ボタンの説明は 🎮）", "🎮 Controller connected! Walk with the stick (🎮 for button help)", "🎮 手柄已连接！用摇杆行走（🎮查看按键说明）", "🎮 컨트롤러 연결됨! 스틱으로 걷기 (🎮 버튼 설명)"])); });
 
     // ---------- ボタン・しゃしん ----------
     const cs = (on) => on ? "ON" : "OFF";
     function barHtml(){
         const b = (a, t, extra) => '<button type="button" class="button-secondary" data-t="pbg:' + a + '"' + (extra || "") + ">" + t + "</button>";
-        return b("fx_bgm", "🎵 BGM " + cs(cfg.bgm), ' id="fxB1"') + b("fx_se", "🔊 " + T(["こうかおん", "SFX", "音效", "효과음"]) + " " + cs(cfg.se), ' id="fxB2"') + b("fx_vo", "🗣 " + T(["こえ", "Voice", "语音", "음성"]) + " " + (vlang() ? cs(cfg.vo) : "—"), ' id="fxB3"') +
-            b("fx_story", "📖 " + T(["ものがたり", "Story", "故事", "이야기"]) + " " + unlocked() + "/" + ((ST.miles || []).length || 12), ' id="fxB4"') + b("fx_photo", "📸 " + T(["しゃしん", "Photo", "拍照", "사진"])) + b("fx_pad", "🎮");
+        return b("fx_bgm", "🎵 BGM " + cs(cfg.bgm), ' id="fxB1"') + b("fx_se", "🔊 " + T(["効果音", "SFX", "音效", "효과음"]) + " " + cs(cfg.se), ' id="fxB2"') + b("fx_vo", "🗣 " + T(["声", "Voice", "语音", "음성"]) + " " + (vlang() ? cs(cfg.vo) : "—"), ' id="fxB3"') +
+            b("fx_story", "📖 " + T(["物語", "Story", "故事", "이야기"]) + " " + unlocked() + "/" + ((ST.miles || []).length || 12), ' id="fxB4"') + b("fx_photo", "📸 " + T(["写真", "Photo", "拍照", "사진"])) + b("fx_pad", "🎮");
     }
     function refreshBar(){ const e = document.getElementById("plzFxBar"); if(e) e.innerHTML = barHtml(); }
     function photo(){
@@ -208,16 +208,16 @@
         c.drawImage(cv, 0, 0, 720, 464); if(fx) c.drawImage(fx.cv, 0, 0, 720, 464);
         c.fillStyle = "#10182c"; c.fillRect(0, 464, 720, 44); c.fillStyle = "#ffe9a8"; c.font = "bold 17px sans-serif"; c.textBaseline = "middle";
         const d = new Date(), z = (n) => String(n).padStart(2, "0"), ds = d.getFullYear() + "/" + z(d.getMonth() + 1) + "/" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
-        c.fillText("🌳 " + T(["すれちがいタウン ひろば", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]) + "  " + (PBG.passN ? PBG.passN() : 0) + T(["人", " people", "人", "명"]), 14, 486); c.textAlign = "right"; c.fillText(ds, 706, 486);
+        c.fillText("🌳 " + T(["すれ違いタウン 広場", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]) + "  " + (PBG.passN ? PBG.passN() : 0) + T(["人", " people", "人", "명"]), 14, 486); c.textAlign = "right"; c.fillText(ds, 706, 486);
         const name = "plaza_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + ".png";
-        const save = (blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000); PBG.toast("📸 " + T(["しゃしんを ほぞんしたよ", "Photo saved", "已保存照片", "사진을 저장했어요"])); };
+        const save = (blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000); PBG.toast("📸 " + T(["写真を保存したよ", "Photo saved", "已保存照片", "사진을 저장했어요"])); };
         try{ o.toBlob((bl) => { if(bl) save(bl); }, "image/png"); }catch(_e){}
     }
 
     // ---------- ものがたり ----------
     const pad2 = (n) => String(n).padStart(2, "0");
     function copyText(t){
-        const ok = () => PBG.toast("📋 " + T(["コピーしたよ。 ChatGPT に はってね", "Copied. Paste it into ChatGPT", "已复制，粘贴到 ChatGPT 吧", "복사했어요. ChatGPT에 붙여넣기"]));
+        const ok = () => PBG.toast("📋 " + T(["コピーしたよ。ChatGPTに貼ってね", "Copied. Paste it into ChatGPT", "已复制，粘贴到 ChatGPT 吧", "복사했어요. ChatGPT에 붙여넣기"]));
         try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok, () => legacy()); return; } }catch(_e){}
         legacy();
         function legacy(){ const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:-999px;top:0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); ok(); }catch(_e){} ta.remove(); }
@@ -225,21 +225,21 @@
     function storyList(){
         keepBgm = true; const n = PBG.passN ? PBG.passN() : 0, u = unlocked();
         const rows = (ST.ch || []).map((c, i) => { const m = ST.miles[i], ok = n >= m; return '<button type="button" class="' + (ok ? "" : "button-secondary") + '" data-t="pbg:fx_ch" data-i="' + i + '"' + (ok ? "" : " disabled") + ">" + (ok ? "📖 " : "🔒 ") + (i + 1) + ". " + esc(ok ? T(c[0]) : "？？？") + (ok ? "" : "　" + T(["あと " + (m - n) + "人", (m - n) + " more", "还差" + (m - n) + "人", (m - n) + "명 남음"])) + "</button>"; }).join("");
-        PBG.sheet(PBG.head("📖 " + T(["ランタンの ものがたり", "The Lantern Story", "灯笼的故事", "랜턴 이야기"]), T(["すれちがう 人が ふえると、つづきが ひらきます（いま " + n + "人 ／ ひらいた章 " + u + "）", "More passers-by open more chapters (now " + n + " people / " + u + " chapters)", "路人越多，故事越长（现在" + n + "人／已开" + u + "章）", "스치는 사람이 늘면 이어져요 (지금 " + n + "명 / " + u + "장 열림)"])) +
+        PBG.sheet(PBG.head("📖 " + T(["ランタンの物語", "The Lantern Story", "灯笼的故事", "랜턴 이야기"]), T(["すれ違う人が増えると、続きが開きます（今 " + n + "人 ／ 開いた章 " + u + "）", "More passers-by open more chapters (now " + n + " people / " + u + " chapters)", "路人越多，故事越长（现在" + n + "人／已开" + u + "章）", "스치는 사람이 늘면 이어져요 (지금 " + n + "명 / " + u + "장 열림)"])) +
             '<div class="fx-story fx-list">' + rows + "</div>" +
-            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:fx_imgp">🎨 ' + T(["絵の プロンプトを コピー（ChatGPT用）", "Copy art prompts (for ChatGPT)", "复制插画提示词（ChatGPT用）", "그림 프롬프트 복사 (ChatGPT용)"]) + '</button></div>' +
-            '<div class="row"><button type="button" data-t="pbg:fx_plaza">🌳 ' + T(["ひろばへ もどる", "Back to the square", "回到广场", "광장으로"]) + '</button><button type="button" class="button-secondary" data-pm="close">' + T(["閉じる", "Close", "关闭", "닫기"]) + "</button></div>");
+            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:fx_imgp">🎨 ' + T(["絵のプロンプトをコピー（ChatGPT用）", "Copy art prompts (for ChatGPT)", "复制插画提示词（ChatGPT用）", "그림 프롬프트 복사 (ChatGPT용)"]) + '</button></div>' +
+            '<div class="row"><button type="button" data-t="pbg:fx_plaza">🌳 ' + T(["広場へ戻る", "Back to the square", "回到广场", "광장으로"]) + '</button><button type="button" class="button-secondary" data-pm="close">' + T(["閉じる", "Close", "关闭", "닫기"]) + "</button></div>");
         sfx("story"); bgmStart(); watchBgm();
     }
     function chapter(i){
         keepBgm = true; const c = ST.ch[i]; if(!c) return storyList(); const n = PBG.passN ? PBG.passN() : 0; if(n < ST.miles[i]) return storyList();
         const s = PBG.sv(), ps = s.plzStory || (s.plzStory = {ack: 0}); ps.read = ps.read || {}; if(!ps.read[i]){ ps.read[i] = 1; PBG.save(); }
         const nid = "ch" + pad2(i + 1), canNext = i + 1 < ST.ch.length && n >= ST.miles[i + 1];
-        PBG.sheet(PBG.head("📖 " + (i + 1) + ". " + esc(T(c[0])), T(["すれちがい " + ST.miles[i] + "人の おはなし", "Story for " + ST.miles[i] + " passers-by", "擦肩" + ST.miles[i] + "人的故事", "스침 " + ST.miles[i] + "명의 이야기"])) +
+        PBG.sheet(PBG.head("📖 " + (i + 1) + ". " + esc(T(c[0])), T(["すれ違い " + ST.miles[i] + "人のお話", "Story for " + ST.miles[i] + " passers-by", "擦肩" + ST.miles[i] + "人的故事", "스침 " + ST.miles[i] + "명의 이야기"])) +
             '<div class="fx-story fx-ch"><img class="fx-img" alt="" src="' + IMGB + nid + '.webp" hidden><p class="fx-body">' + esc(T(c[1])) + "</p></div>" +
-            '<div class="row">' + (vlang() ? '<button type="button" data-t="pbg:fx_read" data-id="' + nid + '">🔊 ' + T(["よむ", "Read aloud", "朗读", "읽어주기"]) + "</button>" : "") + '<button type="button" class="button-secondary" data-t="pbg:fx_imgp" data-i="' + i + '">🎨 ' + T(["この章の 絵プロンプト", "Art prompt", "本章插画提示词", "이 장 그림 프롬프트"]) + "</button></div>" +
-            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:fx_ch" data-i="' + (i - 1) + '"' + (i > 0 ? "" : " disabled") + '>◀</button><button type="button" class="button-secondary" data-t="pbg:fx_story">' + T(["もくじ", "Contents", "目录", "목차"]) + '</button><button type="button" class="button-secondary" data-t="pbg:fx_ch" data-i="' + (i + 1) + '"' + (canNext ? "" : " disabled") + '>▶</button></div>' +
-            '<div class="row"><button type="button" data-t="pbg:fx_plaza">🌳 ' + T(["ひろばへ もどる", "Back to the square", "回到广场", "광장으로"]) + "</button></div>");
+            '<div class="row">' + (vlang() ? '<button type="button" data-t="pbg:fx_read" data-id="' + nid + '">🔊 ' + T(["読む", "Read aloud", "朗读", "읽어주기"]) + "</button>" : "") + '<button type="button" class="button-secondary" data-t="pbg:fx_imgp" data-i="' + i + '">🎨 ' + T(["この章の絵プロンプト", "Art prompt", "本章插画提示词", "이 장 그림 프롬프트"]) + "</button></div>" +
+            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:fx_ch" data-i="' + (i - 1) + '"' + (i > 0 ? "" : " disabled") + '>◀</button><button type="button" class="button-secondary" data-t="pbg:fx_story">' + T(["目次", "Contents", "目录", "목차"]) + '</button><button type="button" class="button-secondary" data-t="pbg:fx_ch" data-i="' + (i + 1) + '"' + (canNext ? "" : " disabled") + '>▶</button></div>' +
+            '<div class="row"><button type="button" data-t="pbg:fx_plaza">🌳 ' + T(["広場へ戻る", "Back to the square", "回到广场", "광장으로"]) + "</button></div>");
         const im = document.querySelector(".fx-img"); if(im){ im.addEventListener("load", () => { im.hidden = false; }); im.addEventListener("error", () => { im.remove(); }); if(im.complete && im.naturalWidth) im.hidden = false; }
         sfx("story"); bgmStart(); watchBgm();
     }
@@ -251,7 +251,7 @@
     // ---------- ボタンの うごき（あとから 足す）----------
     A.fx_bgm = () => { cfg.bgm = cfg.bgm ? 0 : 1; saveCfg(); if(cfg.bgm){ bgmStart(); sfx("on", true); } else { bgmStop(); sfx("off", true); } refreshBar(); };
     A.fx_se = () => { cfg.se = cfg.se ? 0 : 1; saveCfg(); sfx(cfg.se ? "on" : "off", true); refreshBar(); };
-    A.fx_vo = () => { if(!vlang()){ PBG.toast(T(["この 言語の 声は ありません", "No voice for this language", "该语言暂无语音", "이 언어는 음성이 없어요"])); return; } cfg.vo = cfg.vo ? 0 : 1; saveCfg(); if(cfg.vo){ voice("welcome", true); } else { try{ if(vAud) vAud.pause(); }catch(_e){} duck = 0; setBgVol(); } sfx(cfg.vo ? "on" : "off"); refreshBar(); };
+    A.fx_vo = () => { if(!vlang()){ PBG.toast(T(["この言語の声はありません", "No voice for this language", "该语言暂无语音", "이 언어는 음성이 없어요"])); return; } cfg.vo = cfg.vo ? 0 : 1; saveCfg(); if(cfg.vo){ voice("welcome", true); } else { try{ if(vAud) vAud.pause(); }catch(_e){} duck = 0; setBgVol(); } sfx(cfg.vo ? "on" : "off"); refreshBar(); };
     A.fx_story = () => storyList();
     A.fx_ch = (n, d) => chapter(+d.i);
     A.fx_read = (n, d) => { voice(d.id, true); };
@@ -259,13 +259,13 @@
     A.fx_plaza = () => { keepBgm = true; if(PBG.openPlaza) PBG.openPlaza(); };
     A.fx_imgp = (n, d) => { const i = d && d.i !== undefined && d.i !== "" ? +d.i : -1; copyText(ST.style + (i >= 0 && ST.img[i] ? "\n\n" + ST.img[i] : "")); };
     A.fx_pad = () => {
-        PBG.sheet(PBG.head("🎮 " + T(["プロコンで あそぶ", "Play with a controller", "用手柄游玩", "컨트롤러로 놀기"]), T(["Switch Proコン ほか、つないだ コントローラー", "Switch Pro and other controllers", "Switch Pro 等手柄", "Switch Pro 등 컨트롤러"])) +
+        PBG.sheet(PBG.head("🎮 " + T(["プロコンで遊ぶ", "Play with a controller", "用手柄游玩", "컨트롤러로 놀기"]), T(["Switch Proコンほか、つないだコントローラー", "Switch Pro and other controllers", "Switch Pro 等手柄", "Switch Pro 등 컨트롤러"])) +
             '<div class="fx-story"><p class="fx-body">' + [
-                ["スティック／十字キー：あるく", "Stick / D-pad: walk", "摇杆／十字键：行走", "스틱／십자키: 걷기"], ["A：えらんだ人に あいさつ（だれも えらんでいなければ ちかくの人を えらぶ）", "A: greet the selected person (selects the nearest if none)", "A：向所选的人打招呼（未选择则选最近的人）", "A: 선택한 사람에게 인사 (없으면 가까운 사람 선택)"],
-                ["B：えらぶのを やめる", "B: deselect", "B：取消选择", "B: 선택 해제"], ["L／R：まえ・つぎの人を えらぶ", "L / R: select previous / next person", "L／R：选择上一个／下一个人", "L/R: 이전/다음 사람 선택"], ["ZR：みんなに あいさつ", "ZR: greet everyone", "ZR：向大家打招呼", "ZR: 모두에게 인사"],
-                ["X：ものがたり　Y：しゃしん　ZL：BGM", "X: story   Y: photo   ZL: BGM", "X：故事　Y：拍照　ZL：BGM", "X: 이야기  Y: 사진  ZL: BGM"], ["＋：ゲームいちらん", "+: game list", "＋：游戏列表", "+: 게임 목록"], ["−：あるくモード ⇄ メニューそうさ", "−: walk mode ⇄ menu control", "−：行走模式 ⇄ 菜单操作", "−: 걷기 모드 ⇄ 메뉴 조작"]
+                ["スティック／十字キー：歩く", "Stick / D-pad: walk", "摇杆／十字键：行走", "스틱／십자키: 걷기"], ["A：選んだ人にあいさつ（だれも選んでいなければ近くの人を選ぶ）", "A: greet the selected person (selects the nearest if none)", "A：向所选的人打招呼（未选择则选最近的人）", "A: 선택한 사람에게 인사 (없으면 가까운 사람 선택)"],
+                ["B：選ぶのをやめる", "B: deselect", "B：取消选择", "B: 선택 해제"], ["L／R：前・次の人を選ぶ", "L / R: select previous / next person", "L／R：选择上一个／下一个人", "L/R: 이전/다음 사람 선택"], ["ZR：みんなにあいさつ", "ZR: greet everyone", "ZR：向大家打招呼", "ZR: 모두에게 인사"],
+                ["X：物語　Y：写真　ZL：BGM", "X: story   Y: photo   ZL: BGM", "X：故事　Y：拍照　ZL：BGM", "X: 이야기  Y: 사진  ZL: BGM"], ["＋：ゲーム一覧", "+: game list", "＋：游戏列表", "+: 게임 목록"], ["−：歩くモード ⇄ メニュー操作", "−: walk mode ⇄ menu control", "−：行走模式 ⇄ 菜单操作", "−: 걷기 모드 ⇄ 메뉴 조작"]
             ].map((a) => esc(T(a))).join("<br>") + "</p></div>" +
-            '<div class="row"><button type="button" data-t="pbg:fx_plaza">🌳 ' + T(["ひろばへ もどる", "Back to the square", "回到广场", "광장으로"]) + "</button></div>");
+            '<div class="row"><button type="button" data-t="pbg:fx_plaza">🌳 ' + T(["広場へ戻る", "Back to the square", "回到广场", "광장으로"]) + "</button></div>");
         keepBgm = true; watchBgm();
     };
     ["pl_hi", "pl_all", "pl_pt", "pl_col", "pl_skin", "pl_hat"].forEach((k) => {

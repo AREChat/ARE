@@ -18,9 +18,9 @@
     const hstr = (str) => { let h = 2166136261 >>> 0; for(const ch of String(str)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
     const SKIN = ["#ffe0bd", "#f3c79a", "#d9a373", "#a8714a", "#ffd9c9", "#f6d8a8"], HAIR = ["#3b2a20", "#6a4a2a", "#b8862c", "#c8412f", "#2a2f4a", "#8a8a95", "#e9c46a"];
     const HUES = [48, 0, 22, 120, 170, 210, 270, 320];
-    const HATN = [["なし", "None", "无", "없음"], ["あかい ぼうし", "Red cap", "红帽子", "빨간 모자"], ["はなかざり", "Flower", "花饰", "꽃 장식"], ["ほしかざり", "Star", "星饰", "별 장식"], ["おうかん", "Crown", "王冠", "왕관"], ["まほうの ぼうし", "Wizard hat", "魔法帽", "마법 모자"], ["コックぼう", "Chef hat", "厨师帽", "요리사 모자"], ["リボン", "Ribbon", "蝴蝶结", "리본"], ["ねこみみ", "Cat ears", "猫耳", "고양이 귀"], ["てんしの わ", "Halo", "天使环", "천사 링"], ["わかば", "Sprout", "嫩芽", "새싹"]];
+    const HATN = [["なし", "None", "无", "없음"], ["赤い帽子", "Red cap", "红帽子", "빨간 모자"], ["花かざり", "Flower", "花饰", "꽃 장식"], ["星かざり", "Star", "星饰", "별 장식"], ["王かん", "Crown", "王冠", "왕관"], ["魔法の帽子", "Wizard hat", "魔法帽", "마법 모자"], ["コック帽", "Chef hat", "厨师帽", "요리사 모자"], ["リボン", "Ribbon", "蝴蝶结", "리본"], ["ねこ耳", "Cat ears", "猫耳", "고양이 귀"], ["天使の輪", "Halo", "天使环", "천사 링"], ["若葉", "Sprout", "嫩芽", "새싹"]];
     const MILE = [10, 25, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000];
-    const FEAT = ["sengoku", "legend", "piece", "meikyu", "ranch", "mbattle"];
+    const FEAT = ["sengoku", "legend", "piece", "meikyu"];   // 広場に ならべる 4本（のこりは「＋」で ひらく）
 
     // ---------- きろく ----------
     function Z(){ const s = PBG.sv(); if(!s.plz) s.plz = {last: 0, n: 0, rec: [], ms: {}, me: {hue: 48, hat: 0, skin: 0}, intro: 0, day: -1, dn: 0}; return s.plz; }
@@ -53,7 +53,7 @@
             if(P && document.getElementById("plzCv")){ PBG.plazaNew = 0; return; }
             const n = PBG.peekPass();
             if(n !== PBG.plazaNew){ PBG.plazaNew = n; if(typeof pbPaintCard === "function") pbPaintCard(); }
-            if(n >= 3 && Date.now() - lastToast > 20 * 60000){ lastToast = Date.now(); try{ showToast("🚶 " + T([n + "人が ひろばに ついたよ！（すれちがいタウン）", n + " people reached the square!", n + "人来到了广场！", n + "명이 광장에 도착했어요!"])); }catch(_e){} }
+            if(n >= 3 && Date.now() - lastToast > 20 * 60000){ lastToast = Date.now(); try{ showToast("🚶 " + T([n + "人が広場に着いたよ！（すれ違いタウン）", n + " people reached the square!", n + "人来到了广场！", n + "명이 광장에 도착했어요!"])); }catch(_e){} }
         };
         autoT = setInterval(tick, 60000); setTimeout(tick, 4000);
         if(typeof feat !== "undefined" && feat.timers) feat.timers.push(autoT);
@@ -114,7 +114,7 @@
         c.fillStyle = "#cfd8e8"; c.beginPath(); c.ellipse(180, 156, 26, 8, 0, 0, 6.283); c.fill(); c.fillStyle = "#7fc4f2"; c.beginPath(); c.ellipse(180, 154, 20, 5.5, 0, 0, 6.283); c.fill(); c.fillStyle = "#cfd8e8"; c.fillRect(178, 138, 4, 16);
         // 入り口（ゲート）
         c.fillStyle = "#8b6a40"; c.fillRect(2, 134, 7, 50); c.fillRect(24, 134, 7, 50); c.fillStyle = "#b88a5a"; rr(c, 0, 128, 34, 10, 4); c.fill(); c.fillStyle = "#ffe27a"; c.beginPath(); c.arc(17, 146, 4, 0, 6.283); c.fill();
-        c.fillStyle = "#fff"; c.font = "bold 7px sans-serif"; c.textAlign = "center"; c.fillText(T(["ひろば", "Square", "广场", "광장"]), 17, 136);
+        c.fillStyle = "#fff"; c.font = "bold 7px sans-serif"; c.textAlign = "center"; c.fillText(T(["広場", "Square", "广场", "광장"]), 17, 136);
         // 出口（ゲームの もん）
         c.fillStyle = "#6b4aa0"; c.fillRect(330, 130, 8, 52); c.fillRect(352, 130, 8, 52); c.fillStyle = "#8a6ac8"; rr(c, 326, 122, 34, 12, 5); c.fill(); c.fillStyle = "#fff"; c.font = "9px sans-serif"; c.fillText("🎮", 343, 132);
         if(night){ c.fillStyle = "rgba(8,16,48,.30)"; c.fillRect(0, 0, W, H); } else if(dusk){ c.fillStyle = "rgba(255,140,60,.12)"; c.fillRect(0, 0, W, H); }
@@ -186,27 +186,30 @@
         let h = head.map((w) => '<button type="button" class="button-secondary' + (isNew(w) ? " new" : "") + '" data-t="pbg:pl_sel" data-k="' + w.key + '">' + (w.npc ? w.npc.emo : "👤") + " " + esc(w.name) + ((w.npc && can(w.id)) ? " ❗" : "") + '</button>').join("");
         if(rest.length){
             const open = !!P.more;
-            h += '<button type="button" class="button-secondary more" data-t="pbg:pl_more" aria-expanded="' + open + '">' + (open ? "－ " + T(["とじる", "Close", "收起", "닫기"]) : "＋ " + rest.length + T(["人", " more", "人", "명"])) + '</button>';
-            if(open) h += '<table class="plz-tbl"><thead><tr><th></th><th>' + T(["なまえ", "Name", "名字", "이름"]) + '</th><th></th></tr></thead><tbody>' +
-                rest.map((w) => '<tr' + (isNew(w) ? ' class="new"' : "") + '><td>' + (w.npc ? w.npc.emo : "👤") + '</td><td>' + esc(w.name) + ((w.npc && can(w.id)) ? " ❗" : "") + '</td><td><button type="button" class="button-secondary" data-t="pbg:pl_sel" data-k="' + w.key + '">' + T(["えらぶ", "Pick", "选择", "선택"]) + '</button></td></tr>').join("") + '</tbody></table>';
+            h += '<button type="button" class="button-secondary more" data-t="pbg:pl_more" aria-expanded="' + open + '">' + (open ? "－ " + T(["閉じる", "Close", "收起", "닫기"]) : "＋ " + rest.length + T(["人", " more", "人", "명"])) + '</button>';
+            if(open) h += '<table class="plz-tbl"><thead><tr><th></th><th>' + T(["名前", "Name", "名字", "이름"]) + '</th><th></th></tr></thead><tbody>' +
+                rest.map((w) => '<tr' + (isNew(w) ? ' class="new"' : "") + '><td>' + (w.npc ? w.npc.emo : "👤") + '</td><td>' + esc(w.name) + ((w.npc && can(w.id)) ? " ❗" : "") + '</td><td><button type="button" class="button-secondary" data-t="pbg:pl_sel" data-k="' + w.key + '">' + T(["選ぶ", "Pick", "选择", "선택"]) + '</button></td></tr>').join("") + '</tbody></table>';
         }
         return h;
     }
     function shelfHtml(){
         const s = PBG.sv(), f = FEAT.map((id) => PBG.games.findIndex((g) => g.id === id)).filter((i) => i >= 0), rest = PBG.games.map((g, i) => i).filter((i) => f.indexOf(i) < 0);
-        return f.concat(rest).map((i) => { const g = PBG.games[i]; return '<button type="button" class="plz-tile' + (f.indexOf(i) >= 0 ? " feat" : "") + '" data-t="pbg:pl_go" data-i="' + i + '"><span class="ic">' + g.icon + '</span><b>' + esc(short(T(g.n))) + '</b><small>' + esc(g.prog ? g.prog(s) : (s.clear[g.id] || 0) + " / 10") + '</small></button>'; }).join("");
+        const open = !!PBG.gmore, list = open ? f.concat(rest) : f;
+        const tile = (i) => { const g = PBG.games[i]; return '<button type="button" class="plz-tile' + (f.indexOf(i) >= 0 ? " feat" : "") + '" data-t="pbg:pl_go" data-i="' + i + '"><span class="ic">' + g.icon + '</span><b>' + esc(short(T(g.n))) + '</b><small>' + esc(g.prog ? g.prog(s) : (s.clear[g.id] || 0) + " / 10") + '</small></button>'; };
+        const more = rest.length ? '<button type="button" class="plz-tile" data-t="pbg:pl_gmore" aria-expanded="' + open + '"><span class="ic">' + (open ? "－" : "＋") + '</span><b>' + (open ? T(["閉じる", "Close", "收起", "닫기"]) : T(["ほかのゲーム", "More games", "更多游戏", "다른 게임"])) + '</b><small>' + (open ? "" : rest.length + T(["本", " more", "款", "개"])) + '</small></button>' : "";
+        return list.map(tile).join("") + more;
     }
     function cardNpc(w){
         const i = w.id, p = w.npc, s = PBG.sv(), met = !!s.met[i], c = can(i), fav = PBG.games[p.gi], lv = (s.hl && s.hl[i]) || 0, inP = (s.party || []).indexOf(i) >= 0;
-        return PBG.card(p, false).replace("</span></div>", "") + '<small>' + T(["すきな ゲーム", "Favorite game", "最喜欢的游戏", "좋아하는 게임"]) + "：" + (fav ? esc(short(T(fav.n))) : "") + (met ? "　⭐Lv" + lv : "") + '</small></span></div>' +
+        return PBG.card(p, false).replace("</span></div>", "") + '<small>' + T(["好きなゲーム", "Favorite game", "最喜欢的游戏", "좋아하는 게임"]) + "：" + (fav ? esc(short(T(fav.n))) : "") + (met ? "　⭐Lv" + lv : "") + '</small></span></div>' +
             '<div class="pbg-msg" style="min-height:0">「' + esc(PBG.greet(p)) + '」</div><div class="pbg-row">' +
-            (c ? '<button type="button" data-t="pbg:pl_hi" data-i="' + i + '">👋 ' + (c === "new" ? T(["あいさつ（🧩+1 ⚔+" + p.pop + "）", "Say hi (🧩+1 ⚔+" + p.pop + ")", "打招呼（🧩+1 ⚔+" + p.pop + "）", "인사 (🧩+1 ⚔+" + p.pop + ")"]) : T(["あいさつ（⭐Lv↑）", "Say hi (⭐Lv↑)", "打招呼（⭐Lv↑）", "인사 (⭐Lv↑)"])) + '</button>' : '<span class="meta">✅ ' + T(["きょうは あいさつずみ", "Greeted today", "今天已问候", "오늘은 인사 완료"]) + '</span>') +
-            (met ? '<button type="button" class="button-secondary" data-t="pbg:pl_pt" data-i="' + i + '">' + (inP ? "✅ " : "➕ ") + T(["なかま", "Party", "伙伴", "동료"]) + '</button>' : "") +
-            (fav ? '<button type="button" class="button-secondary" data-t="pbg:pl_with" data-i="' + i + '">🎮 ' + T(["いっしょに あそぶ", "Play together", "一起玩", "같이 놀기"]) + '</button>' : "") + '</div>';
+            (c ? '<button type="button" data-t="pbg:pl_hi" data-i="' + i + '">👋 ' + (c === "new" ? T(["あいさつ（🧩+1 ⚔+" + p.pop + "）", "Say hi (🧩+1 ⚔+" + p.pop + ")", "打招呼（🧩+1 ⚔+" + p.pop + "）", "인사 (🧩+1 ⚔+" + p.pop + ")"]) : T(["あいさつ（⭐Lv↑）", "Say hi (⭐Lv↑)", "打招呼（⭐Lv↑）", "인사 (⭐Lv↑)"])) + '</button>' : '<span class="meta">✅ ' + T(["今日はあいさつ済み", "Greeted today", "今天已问候", "오늘은 인사 완료"]) + '</span>') +
+            (met ? '<button type="button" class="button-secondary" data-t="pbg:pl_pt" data-i="' + i + '">' + (inP ? "✅ " : "➕ ") + T(["仲間", "Party", "伙伴", "동료"]) + '</button>' : "") +
+            (fav ? '<button type="button" class="button-secondary" data-t="pbg:pl_with" data-i="' + i + '">🎮 ' + T(["いっしょに遊ぶ", "Play together", "一起玩", "같이 놀기"]) + '</button>' : "") + '</div>';
     }
     function cardReal(w){
         const c = w.real, gr = (typeof PB_GREET !== "undefined" && PB_GREET[c.greeting_id]) || "", mo = (typeof PB_MOOD !== "undefined" && PB_MOOD[c.mood_id]) || ["🙂", ""];
-        return '<div class="pbg-npc" style="--h:' + w.hue + '"><span class="pbg-av">👤</span><span><b>' + esc(w.name) + '</b>' + (c.friend ? " 🤝" : "") + '<small>' + mo[0] + " " + esc(mo[1]) + " ／ " + (c.count || 1) + T(["回 すれちがい", " meetings", "次擦肩", "번 만남"]) + '</small></span></div>' +
+        return '<div class="pbg-npc" style="--h:' + w.hue + '"><span class="pbg-av">👤</span><span><b>' + esc(w.name) + '</b>' + (c.friend ? " 🤝" : "") + '<small>' + mo[0] + " " + esc(mo[1]) + " ／ " + (c.count || 1) + T(["回すれ違い", " meetings", "次擦肩", "번 만남"]) + '</small></span></div>' +
             (gr ? '<div class="pbg-msg" style="min-height:0">「' + esc(gr) + '」</div>' : "") +
             '<div class="pbg-row"><button type="button" data-t="pb:chat" data-id="' + esc(c.id) + '">💬 ' + T(["チャット", "Chat", "聊天", "채팅"]) + '</button><button type="button" class="button-secondary" data-t="pb:prof" data-id="' + esc(c.id) + '">👤 ' + T(["プロフィール", "Profile", "资料", "프로필"]) + '</button></div>';
     }
@@ -215,13 +218,13 @@
             sk = SKIN.map((c, k) => '<button type="button" class="plz-sw' + (z.me.skin === k ? " on" : "") + '" style="background:' + c + '" data-t="pbg:pl_skin" data-k="' + k + '" aria-label="skin"></button>').join(""),
             hats = HATN.map((n, k) => '<button type="button" class="button-secondary' + (z.me.hat === k ? " on" : "") + '" data-t="pbg:pl_hat" data-k="' + k + '"' + (hatOpen(k) ? "" : " disabled") + '>' + (hatOpen(k) ? "" : "🔒 ") + esc(T(n)) + '</button>').join("");
         const next = HATN.findIndex((_, k) => !hatOpen(k));
-        return '<b>' + T(["あなたの すがた", "Your look", "你的外观", "나의 모습"]) + '</b><div>' + sw + '</div><div>' + sk + '</div><div class="plz-hats">' + hats + '</div>' +
-            '<div class="meta">' + (next >= 0 ? T(["ぼうしは あそぶほど ふえます（つぎ：" + (next * 3 - progress()) + "ポイント）", "Hats unlock as you play (next: " + (next * 3 - progress()) + " pts)", "玩得越多帽子越多（下一个：" + (next * 3 - progress()) + "分）", "놀수록 모자가 늘어요 (다음: " + (next * 3 - progress()) + "점)"]) : T(["ぼうし ぜんぶ そろいました！", "All hats unlocked!", "帽子全部解锁！", "모자를 모두 모았어요!"])) + '</div>';
+        return '<b>' + T(["あなたの姿", "Your look", "你的外观", "나의 모습"]) + '</b><div>' + sw + '</div><div>' + sk + '</div><div class="plz-hats">' + hats + '</div>' +
+            '<div class="meta">' + (next >= 0 ? T(["帽子は遊ぶほど増えます（次：" + (next * 3 - progress()) + "ポイント）", "Hats unlock as you play (next: " + (next * 3 - progress()) + " pts)", "玩得越多帽子越多（下一个：" + (next * 3 - progress()) + "分）", "놀수록 모자가 늘어요 (다음: " + (next * 3 - progress()) + "점)"]) : T(["帽子全部揃いました！", "All hats unlocked!", "帽子全部解锁！", "모자를 모두 모았어요!"])) + '</div>';
     }
     function cardHint(){
         const z = Z();
-        if(!z.intro){ z.intro = 1; PBG.save(); return '<b>' + T(["ようこそ、ひろばへ！", "Welcome to the square!", "欢迎来到广场！", "광장에 오신 걸 환영해요!"]) + '</b><br>' + T(["① ゲートから 人が あるいて 来ます。 すれちがった 人です。", "① People walk in through the gate. They are the folks you passed.", "① 路过的人会从大门走进来。", "① 스쳐 지나간 사람들이 문으로 걸어와요."]) + "<br>" + T(["② 人を さわると 「あいさつ」できます。", "② Tap someone to say hi.", "② 点一下对方就能打招呼。", "② 사람을 누르면 인사할 수 있어요."]) + "<br>" + T(["③ 下の ゲームを えらぶと、みんなで 出口へ しゅっぱつ！", "③ Pick a game below and your group heads for the gate!", "③ 选下面的游戏，大家一起出发！", "③ 아래 게임을 고르면 모두 출구로 출발해요!"]); }
-        return T(["人や 自分を さわってみよう。 ゆかを さわると あなたが あるきます。", "Tap a person or yourself. Tap the ground to walk there.", "点一下人或自己吧。点地面就能走过去。", "사람이나 나를 눌러 보세요. 바닥을 누르면 걸어가요."]);
+        if(!z.intro){ z.intro = 1; PBG.save(); return '<b>' + T(["ようこそ、広場へ！", "Welcome to the square!", "欢迎来到广场！", "광장에 오신 걸 환영해요!"]) + '</b><br>' + T(["① ゲートから人が歩いて来ます。すれ違った人です。", "① People walk in through the gate. They are the folks you passed.", "① 路过的人会从大门走进来。", "① 스쳐 지나간 사람들이 문으로 걸어와요."]) + "<br>" + T(["② 人を触ると「あいさつ」できます。", "② Tap someone to say hi.", "② 点一下对方就能打招呼。", "② 사람을 누르면 인사할 수 있어요."]) + "<br>" + T(["③ 下のゲームを選ぶと、みんなで出口へ出発！", "③ Pick a game below and your group heads for the gate!", "③ 选下面的游戏，大家一起出发！", "③ 아래 게임을 고르면 모두 출구로 출발해요!"]); }
+        return T(["人や自分を触ってみよう。床を触るとあなたが歩きます。", "Tap a person or yourself. Tap the ground to walk there.", "点一下人或自己吧。点地面就能走过去。", "사람이나 나를 눌러 보세요. 바닥을 누르면 걸어가요."]);
     }
     function showCard(html){ const e = document.getElementById("plzCard"); if(e) e.innerHTML = html; }
     function select(k){
@@ -233,7 +236,7 @@
     function hud(){
         const a = document.getElementById("plzN"), b = document.getElementById("plzSub"), z = Z();
         if(a) a.textContent = num(P ? P.shown : totalN());
-        if(b){ b.innerHTML = T(["きょう", "Today", "今天", "오늘"]) + " <b>" + (z.day === PBG.dayNo() ? z.dn : 0) + "</b>　NPC <b>" + num(z.n) + "</b>　" + T(["ほんもの", "Real", "真人", "실제"]) + " <b>" + num(realN()) + "</b>" + (typeof pbLevel === "function" ? "<br>🏘 " + esc(pbLevel(totalN())) : ""); }
+        if(b){ b.innerHTML = T(["今日", "Today", "今天", "오늘"]) + " <b>" + (z.day === PBG.dayNo() ? z.dn : 0) + "</b>　NPC <b>" + num(z.n) + "</b>　" + T(["本物", "Real", "真人", "실제"]) + " <b>" + num(realN()) + "</b>" + (typeof pbLevel === "function" ? "<br>🏘 " + esc(pbLevel(totalN())) : ""); }
         const ch = document.getElementById("plzChips"); if(ch && P){ const h = chipsHtml(); if(ch.__h !== h){ ch.__h = h; ch.innerHTML = h; } }
     }
     function banner(text, ms){ const e = document.getElementById("plzBan"); if(!e) return; e.textContent = text; e.hidden = false; clearTimeout(P && P.banT); if(P) P.banT = setTimeout(() => { e.hidden = true; }, ms || 5000); }
@@ -283,12 +286,12 @@
         if(P.tap && P.tap.until > t){ c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.6; c.beginPath(); c.ellipse(P.tap.x, P.tap.y, 8 + (P.tap.until - t) * 6, 3 + (P.tap.until - t) * 2, 0, 0, 6.283); c.stroke(); }
     }
     function arrive(o){
-        if(o.real){ const w = mkReal(o.real); spawnAtGate(w, w.name + T([" さんが ついた！", " arrived!", "到了！", " 도착!"])); P.shown++; }
-        else{ const w = mkNpc(o.i); spawnAtGate(w, w.name + T([" さんが ついた！", " arrived!", "到了！", " 도착!"])); P.shown++; }
+        if(o.real){ const w = mkReal(o.real); spawnAtGate(w, w.name + T([" さんが着いた！", " arrived!", "到了！", " 도착!"])); P.shown++; }
+        else{ const w = mkNpc(o.i); spawnAtGate(w, w.name + T([" さんが着いた！", " arrived!", "到了！", " 도착!"])); P.shown++; }
         hud(); if(P.ws.length > 26){ const old = P.ws.find((w) => !w.me && !w.follow && w.key !== P.sel); if(old) P.ws.splice(P.ws.indexOf(old), 1); }
         if(reduce()) draw();
     }
-    function giftBanner(gifts){ const m = gifts[gifts.length - 1]; banner("🎉 " + T([num(m) + "人と すれちがい！ ごほうび 🧩+" + gifts.length * 3, "Passed " + num(m) + " people! Reward 🧩+" + gifts.length * 3, "已与" + num(m) + "人擦肩！奖励 🧩+" + gifts.length * 3, num(m) + "명과 스침! 보상 🧩+" + gifts.length * 3]), 7000); }
+    function giftBanner(gifts){ const m = gifts[gifts.length - 1]; banner("🎉 " + T([num(m) + "人とすれ違い！ご褒美🧩+" + gifts.length * 3, "Passed " + num(m) + " people! Reward 🧩+" + gifts.length * 3, "已与" + num(m) + "人擦肩！奖励 🧩+" + gifts.length * 3, num(m) + "명과 스침! 보상 🧩+" + gifts.length * 3]), 7000); }
     function stopLoop(){ if(P){ cancelAnimationFrame(P.raf); clearTimeout(P.banT); clearTimeout(P.goT); P.raf = 0; } }
     function onTap(e){
         if(!P || P.go) return; const cv = e.currentTarget, r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
@@ -305,7 +308,7 @@
         if(P.go) return;
         P.go = {i, t0: P.t}; P.me.tx = DOOR.x - 8; P.me.ty = DOOR.y; P.me.sp = 66;
         P.ws.forEach((w) => { w.sel = false; }); P.me.bub = {text: "GO!", until: P.t + 3};
-        banner("🎮 " + short(T(g.n)) + T([" へ しゅっぱつ！", " — let's go!", " 出发！", " 출발!"]), 3200);
+        banner("🎮 " + short(T(g.n)) + T([" へ出発！", " — let's go!", " 出发！", " 출발!"]), 3200);
         document.querySelectorAll(".plz-tile").forEach((b) => { b.disabled = true; });
     }
     function goNow(){
@@ -338,15 +341,15 @@
         const ap = PBG.autoPass(), z = Z(), s = PBG.sv();
         PBG.plazaNew = 0; if(typeof pbPaintCard === "function") pbPaintCard();
         const total0 = totalN(), queued = ap.list.slice(-10);
-        PBG.sheet(PBG.head("🌳 " + T(["すれちがいタウン ひろば", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]), T(["すれちがった人が ひろばを あるきます。 人を さわって あいさつ！", "People you passed stroll the square. Tap them to say hi!", "擦肩而过的人会在广场漫步。点一下打招呼吧！", "스쳐 지나간 사람들이 광장을 걸어요. 눌러서 인사해요!"])) +
-            '<div class="plz-top"><div class="plz-n"><span id="plzN">0</span><small>' + T(["人と すれちがい", "people passed", "人擦肩", "명과 스침"]) + '</small></div><div class="plz-sub" id="plzSub"></div></div>' +
-            '<div class="plz-wrap"><canvas id="plzCv" width="' + W * DPR() + '" height="' + H * DPR() + '" role="img" aria-label="' + esc(T(["ひろばの ようす", "The square", "广场的样子", "광장의 모습"])) + '"></canvas><div class="plz-ban" id="plzBan" hidden></div></div>' +
+        PBG.sheet(PBG.head("🌳 " + T(["すれ違いタウン 広場", "Passing Town Square", "擦肩小镇广场", "스쳐가는 마을 광장"]), T(["すれ違った人が広場を歩きます。人を触ってあいさつ！", "People you passed stroll the square. Tap them to say hi!", "擦肩而过的人会在广场漫步。点一下打招呼吧！", "스쳐 지나간 사람들이 광장을 걸어요. 눌러서 인사해요!"])) +
+            '<div class="plz-top"><div class="plz-n"><span id="plzN">0</span><small>' + T(["人とすれ違い", "people passed", "人擦肩", "명과 스침"]) + '</small></div><div class="plz-sub" id="plzSub"></div></div>' +
+            '<div class="plz-wrap"><canvas id="plzCv" width="' + W * DPR() + '" height="' + H * DPR() + '" role="img" aria-label="' + esc(T(["広場の様子", "The square", "广场的样子", "광장의 모습"])) + '"></canvas><div class="plz-ban" id="plzBan" hidden></div></div>' +
             '<div class="plz-chips" id="plzChips"></div><div class="plz-card" id="plzCard"></div>' +
-            '<div class="meta" style="text-align:center">🎮 ' + T(["ゲームを えらぶと、みんなで 出口へ！", "Pick a game — your group heads out!", "选个游戏，大家一起出发！", "게임을 고르면 모두 출발!"]) + '</div>' +
+            '<div class="meta" style="text-align:center">🎮 ' + T(["ゲームを選ぶと、みんなで出口へ！", "Pick a game — your group heads out!", "选个游戏，大家一起出发！", "게임을 고르면 모두 출발!"]) + '</div>' +
             '<div class="plz-shelf" id="plzShelf">' + shelfHtml() + '</div>' +
-            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:pl_all">👋 ' + T(["みんなに あいさつ", "Greet everyone", "向大家打招呼", "모두에게 인사"]) + '</button><button type="button" class="button-secondary" data-t="pbg:menu">🎮 ' + T(["ゲームいちらん", "All games", "游戏列表", "게임 목록"]) + '</button><button type="button" class="button-secondary" data-t="pbg:npc">👥 NPC</button></div>' +
-            '<div class="row"><button type="button" class="button-secondary" data-t="pbt:town">🏘 ' + T(["町のようす", "Town", "小镇", "마을"]) + '</button><button type="button" class="button-secondary" data-t="pbt:mis">🎯 ' + T(["ミッション", "Missions", "任务", "미션"]) + '</button><button type="button" class="button-secondary" data-t="pb:home">📡 ' + T(["きろく・せってい", "Log & settings", "记录·设置", "기록·설정"]) + '</button><button type="button" class="button-secondary" data-pm="close">' + T(["閉じる", "Close", "关闭", "닫기"]) + '</button></div>' +
-            (typeof pb !== "undefined" && pb.avail !== true ? '<div class="meta">' + T(["※ ほんものの人との すれちがいは じゅんびちゅう（またはお試しアカウント）です。 NPCの ひろばは あそべます。", "Note: real-person passing is not available now (or this is a guest account). The NPC square still works.", "※ 与真人的擦肩暂不可用（或为试用账号）。NPC广场可正常游玩。", "※ 실제 사람과의 스침은 준비 중(또는 체험 계정)이에요. NPC 광장은 즐길 수 있어요."]) + '</div>' : ""));
+            '<div class="row"><button type="button" class="button-secondary" data-t="pbg:pl_all">👋 ' + T(["みんなにあいさつ", "Greet everyone", "向大家打招呼", "모두에게 인사"]) + '</button><button type="button" class="button-secondary" data-t="pbg:menu">🎮 ' + T(["ゲーム一覧", "All games", "游戏列表", "게임 목록"]) + '</button><button type="button" class="button-secondary" data-t="pbg:npc">👥 NPC</button></div>' +
+            '<div class="row"><button type="button" class="button-secondary" data-t="pbt:town">🏘 ' + T(["町の様子", "Town", "小镇", "마을"]) + '</button><button type="button" class="button-secondary" data-t="pbt:mis">🎯 ' + T(["ミッション", "Missions", "任务", "미션"]) + '</button><button type="button" class="button-secondary" data-t="pb:home">📡 ' + T(["記録・設定", "Log & settings", "记录·设置", "기록·설정"]) + '</button><button type="button" class="button-secondary" data-pm="close">' + T(["閉じる", "Close", "关闭", "닫기"]) + '</button></div>' +
+            (typeof pb !== "undefined" && pb.avail !== true ? '<div class="meta">' + T(["※ 本物の人とのすれ違いは準備中（またはお試しアカウント）です。NPCの広場は遊べます。", "Note: real-person passing is not available now (or this is a guest account). The NPC square still works.", "※ 与真人的擦肩暂不可用（或为试用账号）。NPC广场可正常游玩。", "※ 실제 사람과의 스침은 준비 중(또는 체험 계정)이에요. NPC 광장은 즐길 수 있어요."]) + '</div>' : ""));
         const cv = document.getElementById("plzCv"); if(!cv) return;
         const dpr = DPR(), stage = typeof pbtStage === "function" ? pbtStage(total0) : 0, me = mkMe();
         P = {cv, c: cv.getContext("2d"), dpr, ws: [me], me, q: [], t: 0, last: performance.now(), nextArrive: 1.2, nextSync: 20, shown: total0 - queued.length, stage, bgKey: "", sel: null, go: null, tap: null, banT: 0};
@@ -377,6 +380,7 @@
     PBG.onReal = (list) => { if(P && document.getElementById("plzCv")) (list || []).forEach((c) => { if(!P.ws.find((w) => w.key === "r" + c.id)) P.q.push({real: c}); }); };
 
     // ---------- ボタン ----------
+    A.pl_gmore = () => { PBG.gmore = !PBG.gmore; const e = document.getElementById("plzShelf"); if(e) e.innerHTML = shelfHtml(); };
     A.pl_more = () => { if(!P) return; P.more = !P.more; hud(); };
     A.pl_sel = (n, d) => { select(d.k); if(P && reduce()) draw(); };
     A.pl_hi = (n, d) => {
@@ -386,7 +390,7 @@
         const w = find("n" + i); if(w){ w.bub = {text: got ? "👋 " + T(["ありがとう！", "Thanks!", "谢谢！", "고마워!"]) : "👋", until: P.t + 2}; w.spark = reduce() ? 0 : 1; select(w.key); }
         hud();
     };
-    A.pl_pt = (n, d) => { const s = PBG.sv(), i = +d.i, p = s.party || (s.party = []), at = p.indexOf(i); if(at >= 0) p.splice(at, 1); else if(p.length < MAXP) p.push(i); else PBG.toast(T(["なかまは 12人まで", "Up to 12 party members", "伙伴最多12人", "동료는 최대 12명"])); PBG.save(); if(P){ setFollowers(); select("n" + i); } };
+    A.pl_pt = (n, d) => { const s = PBG.sv(), i = +d.i, p = s.party || (s.party = []), at = p.indexOf(i); if(at >= 0) p.splice(at, 1); else if(p.length < MAXP) p.push(i); else PBG.toast(T(["仲間は12人まで", "Up to 12 party members", "伙伴最多12人", "동료는 최대 12명"])); PBG.save(); if(P){ setFollowers(); select("n" + i); } };
     A.pl_with = (n, d) => {
         const s = PBG.sv(), i = +d.i, p = PBG.npc(i); joinParty(i); PBG.save();
         if(P){ setFollowers(); const w = find("n" + i); if(w){ w.x = P.me.x - 12; w.y = P.me.y; } }
@@ -395,7 +399,7 @@
     A.pl_go = (n, d) => goGame(+d.i);
     A.pl_all = () => {
         if(!P) return; let a = 0, b = 0; P.ws.forEach((w) => { if(w.npc){ const k = PBG.meet(w.id); if(k === "new") a++; else if(k === "again") b++; if(k || PBG.sv().met[w.id]) joinParty(w.id); if(k){ w.bub = {text: "👋", until: P.t + 2}; w.spark = reduce() ? 0 : 1; } } });
-        PBG.toast(a + b ? "👋 " + T([a + "人と はじめまして！ ⭐" + b + "人 Lv↑", a + " new, " + b + " level-ups!", "新朋友" + a + "人，升级" + b + "人！", "새 친구 " + a + "명, 레벨업 " + b + "명!"]) : T(["きょうは みんな あいさつずみ！", "Everyone's greeted today!", "今天都问候过了！", "오늘은 모두 인사 완료!"])); PBG.save(); setFollowers(); hud(); if(P.sel) select(P.sel);
+        PBG.toast(a + b ? "👋 " + T([a + "人とはじめまして！⭐" + b + "人 Lv↑", a + " new, " + b + " level-ups!", "新朋友" + a + "人，升级" + b + "人！", "새 친구 " + a + "명, 레벨업 " + b + "명!"]) : T(["今日はみんなあいさつ済み！", "Everyone's greeted today!", "今天都问候过了！", "오늘은 모두 인사 완료!"])); PBG.save(); setFollowers(); hud(); if(P.sel) select(P.sel);
     };
     A.pl_col = (n, d) => { const z = Z(); z.me.hue = +d.h; PBG.save(); setMeLook(); select("me"); };
     A.pl_skin = (n, d) => { const z = Z(); z.me.skin = +d.k; PBG.save(); setMeLook(); select("me"); };

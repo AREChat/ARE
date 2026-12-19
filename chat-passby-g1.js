@@ -31,7 +31,7 @@
             const say = (t) => { msg.innerHTML = t; };
             const story = () => {
                 cmds.innerHTML = ""; paint();
-                if(page < S.story.length){ say("📖 " + c.esc(S.story[page])); cmds.append(btn(T(["つぎへ ▶", "Next ▶", "继续 ▶", "다음 ▶"]), () => { page++; story(); })); return; }
+                if(page < S.story.length){ say("📖 " + c.esc(S.story[page])); cmds.append(btn(T(["次へ ▶", "Next ▶", "继续 ▶", "다음 ▶"]), () => { page++; story(); })); return; }
                 battle();
             };
             const enemyTurn = () => {
@@ -40,12 +40,12 @@
                 hp -= d; say(msg.innerHTML + "<br>💥 " + c.esc(ts(S.e)) + ": -" + d + " HP"); paint();
                 if(hp <= 0) return lose(); cmds.querySelectorAll("button").forEach((b) => b.disabled = false);
             };
-            const win = () => { over = true; say("🎉 " + c.esc(ts(S.e)) + T([" を かいけつ！ じけん かいけつ！", " is caught! Case closed!", " 被抓住了！案件解决！", " 검거! 사건 해결!"])); cmds.innerHTML = ""; cmds.append(btn(T(["おわる", "Finish", "结束", "끝내기"]), () => c.end(true, hp * 10 + c.stage * 50))); };
-            const lose = () => { over = true; say("💦 " + T(["ヒーローは たおれて しまった…", "Hero fell…", "英雄倒下了……", "히어로가 쓰러졌다…"])); cmds.innerHTML = ""; cmds.append(btn(T(["おわる", "Finish", "结束", "끝내기"]), () => c.end(false))); };
+            const win = () => { over = true; say("🎉 " + c.esc(ts(S.e)) + T([" を解決！事件解決！", " is caught! Case closed!", " 被抓住了！案件解决！", " 검거! 사건 해결!"])); cmds.innerHTML = ""; cmds.append(btn(T(["終わる", "Finish", "结束", "끝내기"]), () => c.end(true, hp * 10 + c.stage * 50))); };
+            const lose = () => { over = true; say("💦 " + T(["ヒーローは倒れてしまった…", "Hero fell…", "英雄倒下了……", "히어로가 쓰러졌다…"])); cmds.innerHTML = ""; cmds.append(btn(T(["終わる", "Finish", "结束", "끝내기"]), () => c.end(false))); };
             const act = (k) => {
                 if(over) return; cmds.querySelectorAll("button").forEach((b) => b.disabled = true);
-                if(k === "atk"){ const d = 5 + Math.floor(c.rng() * 5) + pw; ehp -= d; say("⚔ " + T(["ヒーローの こうげき！ ", "Hero attacks! ", "英雄攻击！", "히어로의 공격! "]) + d + " " + T(["ダメージ", "damage", "伤害", "데미지"])); }
-                else if(k === "grd"){ guard = true; say("🛡 " + T(["みを まもった", "Guarding", "防御", "방어"])); }
+                if(k === "atk"){ const d = 5 + Math.floor(c.rng() * 5) + pw; ehp -= d; say("⚔ " + T(["ヒーローの攻撃！ ", "Hero attacks! ", "英雄攻击！", "히어로의 공격! "]) + d + " " + T(["ダメージ", "damage", "伤害", "데미지"])); }
+                else if(k === "grd"){ guard = true; say("🛡 " + T(["身を守った", "Guarding", "防御", "방어"])); }
                 else if(k === "deduce"){ deduce(); return; }
                 paint(); wait(enemyTurn);
             };
@@ -54,12 +54,12 @@
                 cmds.innerHTML = ""; say("🔍 " + c.esc(ts(S.q)));
                 S.c.forEach((cc, i) => cmds.append(btn(c.esc(ts(cc)), () => {
                     cmds.innerHTML = "";
-                    if(i === S.a){ const d = 14 + c.stage * 2 + pw; ehp -= d; say("💡 " + T(["せいかい！ あいての うそを みやぶった！ ", "Correct! You saw through the lie! ", "正确！识破了谎言！", "정답! 거짓말을 꿰뚫어 봤다! "]) + d); paint(); if(ehp <= 0) return win(); wait(() => { enemyTurn(); rebuild(); }); }
-                    else{ say("💧 " + T(["ちがった…", "Wrong…", "不对……", "틀렸다…"])); paint(); wait(() => { enemyTurn(); rebuild(); }); }
+                    if(i === S.a){ const d = 14 + c.stage * 2 + pw; ehp -= d; say("💡 " + T(["正解！相手のうそを見破った！ ", "Correct! You saw through the lie! ", "正确！识破了谎言！", "정답! 거짓말을 꿰뚫어 봤다! "]) + d); paint(); if(ehp <= 0) return win(); wait(() => { enemyTurn(); rebuild(); }); }
+                    else{ say("💧 " + T(["違った…", "Wrong…", "不对……", "틀렸다…"])); paint(); wait(() => { enemyTurn(); rebuild(); }); }
                 })));
             };
-            const rebuild = () => { if(over) return; cmds.innerHTML = ""; cmds.append(btn("⚔ " + T(["たたかう", "Fight", "战斗", "싸우기"]), () => act("atk")), btn("🔍 " + T(["すいり", "Deduce", "推理", "추리"]), () => act("deduce")), btn("🛡 " + T(["ぼうぎょ", "Guard", "防御", "방어"]), () => act("grd"))); };
-            const battle = () => { say("⚔ " + c.esc(ts(S.e)) + T([" が あらわれた！", " appears!", " 出现了！", " 이(가) 나타났다!"])); rebuild(); paint(); };
+            const rebuild = () => { if(over) return; cmds.innerHTML = ""; cmds.append(btn("⚔ " + T(["戦う", "Fight", "战斗", "싸우기"]), () => act("atk")), btn("🔍 " + T(["推理", "Deduce", "推理", "추리"]), () => act("deduce")), btn("🛡 " + T(["防御", "Guard", "防御", "방어"]), () => act("grd"))); };
+            const battle = () => { say("⚔ " + c.esc(ts(S.e)) + T([" が現れた！", " appears!", " 出现了！", " 이(가) 나타났다!"])); rebuild(); paint(); };
             story();
         }});
 
@@ -84,7 +84,7 @@
             rows.forEach((q, y) => { wrap.appendChild(el("div", "text-align:right;padding-right:4px;display:flex;align-items:center;justify-content:flex-end", q.join(" "))); for(let x = 0; x < n; x++){ const b = el("button", "height:" + cell + "px;border-radius:4px;font:inherit;padding:0"); b.type = "button"; b.addEventListener("click", () => { st[y][x] = (st[y][x] + 1) % 3; paint(); check(); }); wrap.appendChild(b); cells.push(b); } });
             const paint = () => { cells.forEach((b, i) => { const v = st[(i / n) | 0][i % n]; b.textContent = v === 2 ? "×" : ""; b.style.background = v === 1 ? "#ffd166" : "rgba(255,255,255,.12)"; }); };
             const check = () => { const sol = st.map((r) => r.map((v) => v === 1 ? "1" : "0").join("")); if(rows.every((q, y) => clue(sol[y]).join() === q.join()) && cols.every((q, x) => clue(sol.map((r) => r[x]).join("")).join() === q.join())){ const sec = Math.round((Date.now() - t0) / 1000); c.end(true, Math.max(10, 1000 - sec * 5 + c.stage * 20)); } };
-            paint(); c.hud(c.T(["ぬって みよう", "Fill it in", "开始涂色", "칠해 보세요"]), n + "×" + n);
+            paint(); c.hud(c.T(["塗ってみよう", "Fill it in", "开始涂色", "칠해 보세요"]), n + "×" + n);
         }});
 
     // ---- 下の4つは あたらしい ほんたい（chat-passby-kassen / legend / piece / maze .js）が この じゅんばんに はいる ばしょ ----
