@@ -32,8 +32,8 @@
             let nw = news();
             const paint = () => {
                 c.hud(c.T(["日", "Day", "第", "일"]) + " " + day + "/" + D, "💰 " + Math.round(worth()) + " / " + target); msg.innerHTML = nw; box.innerHTML = "";
-                CO.forEach((co, i) => { const r = el("div", "display:flex;gap:6px;align-items:center;justify-content:space-between;margin:4px 0"); r.innerHTML = "<span style='flex:1'>" + c.esc(c.T(co)) + "<br><small>¥" + Math.round(price[i]) + "　×" + own[i] + "</small></span>"; r.appendChild(btn(c.T(["かう", "Buy", "买", "사기"]), () => { if(cash >= price[i]){ cash -= price[i]; own[i]++; paint(); } })); r.appendChild(btn(c.T(["うる", "Sell", "卖", "팔기"]), () => { if(own[i] > 0){ cash += price[i]; own[i]--; paint(); } })); box.appendChild(r); });
-                box.appendChild(btn(c.T(["つぎの日 ▶", "Next day ▶", "下一天 ▶", "다음 날 ▶"]), () => {
+                CO.forEach((co, i) => { const r = el("div", "display:flex;gap:6px;align-items:center;justify-content:space-between;margin:4px 0"); r.innerHTML = "<span style='flex:1'>" + c.esc(c.T(co)) + "<br><small>¥" + Math.round(price[i]) + "　×" + own[i] + "</small></span>"; r.appendChild(btn(c.T(["買う", "Buy", "买", "사기"]), () => { if(cash >= price[i]){ cash -= price[i]; own[i]++; paint(); } })); r.appendChild(btn(c.T(["売る", "Sell", "卖", "팔기"]), () => { if(own[i] > 0){ cash += price[i]; own[i]--; paint(); } })); box.appendChild(r); });
+                box.appendChild(btn(c.T(["次の日 ▶", "Next day ▶", "下一天 ▶", "다음 날 ▶"]), () => {
                     day++; for(let i = 0; i < 4; i++){ const ch = (c.rng() - .5) * .14 + tr[i] * .1; price[i] = Math.max(10, price[i] * (1 + ch)); }
                     if(day >= D){ c.end(worth() >= target, Math.round(worth())); return; } nw = news(); paint();
                 }, "margin-top:8px;padding:10px 18px;font:inherit;border-radius:10px"));
@@ -48,7 +48,7 @@
         start(c){
             const W = 360, H = 300, cv = c.canvas(W, H), g = cv.getContext("2d"), need = 3 + Math.floor(c.stage * .8) + c.stage % 2; let tl = 40 + c.stage * 2, caught = 0, ph = 0, zw = Math.max(26, 90 - c.stage * 7), zx = 150, sp = 1.4 + c.stage * .22, msg = "", mt = 0, bite = 0;
             const FISH = ["🐟", "🐠", "🐡", "🐙", "🐚", "🥾"];
-            const hit = () => { const x = 20 + (Math.sin(ph) * .5 + .5) * (W - 40); if(x > zx && x < zx + zw){ caught++; msg = FISH[Math.floor(c.rng() * FISH.length)] + " ゲット！"; zx = 30 + c.rng() * (W - 60 - zw); if(caught >= need) c.end(true, caught * 100 + Math.round(tl) * 5); } else { msg = c.T(["にげられた…", "It got away…", "跑掉了……", "놓쳤다…"]); tl -= 2; } mt = 1; };
+            const hit = () => { const x = 20 + (Math.sin(ph) * .5 + .5) * (W - 40); if(x > zx && x < zx + zw){ caught++; msg = FISH[Math.floor(c.rng() * FISH.length)] + " ゲット！"; zx = 30 + c.rng() * (W - 60 - zw); if(caught >= need) c.end(true, caught * 100 + Math.round(tl) * 5); } else { msg = c.T(["逃げられた…", "It got away…", "跑掉了……", "놓쳤다…"]); tl -= 2; } mt = 1; };
             c.press = (k) => { if(k === " " || k === "Enter") hit(); }; c.on(cv, "pointerdown", hit);
             c.loop((dt) => {
                 tl -= dt; ph += dt * sp * 3; bite += dt;
