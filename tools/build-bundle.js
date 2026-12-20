@@ -78,12 +78,33 @@ if (!sources.length) { console.error("chat-bundle-sources.txt が空です。");
     try { new (require("vm").Script)(chunks.map((c) => c.code).join("\n"), { filename: "chat.bundle(all)" }); }
     catch (e) { console.error("chat.bundle の構文エラー(全部をつなげたとき): " + e.message); process.exit(1); }
 
+    // ---- 早く読む 同期 JS（head の 6本）を 1本の chat.early.js に ----
+    const earlyList = path.join(__dirname, "chat-early-sources.txt");
+    const early = { name: "chat.early.js", code: "", hash: "" };
+    if (fs.existsSync(earlyList)) {
+        const es = fs.readFileSync(earlyList, "utf8").split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith("#"));
+        const eparts = es.map((rel) => {
+            const code = fs.readFileSync(path.join(root, rel), "utf8");
+            try { new (require("vm").Script)(code, { filename: rel }); } catch (e) { console.error("構文エラー: " + rel + " : " + e.message); process.exit(1); }
+            return "/* ---- " + rel + " ---- */\n" + code.replace(/\s+$/, "") + "\n;";
+        });
+        const er = await terser.minify(eparts.join("\n"), { compress: { toplevel: false, passes: 1 }, mangle: { toplevel: false }, format: { comments: false, ascii_only: false, beautify: false } });
+        if (er.error) { console.error("terser エラー(chat.early.js): " + er.error.message); process.exit(1); }
+        early.code = er.code + "\n";
+        try { new (require("vm").Script)(early.code, { filename: "chat.early.js" }); } catch (e) { console.error("chat.early.js の構文エラー: " + e.message); process.exit(1); }
+        early.hash = crypto.createHash("sha1").update(early.code).digest("hex").slice(0, 10);
+    }
     const hash = crypto.createHash("sha1").update(chunks.map((c) => c.hash).join("")).digest("hex").slice(0, 10);
     const html = fs.readFileSync(htmlFile, "utf8");
     const tag = chunks.map((c) => '<script defer src="./' + c.name + '?v=' + c.hash + '"></script>').join("");
     const re = /(?:<script defer src="\.\/chat\.bundle(?:-\d+)?\.js\?v=[0-9a-f]+"><\/script>)+/;
     if (!re.test(html)) { console.error("chat.html に chat.bundle.js の <script> がありません。"); process.exit(2); }
     let newHtml = html.replace(re, tag);
+    const earlyRe = /<script src="\.\/chat\.early\.js\?v=[0-9a-f]+"><\/script>/;
+    if (early.code) {
+        if (!earlyRe.test(newHtml)) { console.error("chat.html に chat.early.js の <script> がありません。"); process.exit(2); }
+        newHtml = newHtml.replace(earlyRe, '<script src="./chat.early.js?v=' + early.hash + '"></script>');
+    }
 
     // chat.css も同じしくみで ?v= を付ける。これが無いと、sw.js の「控え先・裏で更新」により
     // 直した CSS が 1回の更新（リロード）では反映されず、もう一度 更新しないと効かないことがある
@@ -98,7 +119,7 @@ if (!sources.length) { console.error("chat-bundle-sources.txt が空です。");
 
     const existing = fs.readdirSync(root).filter((f) => /^chat\.bundle(-\d+)?\.js$/.test(f));
     if (checkOnly) {
-        const bad = chunks.some((c) => { const f = path.join(root, c.name); return !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c.code; })
+        const bad = (early.code && (!fs.existsSync(path.join(root, early.name)) || fs.readFileSync(path.join(root, early.name), "utf8") !== early.code)) || chunks.some((c) => { const f = path.join(root, c.name); return !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c.code; })
             || existing.some((f) => !chunks.find((c) => c.name === f)) || newHtml !== html;
         if (bad) {
             console.error("chat.bundle*.js／chat.css または chat.html の ?v= が古いです。  node tools/build-bundle.js  を実行して、できたファイルをコミットしてください。");
@@ -108,6 +129,7 @@ if (!sources.length) { console.error("chat-bundle-sources.txt が空です。");
         return;
     }
     chunks.forEach((c) => fs.writeFileSync(path.join(root, c.name), c.code));
+    if (early.code) fs.writeFileSync(path.join(root, early.name), early.code);
     existing.filter((f) => !chunks.find((c) => c.name === f)).forEach((f) => fs.unlinkSync(path.join(root, f)));   // 本数が減ったときの古い分を消す
     fs.writeFileSync(htmlFile, newHtml);
     console.log("chat.bundle を作りました: " + sources.length + " ファイル → " + chunks.length + " 本（" + chunks.map((c) => Math.round(c.code.length / 1024) + "KB").join(" / ") + "）, v=" + hash + (cssHash ? " / chat.css v=" + cssHash : ""));
