@@ -11,6 +11,7 @@
     function vis(e){ if(e.disabled || e.hidden) return false; var r = e.getBoundingClientRect(); if(r.width < 6 || r.height < 6) return false;
         if(r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
         var cs = getComputedStyle(e); if(cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return false;
+        if(e.hasAttribute("data-pad-force")) return true;   // かさなって ならぶ もの（大富豪の 手札など）は 上に かぶさっていても えらべる
         var m = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!m && (m === e || e.contains(m) || m.contains(e)); }
     function list(){ return Array.prototype.filter.call(document.querySelectorAll(SEL), vis); }
     function setCur(e){ if(cur) cur.classList.remove("are-pad-focus"); cur = e; if(e){ e.classList.add("are-pad-focus"); try{ e.scrollIntoView({block: "nearest", inline: "nearest"}); }catch(_e){} } }
