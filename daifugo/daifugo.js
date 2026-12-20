@@ -134,6 +134,7 @@
         const d = document.createElement("div");
         d.className = "card" + (c.j ? " jk" : (REDS[c.s] ? " red" : "")) + (cls ? " " + cls : "");
         d.dataset.id = c.id;
+        d.setAttribute("role", "button"); d.setAttribute("data-pad-force", ""); d.setAttribute("aria-label", c.j ? "ジョーカー" : (SUITS[c.s] + RL[c.r]));
         d.innerHTML = c.j ? '<span>JK</span><span class="big">🃏</span>' : '<span>' + RL[c.r] + '</span><span class="big">' + SUITS[c.s] + '</span>';
         return d;
     }
