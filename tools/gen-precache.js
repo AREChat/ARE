@@ -18,7 +18,6 @@ const shell = [], image = [], audio = [], size = {};
 // （更新のたびに みんなの端末が 裏で取り直す量を へらして、読み込みを 軽くする）。html が直接読んでいるもの（system.js など）は残す。
 try{
   const bundled = new Set(fs.readFileSync("tools/chat-bundle-sources.txt", "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && l[0] !== "#"));
-  bundled.add("chat.js");   // 古い一枚岩の chat.js（どの html も読んでいない）
   const used = new Set();
   for(const f of shell) if(/\.html$/i.test(f)){
     const t = fs.readFileSync(f, "utf8"), re = /<script[^>]+src=["']([^"'?#]+)/gi; let m;
