@@ -1,0 +1,10 @@
+# chat.html の <head> で、いちばん はじめに 同期で よみこむ JS（上から下の順に 実行）。 tools/build-bundle.js が 1本の chat.early.js に まとめる
+#   ・6本 → 1本：画面を ひょうじする まえの 待ち（リクエスト）を 5回 へらす
+#   ・ほかの html は これらの もとの ファイルを そのまま つかうので、もとの ファイルは 消さない
+#   ・どれも "use strict"。i18n.js は document.currentScript.src から 辞書の場所を きめるので、chat.early.js は ルートに おく
+shared/are-fnkey.js
+shared/are-say.js
+i18n.js
+guard.js
+install-capture.js
+chat-lock-early.js
