@@ -1481,7 +1481,7 @@ async function uploadAndSend(file,kind,originalBytes,nthLabel,scheduleWhen,opts)
         const sendMime = baseMime.indexOf("text/") === 0 && textUtf8Files.has(file) ? baseMime + ";charset=utf-8" : baseMime;
         const sendBody = file.type === sendMime ? file : file.slice(0,file.size,sendMime);
         const plainUpload = () => client.storage.from(STORAGE_BUCKET).upload(objectPath,sendBody,{
-            cacheControl:"3600",
+            cacheControl:"31536000",   // 保存先の名前は毎回ちがう（UUID）ので、長く控えてよい
             contentType:sendMime,
             upsert:false
         });
