@@ -12,8 +12,11 @@ function initAlbum(){
         if(!["IMG", "AUDIO", "VIDEO"].includes(node.tagName)) return;
         node.dataset.retried = "1";
         try{
-            const result = await requireClient().storage.from(STORAGE_BUCKET).createSignedUrl(node.dataset.path, 3600);
-            if(result.data && result.data.signedUrl) node.src = result.data.signedUrl;
+            const result = await requireClient().storage.from(STORAGE_BUCKET).createSignedUrl(node.dataset.path, SGN_TTL);
+            if(result.data && result.data.signedUrl){
+                node.src = result.data.signedUrl;
+                const store = sgnStore(); store[STORAGE_BUCKET + "|" + node.dataset.path] = {u:result.data.signedUrl, e:Date.now() + SGN_TTL * 1000 - 60000}; sgnSave();
+            }
         }catch(_e){}
     }, true);
 }
@@ -51,8 +54,7 @@ async function openAlbum(roomId){
     const fresh = new Map();
     if(paths.length){
         try{
-            const signed = await client.storage.from(STORAGE_BUCKET).createSignedUrls(paths, 3600);
-            (signed.data || []).forEach((s) => { if(s.signedUrl) fresh.set(s.path, s.signedUrl); });
+            (await signedUrlsCached(STORAGE_BUCKET, paths)).forEach((url, path) => fresh.set(path, url));
         }catch(_e){}
     }
     feat.album.items = entries.map((x) => ({
