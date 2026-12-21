@@ -46,7 +46,7 @@
             <h2 id="loginGreeting">おかえりなさい</h2>
             <p class="muted">ログインして会話を始めましょう。</p>
 
-            <!-- パスキー（指紋・顔・端末のロック解除）で入る：サーバー側のスイッチが入っていて、この端末が対応しているときだけ出ます（login-passkey.js） -->
+            <!-- パスキー（指紋・顔・端末のロック解除）で入る：この端末でパスキーを登録したことがあり、サーバー側のスイッチが入っていて、この端末が対応しているときだけ出ます（login-passkey.js） -->
             <div id="passkeyBox" hidden style="margin:0 0 14px">
                 <button id="passkeyLogin" class="primary-button" type="button" style="width:100%">🔐 生体認証（パスキー）で開く</button>
                 <p id="passkeyStatus" class="status-message" role="status" aria-live="polite" style="font-size:12px;margin:6px 0 0"></p>
@@ -100,7 +100,7 @@
 
             <div class="button-row" style="margin-top:10px">
                 <button id="startGuest" class="button-secondary" type="button">
-                    ✨ 登録しないでお試しではじめる（無料体験）
+                    ✨ お試し無料体験
                 </button>
             </div>
             <p style="font-size:12px;opacity:.8;margin:4px 0 0">お試しは、登録もパスワードも要りません。チャットアプリを体験できます。ログアウトすると、このお試しには戻れません。</p>

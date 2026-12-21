@@ -30,7 +30,7 @@ ARE | 警告 || ARE | Warning || ARE | 警告 || ARE | 경고
 保存済みのログイン状態を確認できませんでした。再度ログインしてください。 || Could not check your saved login. Please log in again. || 无法确认已保存的登录状态，请重新登录。 || 저장된 로그인 상태를 확인하지 못했습니다. 다시 로그인해 주세요.
 ふだん使っている端末の ロック（PIN）や ログインを 3回以上 まちがえないようにしてください。 || Please do not enter the wrong PIN or password 3 or more times on the device you normally use. || 请不要在常用设备上将锁屏（PIN）或登录连续输错3次以上。 || 평소 사용하는 기기의 잠금(PIN)이나 로그인을 3회 이상 틀리지 않도록 해 주세요.
 🛡 3回まちがえたら、アカンです || 🛡 Get it wrong 3 times and it's a no-go || 🛡 输错3次就不行了 || 🛡 3번 틀리면 안 돼요
-✨ 登録しないでお試しではじめる（無料体験） || ✨ Try it without signing up (free trial) || ✨ 不注册，直接试用（免费体验） || ✨ 가입하지 않고 체험으로 시작하기(무료 체험)
+✨ お試し無料体験 || ✨ Free trial || ✨ 免费试用 || ✨ 무료 체험
 お試しは、登録もパスワードも要りません。チャットアプリを体験できます。ログアウトすると、このお試しには戻れません。 || The trial needs no sign-up and no password. You can try the chat app. Once you log out, you cannot return to this trial. || 试用无需注册，也不需要密码，可以体验聊天应用。退出登录后将无法回到本次试用。 || 체험은 가입도 비밀번호도 필요 없습니다. 채팅 앱을 체험할 수 있습니다. 로그아웃하면 이 체험으로 돌아갈 수 없습니다.
 お試しをはじめる前に || Before you start the trial || 开始试用之前 || 체험을 시작하기 전에
 お試しでは、名前が自動で「ゲスト＋数字」になります。はじめたら、チャット画面で自分の名前を確かめて、管理者に伝えてください。 || In the trial, your name is set automatically to "Guest + a number". Once you start, check your name on the chat screen and tell the administrator. || 试用时，名字会自动变成“Guest＋数字”。开始后，请在聊天页面确认自己的名字，并告诉管理员。 || 체험에서는 이름이 자동으로 '게스트＋숫자'가 됩니다. 시작한 뒤 채팅 화면에서 내 이름을 확인하고 관리자에게 알려 주세요.
