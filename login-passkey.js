@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const box = document.getElementById("passkeyBox"), btn = document.getElementById("passkeyLogin"), st = document.getElementById("passkeyStatus");
     if(!box || !btn || !window.AREPasskey) return;
     // この端末で パスキーを 登録したことが ない人（はじめての人）には 出さない。
-    // ボタンが 上に 入ると、小さい画面で「✨ 登録しないでお試しではじめる」が 最初の画面から 押し出されるため。
+    // ボタンが 上に 入ると、小さい画面で「✨ お試し無料体験」が 最初の画面から 押し出されるため。
     // この端末で 登録するか、パスキーで 1回 ログインすると 出るように なります（are-passkey.js の hasRegistered）。
     if(!window.AREPasskey.hasRegistered()) return;
     const invite = new URLSearchParams(window.location.search).get("invite");
