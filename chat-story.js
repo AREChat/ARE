@@ -493,7 +493,7 @@ async function repostStory(button){
             for(const item of storyItemsOfRecord(local)){
                 if(item.blob){
                     const path = state.user.id + "/" + crypto.randomUUID() + ".jpg";
-                    const copy = await client.storage.from("post-images").upload(path,item.blob,{contentType:item.blob.type || "image/jpeg",upsert:false});
+                    const copy = await client.storage.from("post-images").upload(path,item.blob,{contentType:item.blob.type || "image/jpeg",cacheControl:"31536000",upsert:false});
                     if(copy.error) throw copy.error;
                     copiedSupa.push(path); copied.push(path);
                 }else if(item.path && drivePathId(item.path)){
