@@ -74,10 +74,45 @@ feat.signed = new Map();
 /** 写真・動画の保存先の一覧から、見るためのURLを feat.signed に入れる（ドライブのものは そのまま、Supabase のものは署名つきURL） */
 async function signMediaPaths(paths){
     const rest = driveFillSigned([...new Set((paths || []).filter(Boolean))]).filter((p) => !feat.signed.has(p));
-    for(let index = 0; index < rest.length; index += 100){
-        const signed = await requireClient().storage.from("post-images").createSignedUrls(rest.slice(index,index + 100),3600);
-        (signed.data || []).forEach((s) => { if(s.signedUrl) feat.signed.set(s.path,s.signedUrl); });
+    const got = await signedUrlsCached("post-images", rest);
+    got.forEach((url, path) => feat.signed.set(path, url));
+}
+
+/** 署名つきURLを端末に控えて、同じURLを使い回す。
+ *  毎回あたらしいURL（トークンがちがう）にすると、ブラウザの控え（キャッシュ）が効かず、同じ画像を何度も通信してしまう。
+ *  7日ぶんのURLを作り、残りが36時間を切るまでは、同じURLを返す。 */
+const SGN_TTL = 7 * 24 * 3600, SGN_KEEP = 36 * 3600 * 1000, SGN_MAX = 500;
+let sgnMem = null, sgnKey = "";
+function sgnStore(){
+    const key = "are_sgn_v1_" + ((typeof state !== "undefined" && state.user && state.user.id) || "");
+    if(sgnMem && sgnKey === key) return sgnMem;
+    sgnKey = key; sgnMem = {};
+    try{ sgnMem = JSON.parse(localStorage.getItem(key) || "{}") || {}; }catch(_e){ sgnMem = {}; }
+    return sgnMem;
+}
+function sgnSave(){
+    try{
+        const m = sgnMem, keys = Object.keys(m);
+        if(keys.length > SGN_MAX) keys.sort((a, b) => m[a].e - m[b].e).slice(0, keys.length - SGN_MAX).forEach((k) => { delete m[k]; });
+        localStorage.setItem(sgnKey, JSON.stringify(m));
+    }catch(_e){ /* 容量がいっぱいなら、控えなしで動く */ }
+}
+async function signedUrlsCached(bucket, paths){
+    const out = new Map(), store = sgnStore(), now = Date.now(), need = [];
+    [...new Set((paths || []).filter(Boolean))].forEach((path) => {
+        const hit = store[bucket + "|" + path];
+        if(hit && hit.u && hit.e > now + SGN_KEEP) out.set(path, hit.u); else need.push(path);
+    });
+    for(let index = 0; index < need.length; index += 100){
+        const signed = await requireClient().storage.from(bucket).createSignedUrls(need.slice(index, index + 100), SGN_TTL);
+        (signed.data || []).forEach((s) => {
+            if(!s || !s.signedUrl || !s.path) return;
+            out.set(s.path, s.signedUrl);
+            store[bucket + "|" + s.path] = {u:s.signedUrl, e:now + SGN_TTL * 1000 - 60000};
+        });
     }
+    if(need.length) sgnSave();
+    return out;
 }
 
 function postBulkBarHtml(){

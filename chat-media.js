@@ -156,7 +156,7 @@ async function mediaUploadImage(file, ctx, say, supa){
     }
     if(!path){
         path = uid + "/" + crypto.randomUUID() + ".jpg";
-        const up = await client.storage.from("post-images").upload(path, blob, {contentType:"image/jpeg", upsert:false});
+        const up = await client.storage.from("post-images").upload(path, blob, {contentType:"image/jpeg", cacheControl:"31536000", upsert:false});
         if(up.error) throw up.error;
         supa.push(path);
     }
