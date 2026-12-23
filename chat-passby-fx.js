@@ -58,15 +58,15 @@
     function sfx(n, force){ if(!cfg.se && !force) return; try{ if(SFX[n]) SFX[n](); }catch(_e){} }
 
     // ---------- 声（Kokoro）----------
-    let duck = 0;
+    let duck = 0, vPlayer = null;   // 声の部品は 1つを 使い回す（iPhone で 自動の声が 鳴るように）
     function setBgVol(){ if(bg) bg.volume = duck ? 3 / 7 : 1; }   // 声あり＝声7：BGM3、声なし＝BGM10（最大）
     function voice(id, force){
         const l = vlang(); if(!cfg.vo || !l) return null; const now = Date.now(); if(!force && now - vLast < 8000) return null; vLast = now;
         try{ if(vAud){ vAud.pause(); } }catch(_e){}
-        let a; try{ a = new Audio(VB + l + "_" + id + ".mp3"); }catch(_e){ return null; }
+        let a; try{ a = vPlayer || (vPlayer = new Audio()); a.src = VB + l + "_" + id + ".mp3"; }catch(_e){ return null; }
         a.volume = 1; duck = 1; setBgVol();
         const done = () => { duck = 0; setBgVol(); };
-        a.addEventListener("ended", done); a.addEventListener("error", done); a.play().catch(done); vAud = a; return a;
+        a.onended = done; a.onerror = done; a.play().catch(done); vAud = a; return a;
     }
     function bgmStart(){
         if(!cfg.bgm) return;

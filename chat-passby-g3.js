@@ -108,7 +108,7 @@
         d: ["種をまいて、熟したら収穫。時間内にノルマの米を集めよう。", "Plant seeds, harvest when ripe, and hit the target in time.", "播种，成熟后收获，限时达成目标。", "씨를 뿌리고 익으면 수확! 제한 시간 안에 목표를 채우세요."],
         how: ["空いている畑をタップで種まき。実がなったらタップで収穫（放っておくと枯れる）。6ステージからは雑草も出るので、タップで抜こう。", "Tap an empty plot to plant, tap ripe corn to harvest before it withers. From stage 6, pull weeds too.", "点击空地播种，成熟后点击收获（放置会枯萎）。6关起还要拔杂草。", "빈 밭을 탭해 심고, 익으면 탭해 수확(방치하면 시들어요). 6단계부터는 잡초도 뽑아요."],
         start(c){
-            const n = 9, P = Array.from({length: n}, () => ({s: 0, t: 0})); let tl = 55 + c.stage * 2, got = 0, weedT = 4; const need = 8 + Math.round(c.stage * 3.2), grow = Math.max(2.4, 4.4 - c.stage * .1), weed = c.stage >= 6 ? Math.max(1.6, 5 - (c.stage - 6) * .25) : 0;
+            const n = 9, P = Array.from({length: n}, () => ({s: 0, t: 0})); let tl = 55 + c.stage * 2, got = 0, weedT = 4; const need = 8 + c.stage * 2, grow = Math.max(2.4, 4.4 - c.stage * .1), weed = c.stage >= 6 ? Math.max(1.6, 5 - (c.stage - 6) * .25) : 0;
             const cam = boardCam(4.2, 4.2), v = c.view({w: 360, h: 360, sky: ["#4aa0ee", "#d8f2ff"], eye: cam.eye, at: cam.at});
             const P3 = (i) => [(i % 3 - 1) * 1.35, (Math.floor(i / 3) - 1) * 1.35];
             const tap = (i) => { const p = P[i], q = P3(i); if(p.s === 0){ p.s = 1; p.t = 0; c.sfx("tap"); v.burst(q[0], .4, q[1], "#8a6a40", 5, .4); } else if(p.s === 2){ got++; p.s = 0; c.sfx("sel"); v.burst(q[0], 1, q[1], ["#ffd84a", "#9be58a"], 12); v.pop(q[0], 1.2, q[1], "+1", "#ffe27a"); if(got >= need) c.end(true, got * 20 + Math.round(tl) * 3); } else if(p.s === 3 || p.s === 4){ p.s = 0; c.sfx("step"); } };
