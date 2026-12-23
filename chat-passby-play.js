@@ -1,7 +1,7 @@
 "use strict";
 // ===== すれ違いタウン：NPC 1万人 ＆ ミニゲーム21本（2026-12-06）=====
 // ・NPC（ゲームの中の住人）は 全部で 10000人。 1日100人ずつ 町に あらわれる（2026-12-06 から。100日で 全員）。 すれ違わなくても あいさつして あそべます。
-// ・ミニゲーム21本。 6本（合戦・伝説・パズル・迷宮・牧場・配合バトル）は 育てて すすむ ゲーム（chat-passby-kassen/legend/piece/maze/mranch.js）、のこりは 10ステージ制。 すすみぐあい・ベストは この端末にだけ ほぞん（サーバーは つかいません）。
+// ・ミニゲーム21本。 6本（合戦・伝説・パズル・迷宮・牧場・配合バトル）は 育てて すすむ ゲーム（chat-passby-kassen/legend/piece/maze/mranch.js）、のこりは 20ステージ制。 すすみぐあい・ベストは この端末にだけ ほぞん（サーバーは つかいません）。
 // ・名前・絵・せりふは ぜんぶ このアプリの オリジナル。 虫は 出ません。 日本語／English／中文／한국어。
 // ・ゲームの本体は chat-passby-g1〜g4.js（window.PBG.games に ならべる）。 ここは 土台（NPC・メニュー・ステージえらび・けっか表示）。
 (function(){
@@ -120,6 +120,8 @@
             host, stage: st, party: (s.party || []).map(npc), T, esc, rng: rngOf(Date.now() & 0xffffff), rngOf, sv: s,
             hud(a, b){ const e1 = document.getElementById("pbgH1"), e2 = document.getElementById("pbgH2"); if(e1 && a !== undefined) e1.textContent = a; if(e2 && b !== undefined) e2.textContent = b; },
             canvas(w, h){ const cv = document.createElement("canvas"); cv.width = w; cv.height = h; host.appendChild(cv); return cv; },
+            view(o){ return PBG.d3.view(host, o); },
+            sfx(n){ if(PBG.fx && PBG.fx.sfx) PBG.fx.sfx(n); }, tone(f, d){ if(PBG.fx && PBG.fx.tone) PBG.fx.tone(f, d); },
             on(t, ev, fn, o){ t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); },
             loop(fn){ let last = performance.now(), id = 0, alive = true; const f = (n) => { if(!alive) return; const dt = Math.min(.05, (n - last) / 1000); last = n; fn(dt); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); offs.push(() => { alive = false; cancelAnimationFrame(id); }); },
             timer(fn, ms){ const id = setInterval(fn, ms); offs.push(() => clearInterval(id)); return id; },
@@ -139,9 +141,10 @@
         cleanup = () => { offs.forEach((f) => { try{ f(); }catch(_e){} }); offs.length = 0; };
         const kd = (e) => { ctx.keys[e.key] = true; if(ctx.press) ctx.press(e.key); if(e.key.indexOf("Arrow") === 0 || e.key === " ") e.preventDefault(); }, ku = (e) => { ctx.keys[e.key] = false; };
         ctx.on(window, "keydown", kd); ctx.on(window, "keyup", ku);
-        ctx.on(host, "pointermove", (e) => { const cv = host.querySelector("canvas"); if(!cv) return; const r = cv.getBoundingClientRect(); ctx.ptr.x = (e.clientX - r.left) * cv.width / r.width; ctx.ptr.y = (e.clientY - r.top) * cv.height / r.height; });
-        ctx.on(host, "pointerdown", (e) => { ctx.ptr.down = true; const cv = host.querySelector("canvas"); if(cv){ const r = cv.getBoundingClientRect(); ctx.ptr.x = (e.clientX - r.left) * cv.width / r.width; ctx.ptr.y = (e.clientY - r.top) * cv.height / r.height; } });
+        ctx.on(host, "pointermove", (e) => { const cv = host.querySelector("canvas"); if(!cv) return; const r = cv.getBoundingClientRect(); ctx.ptr.x = (e.clientX - r.left) * (+cv.dataset.lw || cv.width) / r.width; ctx.ptr.y = (e.clientY - r.top) * (+cv.dataset.lh || cv.height) / r.height; });
+        ctx.on(host, "pointerdown", (e) => { ctx.ptr.down = true; const cv = host.querySelector("canvas"); if(cv){ const r = cv.getBoundingClientRect(); ctx.ptr.x = (e.clientX - r.left) * (+cv.dataset.lw || cv.width) / r.width; ctx.ptr.y = (e.clientY - r.top) * (+cv.dataset.lh || cv.height) / r.height; } });
         ctx.on(window, "pointerup", () => { ctx.ptr.down = false; });
+        PBG.cur = ctx;
         try{ g.start(ctx); }catch(err){ host.textContent = "error: " + (err && err.message); }
     }
     // ---------- NPC 一覧 ----------
