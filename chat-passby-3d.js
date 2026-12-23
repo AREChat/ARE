@@ -239,5 +239,15 @@
             [-1, 1].forEach((k) => v.ball(x + k * .2 * s, by + .98 * s, z + .44 * s, .15 * s, .2 * s, .08 * s, "#232848")); v.ball(x, by + .7 * s, z + .48 * s, .2 * s, .14 * s, .08 * s, "#232848");
         }
     };
+    // モンスター（ファミリーの 番号で 色と かたちが かわる）。 face＝顔の 向き（-1 左・1 右）
+    const FC = ["#f0e6c8", "#4aa8ff", "#ff8fc0", "#6a5ad0", "#4cbf6a", "#d9824a", "#9aa0b0", "#c0c8e0", "#b05ad6", "#7fd0d0", "#ffd23a", "#e8f0ff", "#ff9a7a", "#ff5a3a", "#8fd8ff", "#ffe25a", "#ff8a3c", "#c87aff", "#8a93a8", "#d9a46a"];
+    M.monster = (v, x, y, z, o) => {
+        const s = o.s || 1, f = o.f || 0, c = FC[f % 20], d = o.face || -1, bob = o.still ? 0 : Math.abs(Math.sin(v.time * 4 + x * 3 + z)) * .1;
+        if(o.down){ v.ball(x, y + .12, z, .9 * s, .24, .8 * s, "#77708a"); return; }
+        v.shadow(x, z, 1 * s, y); v.ball(x, y + .55 * s + bob, z, 1 * s, .9 * s, .9 * s, c);
+        [-.2, .2].forEach((e) => { v.ball(x + d * .42 * s, y + .68 * s + bob, z + e * s, .14 * s, .2 * s, .18 * s, "#ffffff"); v.ball(x + d * .49 * s, y + .66 * s + bob, z + e * s, .08 * s, .11 * s, .1 * s, "#201030"); });
+        if(f % 4 === 0) [-.25, .25].forEach((e) => v.cone(x, y + 1.1 * s + bob, z + e * s, .24 * s, .42 * s, .24 * s, c)); else if(f % 4 === 1) v.cone(x, y + 1.12 * s + bob, z, .3 * s, .5 * s, .3 * s, "#fff0c0"); else if(f % 4 === 2) [-.55, .55].forEach((e) => v.ball(x - d * .1, y + .7 * s + bob, z + e * s, .34 * s, .5 * s, .16 * s, c)); else v.ball(x, y + 1.12 * s + bob, z, .34 * s, .24 * s, .34 * s, "#ffe27a", {e: .5});
+        if(o.boss) v.cyl(x, y + 1.45 * s + bob, z, .5, .2, .5, "#ffd23a", {e: .4});
+    };
     PBG.d3 = {view, M, rgb, ok: () => !!initGL()};
 })();
