@@ -1,8 +1,8 @@
 "use strict";
-// ===== ARE牧場 〜まぜて うまれる〜 ／ ARE配合バトル 〜50の とうぎじょう〜 =====
+// ===== ARE牧場 〜まぜて うまれる〜 ／ ARE配合バトル 〜100の とうぎじょう〜 =====
 // ・モンスター 1000体（20ファミリー×10だんかい×5しゅるい）。 ふたりを まぜる「はいごう」で あたらしい なかまが うまれる。
 // ・とくぎ・じゅもん 1000こ。 はいごうで とくぎを うけつぐ。 あいさつで「たまご」、まいにち スカウト3かい。
-// ・ARE配合バトル：3体の チームで コマンドバトル（50ステージ）。 かてば けいけんち・コイン、ときどき てきが なかまに！
+// ・ARE配合バトル：3体の チームで コマンドバトル（100ステージ）。 かてば けいけんち・コイン、ときどき てきが なかまに！
 // ・名前・絵は すべて ARE オリジナル（ほかの ゲームの ものは つかいません）。 虫は 出ません。
 (function(){
     const PBG = window.PBG; if(!PBG || !PBG.T || !PBG.M) return;
@@ -80,16 +80,34 @@
     const ELB = (e) => (e + 3) % 10;     // ぞくせい e は ELB(e) に つよい
     const eadv = (e, d) => d === ELB(e) ? 1.4 : (e === ELB(d) ? .75 : 1);
     const mk = (src, ally, name) => { const m = M.mon(src.id), st = M.stat(m, src.lv, src.plus); return {m, name: FI[m.f] + m.name, ally, lv: src.lv, hp: st.hp, max: st.hp, atk: st.atk, def: st.def, spd: st.spd, mp: 20 + m.t * 6 + Math.round(src.lv * .8), mpm: 20 + m.t * 6 + Math.round(src.lv * .8), sk: src.sk || M.natural(src.id), u: src.u, buf: {a: 0, d: 0, dd: 0, sl: 0}, plus: src.plus || 0}; };
-    const stageFoes = (n) => { const r = PBG.rngOf(n * 733 + 5), cnt = Math.min(3, 1 + Math.floor(n / 12) + (r() < .4 ? 1 : 0)), tier = Math.min(9, Math.floor(n / 5.5)), out = []; for(let i = 0; i < cnt; i++){ const id = M.monId(Math.floor(r() * 20), Math.max(0, tier - (r() < .35 ? 1 : 0)), Math.floor(r() * 5)); out.push(mk({id, lv: Math.round(2 + n * 1.7 + (n % 5 === 0 ? 4 : 0)), plus: Math.floor(n / 4)}, false)); } return out; };
+    const MAXB = 100;
+    const stageFoes = (n) => { const r = PBG.rngOf(n * 733 + 5), cnt = Math.min(3, 1 + Math.floor(n / 12) + (r() < .4 ? 1 : 0)), tier = Math.min(9, Math.floor(n / 9.5)), out = []; for(let i = 0; i < cnt; i++){ const id = M.monId(Math.floor(r() * 20), Math.max(0, tier - (r() < .35 ? 1 : 0)), Math.floor(r() * 5)); out.push(mk({id, lv: Math.min(99, Math.round(2 + n * .97 + (n % 5 === 0 ? 4 : 0))), plus: Math.floor(n / 4.5)}, false)); } return out; };
     let B = null;
+    // 3Dの 闘技場
+    function arena(el, b){
+        if(!el || !PBG.d3) return () => {};
+        let v; try{ v = PBG.d3.view(el, {w: 360, h: 190, sky: ["#20164a", "#8a5a8a"], eye: [0, 5.4, 9.4], at: [0, .5, 0], fov: 34}); }catch(_e){ return () => {}; }
+        let raf = 0, last = 0, alive = true;
+        const frame = (now) => {
+            if(!alive) return; if(!el.isConnected){ alive = false; return; }
+            const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const t = v.time;
+            v.begin(); v.cyl(0, -.3, 0, 12, .5, 7, "#8a7a68"); v.cyl(0, -.03, 0, 9.6, .03, 5.4, "#c9b394");
+            for(let i = 0; i < 9; i++){ const x = -5.2 + i * 1.3; v.box(x, .55, -3.3, .3, 1.1, .3, "#d9c59a"); v.ball(x, 1.25, -3.3, .3, .3 + Math.sin(t * 6 + i) * .05, .3, i % 2 ? "#ffb03a" : "#ff7a5a", {e: 1}); }
+            const side = (arr, dir) => arr.forEach((m, k) => { const z = (k - (arr.length - 1) / 2) * 1.5, x = dir * (2.4 + (k % 2) * .5); PBG.d3.M.monster(v, x, 0, z, {s: 1.05, f: m.m.f, face: -dir, down: m.hp <= 0}); if(m.hp > 0){ const w = Math.max(.02, m.hp / m.max); v.box(x - .5 + w * .5, 1.75, z, w, .1, .1, m.ally ? "#58d68d" : "#ec7063", {e: .8}); } });
+            side(b.P, -1); side(b.E, 1); v.label(0, 1.9, 0, "VS", {size: 18, color: "#ffe27a"});
+            v.end(dt); raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        return () => { alive = false; cancelAnimationFrame(raf); };
+    }
     function bat(){
         PBG.stop(); const r = init(), st = r.clr + 1;
-        PBG.sheet(PBG.head("⚔ " + T(["ARE配合バトル 〜50の闘技場〜", "ARE Breed Battle: 50 Arenas", "ARE配合对战 〜50座斗技场〜", "ARE 배합 배틀 〜50개의 경기장〜"]), T(["3体のチームでコマンドバトル。勝つと時々敵が仲間に！", "Command battles with a team of 3. Foes may join you after a win!", "3只队伍的指令战斗，获胜后敌人有时会加入！", "3마리 팀으로 커맨드 배틀. 이기면 적이 동료가 되기도 해요!"])) +
-            '<div class="meta">🏟 ' + T(["クリア", "Cleared", "已通关", "클리어"]) + ' ' + r.clr + ' / 50　🪙 ' + r.gold + '</div>' + (r.team.length ? '<div class="pbg-grid">' + r.team.map((u) => { const x = find(r, u); return x ? '<div class="pbg-card"><b>' + label(x) + ' Lv' + x.lv + '</b><small>' + statLine(x) + '</small></div>' : ""; }).join("") + '</div>' : '<div class="meta">' + T(["ボックスでチームを決めよう（⭐）", "Pick your team in the Box (⭐)", "请先在牧场里选择队伍（⭐）", "박스에서 팀을 정해요(⭐)"]) + '</div>') +
-            '<div class="row"><button type="button" data-t="pbg:r_fight" data-n="' + Math.min(50, st) + '"' + (r.team.length ? "" : " disabled") + '>⚔ ' + T(["ステージ ", "Stage ", "第", "스테이지 "]) + Math.min(50, st) + ' ' + T(["に挑戦", "Challenge", "挑战", "도전"]) + '</button></div><div class="row"><button type="button" class="button-secondary" data-t="pbg:r_box" data-p="0">🏠 ' + T(["チームを変える", "Edit team", "更换队伍", "팀 바꾸기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_stg">🗺 ' + T(["ステージ選び", "Choose stage", "选关", "스테이지 선택"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_home">🧬 ' + T(["牧場へ", "Ranch", "牧场", "목장"]) + '</button></div>' + PBG.back("menu"));
+        PBG.sheet(PBG.head("⚔ " + T(["ARE配合バトル 〜100の闘技場〜", "ARE Breed Battle: 100 Arenas", "ARE配合对战 〜100座斗技场〜", "ARE 배합 배틀 〜100개의 경기장〜"]), T(["3体のチームでコマンドバトル。勝つと時々敵が仲間に！", "Command battles with a team of 3. Foes may join you after a win!", "3只队伍的指令战斗，获胜后敌人有时会加入！", "3마리 팀으로 커맨드 배틀. 이기면 적이 동료가 되기도 해요!"])) +
+            '<div class="meta">🏟 ' + T(["クリア", "Cleared", "已通关", "클리어"]) + ' ' + r.clr + ' / ' + MAXB + '　🪙 ' + r.gold + '</div>' + (r.team.length ? '<div class="pbg-grid">' + r.team.map((u) => { const x = find(r, u); return x ? '<div class="pbg-card"><b>' + label(x) + ' Lv' + x.lv + '</b><small>' + statLine(x) + '</small></div>' : ""; }).join("") + '</div>' : '<div class="meta">' + T(["ボックスでチームを決めよう（⭐）", "Pick your team in the Box (⭐)", "请先在牧场里选择队伍（⭐）", "박스에서 팀을 정해요(⭐)"]) + '</div>') +
+            '<div class="row"><button type="button" data-t="pbg:r_fight" data-n="' + Math.min(MAXB, st) + '"' + (r.team.length ? "" : " disabled") + '>⚔ ' + T(["ステージ ", "Stage ", "第", "스테이지 "]) + Math.min(MAXB, st) + ' ' + T(["に挑戦", "Challenge", "挑战", "도전"]) + '</button></div><div class="row"><button type="button" class="button-secondary" data-t="pbg:r_box" data-p="0">🏠 ' + T(["チームを変える", "Edit team", "更换队伍", "팀 바꾸기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_stg">🗺 ' + T(["ステージ選び", "Choose stage", "选关", "스테이지 선택"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_home">🧬 ' + T(["牧場へ", "Ranch", "牧场", "목장"]) + '</button></div>' + PBG.back("menu"));
     }
     function stagePick(){
-        const r = init(), from = Math.floor(r.clr / 10) * 10 + 1, a = []; for(let k = from; k < from + 10 && k <= 50; k++) a.push('<button type="button" data-t="pbg:r_fight" data-n="' + k + '"' + (k > r.clr + 1 || !r.team.length ? " disabled" : "") + '>' + (k <= r.clr ? "⭐" : "") + k + '</button>');
+        const r = init(), from = Math.min(MAXB - 9, Math.floor(r.clr / 10) * 10 + 1), a = []; for(let k = from; k < from + 10 && k <= MAXB; k++) a.push('<button type="button" data-t="pbg:r_fight" data-n="' + k + '"' + (k > r.clr + 1 || !r.team.length ? " disabled" : "") + '>' + (k <= r.clr ? "⭐" : "") + k + '</button>');
         PBG.sheet(PBG.head("🗺 " + T(["ステージ選び", "Choose stage", "选关", "스테이지 선택"])) + '<div class="pbg-st">' + a.join("") + '</div>' + bk("bat"));
     }
     function start(n){
@@ -102,7 +120,8 @@
         if(b.i >= b.P.length) return round();
         const a = b.P[b.i], foes = b.E.filter((x) => x.hp > 0);
         const skb = a.sk.map((id, k) => { const s = M.skill(id); return '<button type="button" class="button-secondary" data-t="pbg:r_cmd" data-c="s' + k + '"' + (a.mp < s.mp ? " disabled" : "") + '>✦' + esc(M.skillName(id)) + '<br><small>MP' + s.mp + '</small></button>'; }).join("");
-        PBG.sheet(PBG.head("⚔ " + T(["ステージ ", "Stage ", "第", "스테이지 "]) + b.n + "　" + T(["ターン", "Turn ", "回合", "턴 "]) + b.turn) + bars(b.E) + bars(b.P) + '<div class="pbg-msg"><b>' + esc(a.name) + '</b> ' + T(["どうする？", "What will it do?", "怎么办？", "어떻게 할까?"]) + '</div><div class="row"><button type="button" data-t="pbg:r_cmd" data-c="a">⚔ ' + T(["戦う", "Attack", "攻击", "공격"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_cmd" data-c="g">🛡 ' + T(["防御", "Guard", "防御", "방어"]) + '</button></div><div class="row" style="flex-wrap:wrap">' + skb + '</div><div class="row"><button type="button" class="button-secondary" data-t="pbg:r_bat">' + T(["逃げる", "Flee", "逃跑", "도망"]) + '</button></div>');
+        PBG.sheet(PBG.head("⚔ " + T(["ステージ ", "Stage ", "第", "스테이지 "]) + b.n + "　" + T(["ターン", "Turn ", "回合", "턴 "]) + b.turn) + '<div class="pbg-play"><div id="mbScene"></div></div>' + bars(b.E) + bars(b.P) + '<div class="pbg-msg"><b>' + esc(a.name) + '</b> ' + T(["どうする？", "What will it do?", "怎么办？", "어떻게 할까?"]) + '</div><div class="row"><button type="button" data-t="pbg:r_cmd" data-c="a">⚔ ' + T(["戦う", "Attack", "攻击", "공격"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_cmd" data-c="g">🛡 ' + T(["防御", "Guard", "防御", "방어"]) + '</button></div><div class="row" style="flex-wrap:wrap">' + skb + '</div><div class="row"><button type="button" class="button-secondary" data-t="pbg:r_bat">' + T(["逃げる", "Flee", "逃跑", "도망"]) + '</button></div>');
+        PBG.setCleanup(arena(document.getElementById("mbScene"), b));
     }
     function pickTarget(foes){ return foes[Math.floor(B.rng() * foes.length)]; }
     function act(a, c, ev){
@@ -129,19 +148,21 @@
         b.P.concat(b.E).forEach((x) => { x.guard = 0; x.cmd = null; if(x.hp > 0){ x.mp = Math.min(x.mpm, x.mp + 2); ["a", "d", "dd"].forEach((k) => { if(x.buf[k] > 0) x.buf[k]--; }); } });
         b.log = ev; b.turn++; b.i = 0;
         const win = !b.E.some((x) => x.hp > 0), lose = !b.P.some((x) => x.hp > 0);
-        PBG.sheet(PBG.head("⚔ " + T(["ステージ ", "Stage ", "第", "스테이지 "]) + b.n) + bars(b.E) + bars(b.P) + '<div class="pbg-msg" style="max-height:12em;overflow:auto">' + ev.map(esc).join("<br>") + '</div><div class="row"><button type="button" data-t="pbg:r_after" data-w="' + (win ? 1 : lose ? 2 : 0) + '">' + (win || lose ? T(["結果へ ▶", "Result ▶", "查看结果 ▶", "결과 ▶"]) : T(["次のターン ▶", "Next turn ▶", "下一回合 ▶", "다음 턴 ▶"])) + '</button></div>');
+        PBG.stop(); PBG.sheet(PBG.head("⚔ " + T(["ステージ ", "Stage ", "第", "스테이지 "]) + b.n) + '<div class="pbg-play"><div id="mbScene"></div></div>' + bars(b.E) + bars(b.P) + '<div class="pbg-msg" style="max-height:12em;overflow:auto">' + ev.map(esc).join("<br>") + '</div><div class="row"><button type="button" data-t="pbg:r_after" data-w="' + (win ? 1 : lose ? 2 : 0) + '">' + (win || lose ? T(["結果へ ▶", "Result ▶", "查看结果 ▶", "결과 ▶"]) : T(["次のターン ▶", "Next turn ▶", "下一回合 ▶", "다음 턴 ▶"])) + '</button></div>');
+        PBG.setCleanup(arena(document.getElementById("mbScene"), b));
     }
     function after(w){
         const b = B, r = init(); if(w === 0){ b.cmd = []; b.i = 0; return cmdScreen(); }
         if(w === 2){ PBG.sheet(PBG.head("💦 " + T(["全滅…", "Wiped out…", "全灭……", "전멸…"])) + '<div class="pbg-res"><div class="meta">' + T(["配合で強いモンスターを生み出してまた挑戦！", "Breed stronger monsters and try again!", "配合出更强的怪物再来挑战！", "배합으로 더 강한 몬스터를 만들어 다시 도전!"]) + '</div></div><div class="row"><button type="button" data-t="pbg:r_fight" data-n="' + b.n + '">' + T(["もう一度", "Retry", "再来一次", "다시"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_bat">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>'); return; }
-        const first = b.n > r.clr; if(first) r.clr = b.n;
+        PBG.stop(); const first = b.n > r.clr; if(first) r.clr = b.n;
         const coin = 8 + b.n * 4, exp = 14 + b.n * 7; r.gold += coin; let lv = 0; const msg = [];
         b.P.forEach((p) => { const x = find(r, p.u); if(!x) return; x.exp += exp; while(x.exp >= expNeed(x.lv) && x.lv < 99){ x.exp -= expNeed(x.lv); x.lv++; lv++; if(x.lv % 5 === 0) x.plus = Math.min(99, (x.plus || 0) + 1); } });
         const f = b.E[Math.floor(b.rng() * b.E.length)]; let join = "";
         if(b.rng() < .28 + (b.E.length === 1 ? .12 : 0) && r.box.length < LIM){ const mm = add(r, f.m.id, Math.max(1, Math.round(f.lv * .6)), 0); if(mm) join = "🎉 " + f.name + T([" が仲間になりたそうにしている！仲間になった！", " wants to join! It joined you!", " 想加入你！成为了伙伴！", " 이(가) 동료가 되고 싶어 해요! 동료가 됐어요!"]); }
         if(first){ const s = PBG.sv(); s.pieces = (s.pieces || 0) + 2; }
         PBG.save();
-        PBG.sheet(PBG.head("🎉 " + T(["勝利！", "Victory!", "胜利！", "승리!"])) + '<div class="pbg-res"><div style="font-size:3em">🏆</div><div>🪙+' + coin + '　⭐EXP+' + exp + (lv ? "　🆙×" + lv : "") + (first ? "　🧩+2" : "") + '</div>' + (join ? '<div class="pbg-msg">' + esc(join) + '</div>' : "") + '</div><div class="row">' + (b.n < 50 ? '<button type="button" data-t="pbg:r_fight" data-n="' + (b.n + 1) + '">' + T(["次のステージ ▶", "Next stage ▶", "下一关 ▶", "다음 스테이지 ▶"]) + '</button>' : "") + '<button type="button" class="button-secondary" data-t="pbg:r_breed0">🧪 ' + T(["配合", "Breed", "配合", "배합"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_bat">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>');
+        PBG.sheet(PBG.head("🎉 " + T(["勝利！", "Victory!", "胜利！", "승리!"])) + '<div class="pbg-res"><div style="font-size:3em">🏆</div><div>🪙+' + coin + '　⭐EXP+' + exp + (lv ? "　🆙×" + lv : "") + (first ? "　🧩+2" : "") + '</div>' + (join ? '<div class="pbg-msg">' + esc(join) + '</div>' : "") + '</div><div id="mbTail"></div><div class="row">' + (b.n < MAXB ? '<button type="button" data-t="pbg:r_fight" data-n="' + (b.n + 1) + '">' + T(["次のステージ ▶", "Next stage ▶", "下一关 ▶", "다음 스테이지 ▶"]) + '</button>' : "") + '<button type="button" class="button-secondary" data-t="pbg:r_breed0">🧪 ' + T(["配合", "Breed", "配合", "배합"]) + '</button><button type="button" class="button-secondary" data-t="pbg:r_bat">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>');
+        if(first && PBG.tale && PBG.tale.milestone) PBG.tale.milestone("mbattle", b.n, document.getElementById("mbTail"));
     }
     const A = PBG.acts;
     A.r_home = () => home(); A.r_hatch = () => hatch(); A.r_scout = () => scout(); A.r_box = (n, d) => box(+d.p || 0);
@@ -151,9 +172,9 @@
     A.r_breed0 = () => breedPick(0, 0); A.r_bpg = (n, d) => breedPick(+d.s, +d.p);
     A.r_bp = (n, d) => { if(+d.s === 0){ bA = +d.u; breedPick(1, 0); } else breedConfirm(+d.u); };
     A.r_bgo = (n, d) => breedGo(+d.u);
-    A.r_bat = () => bat(); A.r_stg = () => stagePick(); A.r_fight = (n, d) => start(Math.max(1, Math.min(50, +d.n || 1)));
+    A.r_bat = () => bat(); A.r_stg = () => stagePick(); A.r_fight = (n, d) => start(Math.max(1, Math.min(MAXB, +d.n || 1)));
     A.r_cmd = (n, d) => { const b = B; if(!b) return bat(); const a = b.P[b.i]; if(a){ a.cmd = d.c; } b.i++; cmdScreen(); };
     A.r_after = (n, d) => after(+d.w);
     PBG.put({id: "ranch", icon: "🧬", n: ["ARE牧場 〜まぜて生まれる〜", "ARE Ranch: Mix & Hatch", "ARE牧场 〜配合诞生〜", "ARE 목장 〜섞어서 태어나요〜"], d: ["1000体のモンスターを集めて2匹をまぜる配合ゲーム", "Collect 1000 monsters and breed two into a new friend", "收集1000只怪物，通过配合诞生新伙伴", "1000마리 몬스터를 모아 두 마리를 섞는 배합 게임"], how: ["あいさつでたまご、毎日スカウト。2匹をまぜて強い仲間を生み出し、図鑑1000を目指そう。", "Eggs from greetings, daily scouting. Mix two monsters into stronger ones and fill the 1000-entry dex.", "靠打招呼得蛋、每日招募；配合更强的伙伴，目标图鉴1000！", "인사로 알, 매일 스카우트. 두 마리를 섞어 강한 동료를 만들고 도감 1000을 노려요."], prog: (s) => "📖 " + Object.keys((s.mr && s.mr.seen) || {}).length + " / 1000", open: home});
-    PBG.put({id: "mbattle", icon: "🏟", n: ["ARE配合バトル 〜50の闘技場〜", "ARE Breed Battle: 50 Arenas", "ARE配合对战 〜50座斗技场〜", "ARE 배합 배틀 〜50개의 경기장〜"], d: ["育てたモンスター3体でコマンドバトル！", "Command battles with your team of 3!", "用培养的3只怪物进行指令战斗！", "키운 몬스터 3마리로 커맨드 배틀!"], how: ["特技・呪文1000個の中からチームの技で戦おう。勝つと経験値・コイン。時々敵が仲間に！", "Fight with your team's skills (1000 exist!). Win for EXP and coins; foes may join you.", "用队伍的技能战斗（共1000种）。获胜得经验和金币，敌人有时会加入。", "팀의 기술로 싸워요(1000종). 이기면 경험치·코인, 적이 동료가 되기도!"], prog: (s) => "🏟 " + ((s.mr && s.mr.clr) || 0) + " / 50", open: bat});
+    PBG.put({id: "mbattle", icon: "🏟", n: ["ARE配合バトル 〜100の闘技場〜", "ARE Breed Battle: 100 Arenas", "ARE配合对战 〜100座斗技场〜", "ARE 배합 배틀 〜100개의 경기장〜"], d: ["育てたモンスター3体でコマンドバトル！", "Command battles with your team of 3!", "用培养的3只怪物进行指令战斗！", "키운 몬스터 3마리로 커맨드 배틀!"], how: ["特技・呪文1000個の中からチームの技で戦おう。勝つと経験値・コイン。時々敵が仲間に！", "Fight with your team's skills (1000 exist!). Win for EXP and coins; foes may join you.", "用队伍的技能战斗（共1000种）。获胜得经验和金币，敌人有时会加入。", "팀의 기술로 싸워요(1000종). 이기면 경험치·코인, 적이 동료가 되기도!"], prog: (s) => "🏟 " + ((s.mr && s.mr.clr) || 0) + " / 100", open: bat});
 })();

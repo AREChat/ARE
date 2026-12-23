@@ -31,8 +31,10 @@
     function foes(area, bi){
         const boss = bi === 3, r = PBG.rngOf(area * 977 + bi * 31 + (L().fights * 7)), tier = Math.min(9, Math.floor((area - 1) / 2) + (boss ? 1 : 0)), n = boss ? 1 : 1 + Math.floor(r() * 3), out = [];
         for(let i = 0; i < n; i++){
-            const f = Math.floor(r() * 20), m = M.mon(M.monId(f, Math.max(0, Math.min(9, tier - (r() < .3 ? 1 : 0))), Math.floor(r() * 5))), lv = Math.max(1, Math.round(area * 2.4 + bi * 1.5 + (boss ? 6 : 0))), st = M.stat(m, lv, 0);
-            out.push({name: m.name, ic: ["🍙", "🐟", "🌸", "🌙", "🐉", "🍄", "🪨", "🛡️", "🎮", "🤖", "⭐", "🕊️", "🐚", "🔥", "❄️", "⚡", "🦊", "🎵", "⚙️", "🧸"][m.f], hp: Math.round(st.hp * (boss ? 2.2 : 1)), max: Math.round(st.hp * (boss ? 2.2 : 1)), atk: st.atk, def: st.def, spd: st.spd, ally: false, boss});
+            const f = Math.floor(r() * 20), m = M.mon(M.monId(f, Math.max(0, Math.min(9, tier - (r() < .3 ? 1 : 0))), Math.floor(r() * 5)));
+            // つよさは なかま（レベルで まっすぐ ふえる）に あわせる。 エリア1〜40を とおして、そだてれば かならず 勝てる 曲線
+            const E = area * 1.9 + bi * .6 + (boss ? 3 : 0), sf = (x) => Math.max(.8, Math.min(1.25, x)), st = {hp: (34 + E * 10) * sf(m.bias[0]), atk: Math.round((6 + E * 2.9) * sf(m.bias[1])), def: Math.round((2 + E * 1.25) * sf(m.bias[2])), spd: Math.round((8 + E * .8) * sf(m.bias[3]))};
+            out.push({name: m.name, ic: ["🍙", "🐟", "🌸", "🌙", "🐉", "🍄", "🪨", "🛡️", "🎮", "🤖", "⭐", "🕊️", "🐚", "🔥", "❄️", "⚡", "🦊", "🎵", "⚙️", "🧸"][m.f], hp: Math.round(st.hp * (boss ? 2.2 : 1)), max: Math.round(st.hp * (boss ? 2.2 : 1)), atk: st.atk, def: st.def, spd: st.spd, ally: false, boss, f: m.f});
         }
         return out;
     }
@@ -44,45 +46,75 @@
             for(const a of order){
                 if(a.hp <= 0 || !P.some((x) => x.hp > 0) || !E.some((x) => x.hp > 0)) continue;
                 const mine = a.ally ? P : E, theirs = (a.ally ? E : P).filter((x) => x.hp > 0);
-                let txt = "";
+                let txt = "", act = null;
                 if(a.ally && a.cl === 2 && mine.some((x) => x.hp > 0 && x.hp < x.max * .5) && round % 2){
                     const t = mine.filter((x) => x.hp > 0).sort((x, y) => x.hp / x.max - y.hp / y.max)[0], h = Math.round(a.atk * 2.2); t.hp = Math.min(t.max, t.hp + h);
+                    act = {side: 0, i: P.indexOf(a), tside: 0, ti: P.indexOf(t), d: h, heal: 1};
                     txt = a.ic + a.name + "：" + M.skillName(0 * 100 + 40 + Math.min(9, Math.floor(a.lv / 12))) + " → " + t.name + " +" + h;
                 } else {
                     const t = theirs[Math.floor(r() * theirs.length)], magic = a.ally && a.cl === 1 && round % 2 === 0, crit = r() < .1;
                     let d = Math.max(1, Math.round((a.atk * (magic ? 1.9 : 1) * (.9 + r() * .2) - t.def * (magic ? .2 : .5)) * (crit ? 1.6 : 1)));
                     if(a.cl === 3 && a.ally && r() < .25) d = Math.round(d * 1.5);
                     t.hp = Math.max(0, t.hp - d);
+                    act = {side: a.ally ? 0 : 1, i: (a.ally ? P : E).indexOf(a), tside: a.ally ? 1 : 0, ti: (a.ally ? E : P).indexOf(t), d, magic, crit};
                     txt = a.ic + a.name + (magic ? "：" + M.skillName(Math.min(9, Math.floor(a.lv / 12))) : "") + " → " + t.ic + t.name + " −" + d + (crit ? " 💥" : "") + (t.hp <= 0 ? " ✖" : "");
                 }
-                ev.push({txt, s: snap()});
+                ev.push({txt, s: snap(), act});
             }
         }
         return {ev, win: E.every((x) => x.hp <= 0)};
     }
     const hp = (x, v) => '<div style="min-width:70px;flex:1"><div style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.ic + esc(x.name) + '</div><div style="height:7px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden"><div style="height:100%;width:' + Math.max(0, v / x.max * 100) + '%;background:' + (x.ally ? "#58d68d" : "#ec7063") + '"></div></div></div>';
+    const MAXA = 40;   // 全40エリア（21から うら面）
+    // 3Dの 戦い：なかま（左）と モンスター（右）。 state() の いまの HP と 直前の できごとを うつす
+    function scene(el, P, E, state){
+        if(!el || !PBG.d3) return () => {};
+        let v; try{ v = PBG.d3.view(el, {w: 360, h: 220, sky: ["#1d2a5a", "#7a6ab0"], eye: [0, 5.6, 9.6], at: [0, .6, 0], fov: 36}); }catch(_e){ return () => {}; }
+        let raf = 0, last = 0, alive = true, seen = -1, act = null, at = 0;
+        const pos = (side, k, n) => [side * (2.3 + (k % 2) * .9), (k - (n - 1) / 2) * 1.05];
+        const CLC = ["#ff8a5c", "#8a5ac0", "#f4f4ff", "#3f9a4a", "#6a6a80"];
+        const frame = (now) => {
+            if(!alive) return; if(!el.isConnected){ alive = false; return; }
+            const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const st = state(), t = v.time;
+            if(st.n !== seen){ seen = st.n; act = st.act; at = t; if(act){ const tp = act.tside === 0 ? pos(-1, act.ti, P.length) : pos(1, act.ti, E.length); if(act.heal) v.burst(tp[0], 1, tp[1], ["#9be58a", "#ffffff"], 14, .6); else { v.burst(tp[0], .8, tp[1], act.magic ? ["#c87aff", "#8fd8ff"] : ["#ffe27a", "#ff8a5c"], act.crit ? 22 : 9, act.crit ? 1 : .6); if(act.crit) v.shake(.3); } v.pop(tp[0], 1.7, tp[1], (act.heal ? "+" : "−") + act.d, act.heal ? "#9be58a" : "#ffd0d0"); } }
+            const lunge = (side, k) => act && act.side === (side < 0 ? 0 : 1) && act.i === k ? Math.sin(Math.min(1, (t - at) * 4) * Math.PI) * .9 : 0;
+            v.begin(); v.box(0, -.3, 0, 11, .5, 6, "#5a7a58"); v.box(0, -.04, 0, 10, .03, 4.6, "#8a9a6a");
+            PBG.d3.M.tree(v, -4.6, 0, -2.6, 1.1); PBG.d3.M.tree(v, 4.8, 0, -2.5, 1.3); PBG.d3.M.tree(v, .4, 0, -2.9, .8);
+            P.forEach((m, k) => { const q = pos(-1, k, P.length), x = q[0] + lunge(-1, k), z = q[1]; if(st.hp[0][k] <= 0){ v.box(x, .1, z, .9, .2, .5, "#77708a"); return; } PBG.d3.M.hero(v, x, 0, z, {ry: 1.45, s: .82, color: CLC[m.cl], hat: k ? "#d9a441" : "#3d7bff", walk: lunge(-1, k) > .1, floor: 0});
+                if(m.cl === 0) v.box(x + .42, .62, z + .2, .08, .8, .08, "#e8eeff", {rz: -.5 - lunge(-1, k)}); else if(m.cl === 1 || m.cl === 2){ v.cyl(x + .42, .6, z + .2, .07, 1, .07, "#8a5a34"); v.ball(x + .42, 1.14, z + .2, .22, .22, .22, m.cl === 1 ? "#c87aff" : "#9be58a", {e: .8}); } else if(m.cl === 3) v.tub(x + .42, .62, z + .2, .12, .8, .4, "#a8763a"); else v.cone(x + .42, .55, z + .2, .14, .5, .14, "#cfd6e6", {rz: -1.4}); });
+            E.forEach((m, k) => { const q = pos(1, k, E.length); PBG.d3.M.monster(v, q[0] - lunge(1, k), 0, q[1], {s: m.boss ? 1.7 : 1, f: m.f, face: -1, boss: m.boss, down: st.hp[1][k] <= 0}); });
+            v.end(dt); raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        return () => { alive = false; cancelAnimationFrame(raf); };
+    }
     function home(){
         PBG.stop(); const g = L(), P = party();
         const cards = P.map((m, k) => '<div class="pbg-npc" style="--h:' + (k * 70) + '"><span class="pbg-av">' + m.ic + '</span><span><b>' + esc(m.name) + ' Lv' + m.lv + '</b><small>' + CLS[m.cl].ic + esc(T(CLS[m.cl].n)) + ' ／ HP ' + m.max + ' ATK ' + m.atk + ' DEF ' + m.def + '</small></span></div>').join("");
         PBG.sheet(PBG.head("📜 " + T(["ARE伝説 〜ヒーローの冒険〜", "ARE Legend: Hero's Adventure", "ARE传说 〜英雄的冒险〜", "ARE 전설 〜히어로의 모험〜"]), T(["あいさつした人が仲間に！もう一度あいさつでレベルアップ。", "People you greet join your party! Greet again to level them up.", "打过招呼的人会成为伙伴！再次打招呼可升级。", "인사한 사람이 동료가 돼요! 다시 인사하면 레벨업."])) +
             '<div class="meta">🪙 ' + g.gold + '　🗺 ' + T(["クリア", "Cleared", "已通关", "클리어"]) + ' ' + g.area + T([" エリア", " areas", " 区域", " 지역"]) + '　💎 ' + Object.keys(g.ch).length + ' / 100</div>' + cards +
-            '<div class="row"><button type="button" data-t="pbg:l_go" data-a="' + (g.area + 1) + '">🗺 ' + T(["冒険に行く", "Adventure", "去冒险", "모험하기"]) + '：' + esc(T(AREA[g.area % 20])) + (g.area >= 20 ? " Ⅱ" : "") + '</button></div>' +
+            '<div class="row"><button type="button" data-t="pbg:l_go" data-a="' + Math.min(MAXA, g.area + 1) + '">🗺 ' + T(["冒険に行く", "Adventure", "去冒险", "모험하기"]) + '：' + esc(T(AREA[g.area % 20])) + (g.area >= 20 ? " Ⅱ" : "") + '</button></div>' +
             '<div class="row"><button type="button" class="button-secondary" data-t="pbg:l_train">💪 ' + T(["ヒーロー訓練", "Train Hero", "训练英雄", "히어로 훈련"]) + ' 🪙' + trainCost(g.hl) + '</button><button type="button" class="button-secondary" data-t="pbg:l_charm">💎 ' + T(["チャーム", "Charms", "魔法饰品", "참"]) + '</button><button type="button" class="button-secondary" data-t="pbg:npc">👥 ' + T(["仲間・あいさつ", "Party / Greet", "伙伴·打招呼", "동료/인사"]) + '</button></div>' +
             '<div class="row"><button type="button" class="button-secondary" data-t="pbg:l_areas">🗺 ' + T(["エリア選び", "Choose area", "选择区域", "지역 선택"]) + '</button><button type="button" class="button-secondary" data-t="pbg:l_story">📖 ' + T(["物語編", "Story mode", "故事篇", "스토리 편"]) + '</button></div>' + PBG.back("menu"));
     }
     function areas(){
-        const g = L(), arr = []; for(let k = 1; k <= Math.min(20, g.area + 1); k++) arr.push('<button type="button" data-t="pbg:l_go" data-a="' + k + '">' + (k <= g.area ? "⭐" : "") + k + '<br><small>' + esc(T(AREA[k - 1]).slice(0, 5)) + '</small></button>');
+        const g = L(), arr = []; for(let k = 1; k <= Math.min(MAXA, g.area + 1); k++) arr.push('<button type="button" data-t="pbg:l_go" data-a="' + k + '">' + (k <= g.area ? "⭐" : "") + k + '<br><small>' + esc(T(AREA[(k - 1) % 20]).slice(0, 5)) + (k > 20 ? "Ⅱ" : "") + '</small></button>');
         PBG.sheet(PBG.head("🗺 " + T(["エリア選び", "Choose area", "选择区域", "지역 선택"])) + '<div class="pbg-st">' + arr.join("") + '</div><div class="row"><button type="button" class="button-secondary" data-t="pbg:l_home">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>');
     }
     function adventure(area, bi, P, log, got){
         const g = L(); P = P || party(); log = log || []; got = got || {gold: 0, xp: 0, chests: 0};
         const E = foes(area, bi), r = PBG.rngOf((Date.now() & 0xffffff) + bi), out = sim(P, E, r);
         let i = 0; const lines = [], total = out.ev.length;
-        const draw = (s) => {
-            PBG.sheet(PBG.head("🗺 " + esc(T(AREA[(area - 1) % 20])) + "  " + (bi === 3 ? "👑 BOSS" : (bi + 1) + " / 3")) + '<div class="pbg-hud" style="gap:4px;flex-wrap:wrap">' + P.map((x, k) => hp(x, s[0][k])).join("") + '</div><div class="pbg-hud" style="gap:4px;flex-wrap:wrap;margin-top:6px">' + E.map((x, k) => hp(x, s[1][k])).join("") + '</div><div class="pbg-msg" style="max-height:11em;overflow:auto">' + lines.slice(-6).join("<br>") + '</div>' + (log.length ? '<div class="meta">' + log.join(" ／ ") + '</div>' : ""));
+        let stopScene = () => {}, timer = 0; const now = {n: 0, act: null, hp: [P.map((x) => x.hp), E.map((x) => x.hp)]};
+        const draw = (s, a) => {
+            now.n++; now.hp = s; now.act = a || null;
+            const h = document.getElementById("lgBars"), m = document.getElementById("lgMsg"); if(!h || !m) return;
+            h.innerHTML = '<div class="pbg-hud" style="gap:4px;flex-wrap:wrap">' + P.map((x, k) => hp(x, s[0][k])).join("") + '</div><div class="pbg-hud" style="gap:4px;flex-wrap:wrap;margin-top:6px">' + E.map((x, k) => hp(x, s[1][k])).join("") + '</div>';
+            m.innerHTML = lines.slice(-4).join("<br>");
         };
         const step = () => {
-            if(i < total){ const e = out.ev[i++]; lines.push(esc(e.txt)); draw(e.s); PBG.setCleanup((() => { const id = setTimeout(step, 420); return () => clearTimeout(id); })()); return; }
+            if(i < total){ const e = out.ev[i++]; lines.push(esc(e.txt)); draw(e.s, e.act); timer = setTimeout(step, 520); return; }
+            stopScene();
             // おわり
             const gold = Math.round((area * 6 + bi * 3 + (bi === 3 ? 30 : 0)) * (1 + charmBonus(g).gold / 100)), xp = 4 + area * 2 + (bi === 3 ? 10 : 0), chest = bi === 3 || r() < .3;
             if(!out.win){ g.fights++; PBG.save(); PBG.sheet(PBG.head("💦 " + T(["全滅…", "Wiped out…", "全灭……", "전멸…"])) + '<div class="pbg-res"><div style="font-size:3em">💦</div><div class="meta">' + T(["チャームや訓練で強くなってまた挑戦！あいさつで仲間のレベルも上がるよ。", "Get stronger with charms and training, then try again! Greeting also levels your party.", "用饰品和训练变强再来挑战！打招呼也能给伙伴升级。", "참과 훈련으로 강해져서 다시 도전! 인사하면 동료 레벨도 올라요."]) + '</div></div><div class="row"><button type="button" data-t="pbg:l_go" data-a="' + area + '">' + T(["もう一度", "Retry", "再来一次", "다시 하기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:l_home">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>'); return; }
@@ -90,10 +122,14 @@
             let lvup = 0; while(g.xp >= need(g.hl) && g.hl < 99){ g.xp -= need(g.hl); g.hl++; lvup++; }
             let cm = ""; if(chest){ const tier = Math.min(9, Math.floor(r() * (2 + area / 2))), id = Math.floor(r() * 10) * 10 + tier, had = g.ch[id] || 0; g.ch[id] = had + 1; cm = "🎁 💎" + charmName(id) + (had ? " (+" + had + ")" : " NEW!"); }
             PBG.save();
-            const nx = bi < 3, clear = bi === 3; if(clear && area > g.area) g.area = area; PBG.save();
-            PBG.sheet(PBG.head("🎉 " + esc(T(AREA[(area - 1) % 20])) + "  " + (bi === 3 ? "BOSS" : (bi + 1) + " / 3")) + '<div class="pbg-res"><div style="font-size:3em">' + (clear ? "👑" : "🎉") + '</div><div>🪙+' + gold + "　⭐ EXP+" + xp + (lvup ? "　🆙 Lv" + g.hl : "") + '</div>' + (cm ? '<div style="margin-top:6px">' + esc(cm) + '</div>' : "") + (clear ? '<h3>' + T(["エリア クリア！", "Area clear!", "区域通关！", "지역 클리어!"]) + '</h3>' : "") + '</div><div class="row">' + (nx ? '<button type="button" data-t="pbg:l_go" data-a="' + area + '" data-b="' + (bi + 1) + '">' + T(["次の戦い ▶", "Next battle ▶", "下一场 ▶", "다음 전투 ▶"]) + '</button>' : '<button type="button" data-t="pbg:l_go" data-a="' + (area + 1) + '">' + T(["次のエリアへ ▶", "Next area ▶", "下一区域 ▶", "다음 지역 ▶"]) + '</button>') + '<button type="button" class="button-secondary" data-t="pbg:l_home">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>');
+            const nx = bi < 3, clear = bi === 3, first = clear && area > g.area; if(first) g.area = area; PBG.save();
+            PBG.sheet(PBG.head("🎉 " + esc(T(AREA[(area - 1) % 20])) + "  " + (bi === 3 ? "BOSS" : (bi + 1) + " / 3")) + '<div class="pbg-res"><div style="font-size:3em">' + (clear ? "👑" : "🎉") + '</div><div>🪙+' + gold + "　⭐ EXP+" + xp + (lvup ? "　🆙 Lv" + g.hl : "") + '</div>' + (cm ? '<div style="margin-top:6px">' + esc(cm) + '</div>' : "") + (clear ? '<h3>' + T(["エリア クリア！", "Area clear!", "区域通关！", "지역 클리어!"]) + '</h3>' : "") + '</div><div id="lgTail"></div><div class="row">' + (nx ? '<button type="button" data-t="pbg:l_go" data-a="' + area + '" data-b="' + (bi + 1) + '">' + T(["次の戦い ▶", "Next battle ▶", "下一场 ▶", "다음 전투 ▶"]) + '</button>' : area < MAXA ? '<button type="button" data-t="pbg:l_go" data-a="' + (area + 1) + '">' + T(["次のエリアへ ▶", "Next area ▶", "下一区域 ▶", "다음 지역 ▶"]) + '</button>' : "") + '<button type="button" class="button-secondary" data-t="pbg:l_home">← ' + T(["戻る", "Back", "返回", "뒤로"]) + '</button></div>');
+            if(first && PBG.tale && PBG.tale.milestone) PBG.tale.milestone("legend", area, document.getElementById("lgTail"));
         };
-        draw([P.map((x) => x.hp), E.map((x) => x.hp)]); PBG.setCleanup((() => { const id = setTimeout(step, 600); return () => clearTimeout(id); })());
+        PBG.setCleanup(() => { clearTimeout(timer); stopScene(); });
+        PBG.sheet(PBG.head("🗺 " + esc(T(AREA[(area - 1) % 20])) + (area > 20 ? " Ⅱ" : "") + "  " + (bi === 3 ? "👑 BOSS" : (bi + 1) + " / 3")) + '<div class="pbg-play"><div id="lgScene"></div></div><div id="lgBars"></div><div class="pbg-msg" id="lgMsg" style="min-height:6.6em"></div>' + (log.length ? '<div class="meta">' + log.join(" ／ ") + '</div>' : "") + '<div class="row"><button type="button" class="button-secondary" data-t="pbg:l_home">← ' + T(["撤退", "Retreat", "撤退", "후퇴"]) + '</button></div>');
+        stopScene = scene(document.getElementById("lgScene"), P, E, () => now);
+        draw(now.hp); timer = setTimeout(step, 700);
     }
     function charms(){
         const g = L(), ids = Object.keys(g.ch).map(Number).sort((a, b) => b % 10 - a % 10 || a - b);
@@ -102,7 +138,7 @@
     }
     const A = PBG.acts;
     A.l_home = () => home(); A.l_areas = () => areas(); A.l_charm = () => charms();
-    A.l_go = (n, d) => adventure(Math.max(1, +d.a || 1), +d.b || 0);
+    A.l_go = (n, d) => { PBG.stop(); adventure(Math.max(1, Math.min(MAXA, +d.a || 1)), +d.b || 0); };
     A.l_story = () => PBG.openGame("legend");
     A.l_train = () => { const g = L(), c = trainCost(g.hl); if(g.gold >= c && g.hl < 99){ g.gold -= c; g.hl++; PBG.save(); PBG.toast("🆙 Lv" + g.hl); } else PBG.toast(T(["コインが足りない！", "Not enough coins!", "金币不足！", "코인이 부족해요!"])); home(); };
     A.l_eq = (n, d) => { const g = L(), id = +d.i, at = g.eq.indexOf(id); if(at >= 0) g.eq.splice(at, 1); else if(g.eq.length < 3) g.eq.push(id); else PBG.toast(T(["3つまで", "Up to 3", "最多3个", "최대 3개"])); PBG.save(); charms(); };
