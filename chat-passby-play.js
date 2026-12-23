@@ -74,8 +74,8 @@
         st.textContent = ".pbg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.pbg-card{display:block;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;background:rgba(120,140,255,.12);color:inherit;cursor:pointer;font:inherit}.pbg-card b{display:block}.pbg-card small{opacity:.8;display:block;font-size:.78em}"
             + ".pbg-npc{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:hsla(var(--h),70%,60%,.16);border:1px solid hsla(var(--h),70%,70%,.4);margin:4px 0}.pbg-npc small{display:block;opacity:.85;font-size:.78em}.pbg-av{font-size:1.8em}"
             + ".pbg-st{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.pbg-st button{padding:10px 0;border-radius:10px;font:inherit;font-weight:800}.pbg-st button[disabled]{opacity:.35}"
-            + ".pbg-play{touch-action:none;user-select:none;-webkit-user-select:none}.pbg-play canvas{width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#10182c;touch-action:none}"
-            + ".pbg-hud{display:flex;justify-content:space-between;gap:8px;font-size:.9em;margin:2px 2px}.pbg-pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center;margin:6px 0}.pbg-pad button{font-size:1.4em;border-radius:12px}.pbg-pad .u{grid-column:2;grid-row:1}.pbg-pad .l{grid-column:1;grid-row:2}.pbg-pad .d{grid-column:2;grid-row:2}.pbg-pad .r{grid-column:3;grid-row:2}"
+            + ".pbg-play{touch-action:manipulation;user-select:none;-webkit-user-select:none}.pbg-play canvas{width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#10182c;touch-action:none}"
+            + ".pbg-hud{display:flex;justify-content:space-between;gap:8px;font-size:.9em;margin:2px 2px}.pbg-pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center;margin:6px 0}.pbg-pad button{font-size:1.4em;border-radius:12px}.pbg-pad button{touch-action:none}.pbg-pad .u{grid-column:2;grid-row:1}.pbg-pad .l{grid-column:1;grid-row:2}.pbg-pad .d{grid-column:2;grid-row:2}.pbg-pad .r{grid-column:3;grid-row:2}"
             + ".pbg-res{text-align:center;padding:10px}.pbg-res h3{margin:6px 0}.pbg-cells{display:grid;gap:2px;margin:6px auto;justify-content:center}.pbg-cells button{padding:0;border-radius:4px;font:inherit;min-width:0}.pbg-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}.pbg-row button{padding:8px 12px;border-radius:10px;font:inherit}.pbg-msg{min-height:3em;background:rgba(255,255,255,.07);border-radius:10px;padding:8px;margin:6px 0;line-height:1.6}";
         document.head.appendChild(st);
     }
@@ -153,6 +153,13 @@
         ctx.on(window, "pointerup", () => { ctx.ptr.down = false; });
         PBG.cur = ctx;
         try{ g.start(ctx); }catch(err){ host.textContent = "error: " + (err && err.message); }
+        fit(host.parentNode);
+    }
+    // せまい画面で 下が かくれるときは、ゲームの 部分が 上に来る位置まで 自動で スクロールする
+    function fit(box){
+        const sh = box && box.closest(".sheet"); if(!sh) return;
+        sh.scrollTop = 0; const a = sh.getBoundingClientRect(), b = box.getBoundingClientRect();
+        if(b.bottom > a.bottom) sh.scrollTop = b.top - a.top - 4;
     }
     // ---------- NPC 一覧 ----------
     let npcTab = "today", npcPage = 0;
