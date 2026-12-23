@@ -96,7 +96,7 @@
     const TOP4 = ["sengoku", "legend", "piece", "meikyu"];   // ふだん 出す 4本。 のこりは「＋」で ひらく
     function gridHtml(s){
         const all = PBG.games.map((g, i) => i), top = TOP4.map((id) => PBG.games.findIndex((g) => g.id === id)).filter((i) => i >= 0), rest = all.filter((i) => top.indexOf(i) < 0), open = !!PBG.gmore;
-        const card = (i) => { const g = PBG.games[i]; return '<button type="button" class="pbg-card" data-t="pbg:game" data-i="' + i + '"><b>' + g.icon + " " + esc(T(g.n)) + '</b><small>' + (g.prog ? esc(g.prog(s)) : (s.clear[g.id] || 0) + " / 10") + '</small></button>'; };
+        const card = (i) => { const g = PBG.games[i]; return '<button type="button" class="pbg-card" data-t="pbg:game" data-i="' + i + '"><b>' + g.icon + " " + esc(T(g.n)) + '</b><small>' + (g.prog ? esc(g.prog(s)) : (s.clear[g.id] || 0) + " / " + (g.max || 10)) + '</small></button>'; };
         return (open ? top.concat(rest) : top).map(card).join("") + (rest.length ? '<button type="button" class="pbg-card" data-t="pbg:gmore" aria-expanded="' + open + '"><b>' + (open ? "－ " + T(["閉じる", "Close", "收起", "닫기"]) : "＋ " + T(["ほかのゲーム", "More games", "更多游戏", "다른 게임"])) + '</b><small>' + (open ? "" : rest.length + T(["本", " more", "款", "개"])) + '</small></button>' : "");
     }
     function openMenu(){
@@ -109,7 +109,7 @@
     function openGame(i){
         stop(); const g = gref(i), s = sv(), c = s.clear[g.id] || 0;
         if(g.open){ css(); g.open(); return; }
-        sheet(head(g.icon + " " + esc(T(g.n)), esc(T(g.d))) + '<div class="pbg-st">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + n + '"' + (n > c + 1 ? " disabled" : "") + '>' + (n <= c ? "⭐" : "") + n + '</button>').join("") + '</div>' +
+        sheet(head(g.icon + " " + esc(T(g.n)), esc(T(g.d))) + '<div class="pbg-st">' + Array.from({length: g.max || 10}, (_, k) => k + 1).map((n) => '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + n + '"' + (n > c + 1 ? " disabled" : "") + '>' + (n <= c ? "⭐" : "") + n + '</button>').join("") + '</div>' +
             '<div class="meta">' + esc(T(g.how)) + '</div>' + back("menu"));
     }
     function playStage(i, st){
@@ -131,7 +131,7 @@
                 if(ended) return; ended = true; stop();
                 const best = s.best[g.id] || (s.best[g.id] = {}), isBest = score !== undefined && score > (best[st] || 0); if(isBest) best[st] = score;
                 if(win && (s.clear[g.id] || 0) < st) s.clear[g.id] = st; save(); if(win && g.onWin){ try{ g.onWin(st); }catch(_e){} }
-                const nx = win && st < 10;
+                const nx = win && st < (g.max || 10);
                 sheet(head(g.icon + " " + esc(T(g.n))) + '<div class="pbg-res"><div style="font-size:3em">' + (win ? "🎉" : "💦") + '</div><h3>' + (win ? T(["ステージ クリア！", "Stage clear!", "过关！", "스테이지 클리어!"]) : T(["残念…", "Too bad…", "可惜……", "아쉽다…"])) + '</h3>' + (score !== undefined ? '<div>' + T(["スコア", "Score", "得分", "점수"]) + ' <b>' + score + '</b>' + (isBest ? " 🏆 " + T(["ベスト！", "Best!", "最佳！", "최고 기록!"]) : "") + '</div>' : "") + '</div>' +
                     '<div class="row">' + (nx ? '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + (st + 1) + '">' + T(["次へ ▶", "Next ▶", "下一关 ▶", "다음 ▶"]) + '</button>' : "") + '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + st + '">' + T(["もう一度", "Retry", "再来一次", "다시 하기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:game" data-i="' + i + '">' + T(["ステージ選び", "Stages", "选关", "스테이지 선택"]) + '</button></div>');
             }
