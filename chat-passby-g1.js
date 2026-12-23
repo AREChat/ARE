@@ -102,8 +102,8 @@
         start(c){
             const P = PIC[c.stage - 1], n = P.length, rows = P.map(clue), cols = []; for(let x = 0; x < n; x++) cols.push(clue(P.map((r) => r[x]).join("")));
             const st = Array.from({length: n}, () => Array(n).fill(0)); let t0 = Date.now();
-            const mx = Math.max(...cols.map((q) => q.length)), my = Math.max(...rows.map((q) => q.length)), cell = Math.floor(Math.min(34, 300 / (n + my)));
-            const wrap = el("div", "display:grid;grid-template-columns:" + (my * 14) + "px repeat(" + n + "," + cell + "px);gap:2px;justify-content:center;font-size:11px"); c.host.appendChild(wrap);
+            const mx = Math.max(...cols.map((q) => q.length)), my = Math.max(...rows.map((q) => q.length)), cell = Math.floor(Math.min(34, ((c.host.clientWidth || 300) + 22 - my * 14 - 2 * n) / n));
+            const wrap = el("div", "display:grid;grid-template-columns:" + (my * 14) + "px repeat(" + n + "," + cell + "px);gap:2px;justify-content:center;font-size:11px;margin:0 -12px"); c.host.appendChild(wrap);
             wrap.appendChild(el("div", ""));
             cols.forEach((q) => wrap.appendChild(el("div", "text-align:center;line-height:1.1;display:flex;flex-direction:column;justify-content:flex-end", q.join("<br>"))));
             const cells = [];
