@@ -326,5 +326,5 @@
     }
     const mo = new MutationObserver(() => { if(!tmo) tmo = setTimeout(check, 120); });
     mo.observe(document.body, {childList: true, subtree: true});
-    PBG.fx = {cfg, sfx, voice, burst, photo, unlocked, cur: null, story: storyList, chapter, bgm: () => bg, padStep, check};
+    PBG.fx = {cfg, sfx, tone: (f, d) => { if(cfg.se){ try{ tone(f, d, {type: "triangle", v: .16}); }catch(_e){} } }, voice, burst, photo, unlocked, cur: null, story: storyList, chapter, bgm: () => bg, padStep, check};
 })();

@@ -90,27 +90,53 @@
     // ---- 下の4つは あたらしい ほんたい（chat-passby-kassen / legend / piece / maze .js）が この じゅんばんに はいる ばしょ ----
     ["legend", "piece", "sengoku", "meikyu"].forEach((id) => G.push({id, icon: "⏳", n: id, d: "", how: "", ph: 1}));
     // ===== 5. AREシューティング：うちゅうの ゴミ（ロボット まとまり）を うちおとせ =====
-    G.push({id: "shooting", icon: "🚀", n: ["AREシューティング 〜星空防衛〜", "ARE Shooting: Star Defense", "ARE射击 〜星空防卫〜", "ARE 슈팅 〜별하늘 방어〜"],
+    G.push({id: "shooting", max: 20, icon: "🚀", n: ["AREシューティング 〜星空防衛〜", "ARE Shooting: Star Defense", "ARE射击 〜星空防卫〜", "ARE 슈팅 〜별하늘 방어〜"],
         d: ["指で動かして自動でうつ。敵を倒して星を守ろう。", "Drag to move; your ship fires automatically.", "手指拖动飞船，自动射击，守护星球。", "손가락으로 움직이면 자동 발사. 적을 쓰러뜨려 별을 지켜요."],
-        how: ["画面をなぞって自分の機体を動かす（キーもOK）。ノルマの数を倒す。", "Drag across the screen to move (keys work too). Defeat the target number of enemies.", "在屏幕上拖动飞船（也可用键盘）。击败目标数量的敌人。", "화면을 끌어 이동(키보드도 가능). 목표 수만큼 적을 쓰러뜨리세요."],
+        how: ["画面をなぞって自分の機体を動かす（キーもOK）。ノルマの数を倒す。敵を下まで通すとハートが減る。5ステージごとに大きなボスが出るよ。", "Drag to move (keys work too). Defeat the quota. Enemies that slip past cost a heart. A boss appears every 5th stage.", "拖动飞船移动（也可用键盘）。击败目标数量。敌人漏到底部会扣心。每5关出现首领。", "화면을 끌어 이동(키보드도 가능). 목표 수를 쓰러뜨리세요. 적이 지나가면 하트 감소. 5단계마다 보스 등장."],
         start(c){
-            const W = 360, H = 480, cv = c.canvas(W, H), g = cv.getContext("2d"), rr = c.rng, S = c.stage;
-            let px = W / 2, hp = 3 + c.party.length, kills = 0, need = 12 + S * 4, fire = 0, inv = 0, sp = 0; const bl = [], en = [], st = Array.from({length: 40}, () => [rr() * W, rr() * H, rr() * 2 + 1]);
-            const E = ["👾", "🛸", "🤖", "☄️"];
+            const W = 360, H = 480, rr = c.rng, S = c.stage, need = 14 + S * 3, isBoss = S % 5 === 0;
+            let px = W / 2, hp = 4 + c.party.length, kills = 0, fire = 0, inv = 0, sp = .6, sh = 1.6, boss = null; const bl = [], en = [], drops = [];
+            const st = Array.from({length: 60}, () => [rr() * 16 - 8, -1 - rr() * 3, rr() * 20 - 10, .05 + rr() * .09]);
+            const v = c.view({w: W, h: H, sky: ["#050818", "#1c2456"], eye: [0, 21, 14], at: [0, 0, .3], fogr: [40, 70]});
+            const X = (x) => (x - W / 2) / 30, Z = (y) => (y - H / 2) / 30;
+            c.dbg = () => ({px, en, boss, drops, hp, set: (x) => { px = x; }});
             c.loop((dt) => {
                 sp -= dt; fire -= dt; inv -= dt; const spd = 230 * dt;
                 if(c.ptr.down) px += Math.max(-spd * 1.8, Math.min(spd * 1.8, c.ptr.x - px)); if(c.keys.ArrowLeft || c.keys.a) px -= spd; if(c.keys.ArrowRight || c.keys.d) px += spd; px = Math.max(16, Math.min(W - 16, px));
-                if(fire <= 0){ fire = .22 - Math.min(.06, S * .005); bl.push({x: px, y: H - 56}); if(S >= 6){ bl.push({x: px - 10, y: H - 50}); bl.push({x: px + 10, y: H - 50}); } }
-                if(sp <= 0 && kills + en.length < need + 4){ sp = Math.max(.35, .95 - S * .06); en.push({x: 20 + rr() * (W - 40), y: -20, v: 50 + S * 9 + rr() * 40, k: Math.floor(rr() * 3), t: 0, hp: S >= 8 && rr() < .3 ? 3 : 1}); }
-                bl.forEach((b) => b.y -= 420 * dt); en.forEach((e) => { e.t += dt; e.y += e.v * dt; if(e.k === 1) e.x += Math.sin(e.t * 3) * 70 * dt; });
-                for(const e of en) for(const b of bl) if(!b.d && Math.abs(e.x - b.x) < 18 && Math.abs(e.y - b.y) < 18){ b.d = 1; e.hp--; if(e.hp <= 0){ e.dead = 1; kills++; } }
-                for(const e of en) if(!e.dead && inv <= 0 && Math.abs(e.x - px) < 20 && Math.abs(e.y - (H - 40)) < 22){ e.dead = 1; hp--; inv = 1; }
-                for(let i = en.length - 1; i >= 0; i--) if(en[i].dead || en[i].y > H + 20){ if(!en[i].dead && en[i].y > H) { hp--; } en.splice(i, 1); }
+                if(fire <= 0){ fire = .2; bl.push({x: px, y: H - 56, vx: 0}); if(S >= 6){ bl.push({x: px - 8, y: H - 50, vx: -46}); bl.push({x: px + 8, y: H - 50, vx: 46}); } }
+                if(sp <= 0 && kills + en.length < need){ sp = Math.max(.42, .95 - S * .028); en.push({x: 26 + rr() * (W - 52), y: -20, v: 52 + S * 4.2 + rr() * 30, k: Math.floor(rr() * 3), t: rr() * 6, hp: S >= 8 && rr() < .25 ? 3 : 1}); }
+                if(isBoss && !boss && kills >= Math.floor(need / 2)){ boss = {x: W / 2, y: 90, t: 0, hp: 24 + S * 3, max: 24 + S * 3}; c.sfx("go"); v.shake(.6); }
+                if(boss && boss.hp > 0){ boss.t += dt; boss.x = W / 2 + Math.sin(boss.t * (.8 + S * .02)) * 130; sh -= dt; if(sh <= 0){ sh = Math.max(.8, 1.7 - S * .04); drops.push({x: boss.x, y: boss.y + 20}); } }
+                bl.forEach((b) => { b.y -= 420 * dt; b.x += b.vx * dt; }); en.forEach((e) => { e.t += dt; e.y += e.v * dt; if(e.k === 1) e.x = Math.max(20, Math.min(W - 20, e.x + Math.sin(e.t * 3) * 60 * dt)); });
+                drops.forEach((d) => d.y += (120 + S * 4) * dt);
+                for(const e of en) for(const b of bl) if(!b.d && !e.dead && Math.abs(e.x - b.x) < 19 && Math.abs(e.y - b.y) < 18){ b.d = 1; e.hp--; if(e.hp <= 0){ e.dead = 1; kills++; c.sfx("tap"); v.burst(X(e.x), .5, Z(e.y), ["#ffd86b", "#ff7ab0", "#8fd6ff"], 10); } }
+                if(boss && boss.hp > 0) for(const b of bl) if(!b.d && Math.abs(boss.x - b.x) < 38 && Math.abs(boss.y - b.y) < 24){ b.d = 1; boss.hp--; if(boss.hp <= 0){ c.sfx("mile"); v.shake(.8); v.burst(X(boss.x), 1, Z(boss.y), ["#ffe27a", "#ff7ab0", "#ffffff"], 50, 1.6); } }
+                const hurt = () => { hp--; inv = 1; c.sfx("off"); v.shake(.35); };
+                for(const e of en) if(!e.dead && inv <= 0 && Math.abs(e.x - px) < 20 && Math.abs(e.y - (H - 40)) < 22){ e.dead = 1; hurt(); v.burst(X(e.x), .5, Z(e.y), "#ff6a6a", 12); }
+                for(let i = drops.length - 1; i >= 0; i--){ const d = drops[i]; if(inv <= 0 && Math.abs(d.x - px) < 18 && Math.abs(d.y - (H - 40)) < 18){ hurt(); drops.splice(i, 1); } else if(d.y > H + 10) drops.splice(i, 1); }
+                for(let i = en.length - 1; i >= 0; i--) if(en[i].dead || en[i].y > H + 20){ if(!en[i].dead){ hp--; c.sfx("off"); } en.splice(i, 1); }
                 for(let i = bl.length - 1; i >= 0; i--) if(bl[i].d || bl[i].y < -10) bl.splice(i, 1);
-                g.fillStyle = "#070b1c"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; st.forEach((s) => { s[1] = (s[1] + s[2] * 30 * dt) % H; g.fillRect(s[0], s[1], s[2], s[2]); });
-                g.font = "26px serif"; g.textAlign = "center"; g.textBaseline = "middle"; en.forEach((e) => g.fillText(E[e.k], e.x, e.y)); g.fillStyle = "#7df"; bl.forEach((b) => g.fillRect(b.x - 2, b.y - 8, 4, 12)); if(inv <= 0 || Math.floor(inv * 10) % 2) g.fillText("🚀", px, H - 40);
-                c.hud("❤ " + hp, "🎯 " + kills + "/" + need);
-                if(kills >= need) c.end(true, kills * 10 + hp * 50); else if(hp <= 0) c.end(false);
+                v.begin();
+                st.forEach((s) => { s[2] += dt * (2 + s[3] * 30); if(s[2] > 10) s[2] = -10; v.box(s[0], s[1], s[2], s[3], s[3], s[3] * 3, "#cfd8ff", {e: 1}); });
+                v.box(0, -.5, Z(H - 4), 13, .06, .12, "#5a7dff", {e: .8});
+                en.forEach((e) => {
+                    const x = X(e.x), z = Z(e.y), big = e.hp > 1 ? 1.3 : 1;
+                    if(e.k === 0){ v.ball(x, .4, z, 1 * big, .8 * big, .9 * big, "#a06adf"); [-.2, .2].forEach((k) => { v.ball(x + k * big, .62 * big, z + .34 * big, .24, .24, .16, "#ffffff"); v.ball(x + k * big, .62 * big, z + .43 * big, .11, .11, .08, "#20104a"); }); v.cyl(x, .95 * big, z, .07, .4, .07, "#c9a0ff"); v.ball(x, 1.15 * big, z, .2, .2, .2, "#ffd23a", {e: .7}); }
+                    else if(e.k === 1){ v.ball(x, .4, z, 1.25 * big, .35 * big, 1.25 * big, "#8fa4c4"); v.ball(x, .56, z, .6 * big, .5 * big, .6 * big, "#7ff0d0", {e: .4}); for(let k = 0; k < 4; k++){ const a = e.t * 4 + k * 1.57; v.ball(x + Math.cos(a) * .55 * big, .4, z + Math.sin(a) * .55 * big, .14, .14, .14, "#ffe27a", {e: 1}); } }
+                    else { v.box(x, .4, z, .7 * big, .7 * big, .7 * big, "#b5663e", {rx: e.t * 2, ry: e.t * 1.4}); v.box(x, .4, z, .5 * big, .9 * big, .5 * big, "#8a4a2e", {rx: e.t * 2, rz: .8}); v.ball(x, .4, z - .7, .35, .35, .7, "#ffb03a", {e: .9, a: .7}); }
+                });
+                if(boss && boss.hp > 0){ const x = X(boss.x), z = Z(boss.y); v.ball(x, .7, z, 3, .9, 2.4, "#d0567a"); v.ball(x, 1.2, z, 1.6, 1.2, 1.4, "#ffd1e0", {e: .2}); [-.4, .4].forEach((k) => { v.ball(x + k, 1.35, z + .6, .4, .4, .2, "#ffffff"); v.ball(x + k, 1.3, z + .72, .2, .2, .1, "#30102a"); }); for(let k = 0; k < 8; k++){ const a = boss.t * 2 + k * .785; v.ball(x + Math.cos(a) * 1.5, .6, z + Math.sin(a) * 1.2, .26, .26, .26, "#ffe27a", {e: 1}); } v.label(x, 2.3, z, "❤ " + boss.hp + "/" + boss.max, {size: 13, color: "#ff9ab8"}); }
+                drops.forEach((d) => { v.ball(X(d.x), .4, Z(d.y), .45, .45, .45, "#ff4a6a", {e: .8}); });
+                bl.forEach((b) => v.box(X(b.x), .4, Z(b.y), .14, .14, .55, "#7df4ff", {e: 1}));
+                if(inv <= 0 || Math.floor(inv * 10) % 2){
+                    const x = X(px), z = Z(H - 40);
+                    v.cone(x, .45, z - .25, .8, 1.5, .5, "#f4f6ff", {rx: -Math.PI / 2}); v.box(x, .35, z + .3, 1.7, .14, .55, "#4d7dff"); v.ball(x, .68, z, .42, .36, .6, "#7ff0ff", {e: .3});
+                    [-.75, .75].forEach((k) => v.box(x + k, .5, z + .38, .16, .34, .5, "#ff6a8a")); v.cone(x, .42, z + .85 + Math.sin(v.time * 30) * .08, .34, .7, .3, "#ffb03a", {rx: Math.PI / 2, e: 1});
+                }
+                v.end(dt);
+                c.hud("❤ " + Math.max(0, hp), "🎯 " + Math.min(kills, need) + "/" + need + (isBoss ? (boss && boss.hp <= 0 ? "　👑✓" : "　👑") : ""));
+                if(hp <= 0) c.end(false); else if(kills >= need && (!isBoss || (boss && boss.hp <= 0))) c.end(true, kills * 10 + hp * 50);
+                else if(kills + en.length < need && sp > 1) sp = 1;
             });
         }});
 })();
