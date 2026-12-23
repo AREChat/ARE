@@ -136,6 +136,7 @@ chat-passby.js
 chat-passby-key.js
 chat-passby-town.js
 chat-passby-play.js
+chat-passby-3d.js
 chat-passby-g1.js
 chat-passby-g2.js
 chat-passby-g3.js
