@@ -10,7 +10,7 @@
         d: ["見せられた花の並びを覚えて、同じように生けよう。", "Memorize the flower arrangement, then recreate it.", "记住花的排列，再原样插出来。", "보여 준 꽃 배열을 기억해 똑같이 꽂아요."],
         how: ["最初に並びが少しだけ見える。消えたら同じ順番に花を選ぶ。間違いは3回まで。16ステージからは「逆の順番」で選ぶよ。", "The arrangement is shown briefly. Pick flowers in the same order (from stage 16: reverse order). Up to 3 mistakes.", "排列短暂显示后消失，按相同顺序选花（16关起要倒序）。最多错3次。", "배열이 잠깐 보인 뒤 사라져요. 같은 순서로(16단계부터는 거꾸로) 고르세요. 실수는 3번까지."],
         start(c){
-            const F = ["🌸", "🌻", "🌷", "🌹", "🌼", "💮"], n = Math.min(9, 3 + Math.ceil(c.stage * .3)), kinds = Math.min(6, 3 + Math.ceil(c.stage / 4)), rev = c.stage >= 16, show = n * (1.2 - .02 * c.stage), RN = 3;
+            const F = ["🌸", "🌻", "🌷", "🌹", "🌼", "💮"], rev = c.stage >= 16, n = Math.min(9, 3 + Math.ceil(c.stage * .3)) - (rev ? 1 : 0), kinds = Math.min(6, 3 + Math.ceil(c.stage / 4)), show = n * (1.2 - .02 * c.stage), RN = 3;
             let round = 0, lives = 3, tgt = [], idx = 0, phase = 0, left = 0;
             const v = c.view({w: 360, h: 300, sky: ["#2a2350", "#5a4a86"], eye: [0, 4.2, 8.4], at: [0, 1.4, 0]});
             const msg = el("div", "font-size:1.5em;text-align:center;min-height:1.8em;letter-spacing:3px"); msg.className = "pbg-msg"; const row = el("div", ""); row.className = "pbg-row"; c.host.append(msg, row);
@@ -46,7 +46,7 @@
         how: ["ニュースが出た会社の株を「全部買う」、次の日に「全部売る」が基本。ニュースはときどき外れる。ゲームの中だけのお金（本物のお金ではありません）。", "Buy the company in the news, sell the next day. News is sometimes wrong. Game money only.", "买新闻里的公司，第二天卖出。新闻偶尔不准。仅限游戏内货币。", "뉴스에 나온 회사를 사서 다음 날 팔아요. 뉴스는 가끔 틀려요. 게임 머니예요."],
         start(c){
             const CO = [["ARE堂", "ARE-do"], ["ソラ運輸", "Sora Transport"], ["ミドリ農園", "Midori Farm"], ["ホシ電機", "Hoshi Electric"]], COL = ["#ff8a5c", "#4aa8ff", "#57c46a", "#b58bff"], D = 20;
-            let day = 0, cash = 1000; const price = [100, 80, 60, 120], own = [0, 0, 0, 0], tr = [0, 0, 0, 0], shown = price.slice(); const target = 1080 + c.stage * 38, acc = Math.max(.72, .93 - c.stage * .012);
+            let day = 0, cash = 1000; const price = [100, 80, 60, 120], own = [0, 0, 0, 0], tr = [0, 0, 0, 0], shown = price.slice(); const target = 1080 + c.stage * 24, acc = Math.max(.72, .93 - c.stage * .012);
             const v = c.view({w: 360, h: 260, sky: ["#6fb8ff", "#d8f0ff"], eye: [0, 5.4, 10.5], at: [0, 1.6, 0]});
             const box = el("div", "font-size:.9em"); const msg = el("div", ""); msg.className = "pbg-msg"; c.host.append(msg, box);
             const worth = () => cash + own.reduce((a, q, i) => a + q * price[i], 0);
@@ -62,8 +62,8 @@
             };
             const paint = () => {
                 c.hud(c.T(["日", "Day", "第", "일"]) + " " + day + "/" + D, "💰 " + Math.round(worth()) + " / " + target); msg.innerHTML = nw; box.innerHTML = "";
-                CO.forEach((co, i) => { const r = el("div", "display:flex;gap:4px;align-items:center;justify-content:space-between;margin:4px 0"); r.innerHTML = "<span style='flex:1;border-left:6px solid " + COL[i] + ";padding-left:6px'>" + c.esc(c.T(co)) + "<br><small>¥" + Math.round(price[i]) + "　×" + own[i] + "</small></span>";
-                    r.append(btn(c.T(["買う", "Buy", "买", "사기"]), () => buy(i, 1)), btn(c.T(["全部買う", "Max", "全买", "전부"]), () => buy(i, 1e9)), btn(c.T(["全部売る", "Sell all", "全卖", "전부 팔기"]), () => sell(i, 1e9))); box.appendChild(r); });
+                CO.forEach((co, i) => { const r = el("div", "display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end;margin:4px 0"); r.innerHTML = "<span style='flex:1 1 6em;border-left:6px solid " + COL[i] + ";padding-left:6px'>" + c.esc(c.T(co)) + "<br><small>¥" + Math.round(price[i]) + "　×" + own[i] + "</small></span>";
+                    r.append(btn(c.T(["買う", "Buy", "买", "사기"]), () => buy(i, 1)), btn(c.T(["全部買う", "Max", "全买", "전부"]), () => buy(i, 1e9)), btn(c.T(["全部売る", "Sell all", "全卖", "전부 팔기"]), () => sell(i, 1e9))); r.querySelectorAll("button").forEach((b) => { b.style.cssText += ";white-space:nowrap;min-height:36px;padding:6px 8px"; }); box.appendChild(r); });
                 box.appendChild(btn(c.T(["次の日 ▶", "Next day ▶", "下一天 ▶", "다음 날 ▶"]), next, "margin-top:8px;padding:10px 18px;font:inherit;border-radius:10px;width:100%"));
             };
             paint();

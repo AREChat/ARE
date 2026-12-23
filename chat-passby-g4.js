@@ -11,7 +11,7 @@
         d: ["出てきたハムスターをタップ。爆弾は触っちゃダメ！", "Tap the hamsters as they pop up. Never touch the bombs!", "点击冒出来的仓鼠。不要碰炸弹！", "튀어나온 햄스터를 탭! 폭탄은 건드리면 안 돼요."],
         how: ["時間内にノルマの数をタッチ。爆弾を押すと2匹分減る。金色のハムスターは3匹分！", "Hit the quota in time. Bombs cost 2. A golden hamster counts as 3!", "限时达成目标数量。碰炸弹减2只，金色仓鼠算3只！", "제한 시간 안에 목표를 채우세요. 폭탄은 -2, 황금 햄스터는 +3!"],
         start(c){
-            const S = c.stage, need = 10 + Math.round(S * 1.8), up = Math.max(.72, 1.35 - S * .032), maxUp = 1 + Math.ceil(S / 5), rate = 2.2 + S * .07, bombP = Math.min(.28, .07 + S * .011); let tl = 30 + S, got = 0;
+            const S = c.stage, need = 10 + Math.round(S * 2.4), up = Math.max(.72, 1.35 - S * .032), maxUp = 1 + Math.ceil(S / 5), rate = 2.2 + S * .07, bombP = Math.min(.28, .07 + S * .011); let tl = 30 + S, got = 0;
             const H = Array.from({length: 9}, () => ({s: 0, t: 0, k: 0, y: 0, hit: 0}));
             const v = c.view({w: 360, h: 380, sky: ["#5bb0ee", "#cdefff"], eye: [0, 6.6, 6], at: [0, 0, .2]});
             const P = (i) => [(i % 3 - 1) * 1.6, (Math.floor(i / 3) - 1) * 1.6];
