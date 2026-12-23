@@ -1,6 +1,6 @@
 "use strict";
-// ===== ARE ランタンの塔 〜のぼれ！ 12かいの ローグライト・カードバトル〜（すれちがい ミニゲーム 21本目）=====
-// ・ひろばの 人気ゲームを めざした 大型ゲーム。 1回の ぼうけん＝ 12かい。 6かいに 中ボス、12かいに 大ボス（4体の うち 1体）。
+// ===== ARE ランタンの塔 〜のぼれ！ 24かいの ローグライト・カードバトル〜（すれちがい ミニゲーム 21本目）=====
+// ・ひろばの 人気ゲームを めざした 大型ゲーム。 1回の ぼうけん＝ 24かい。 6・12・18かいに 中ボス、24かいに 大ボス（4体の うち 1体）。
 // ・毎かい 「どの へやに すすむか」を えらぶ：バトル／つよい てき／やすむ／おみせ／たからばこ／できごと。 カードを ふやして デッキを きたえよう。
 // ・カード 33しゅるい（きょうか版も あり）／いぶつ（遺物）12／てき 23体／できごと 6／むずかしさ 0〜5／まいにち チャレンジ（ひがわりルール＋れんぞく ボーナス）。
 // ・ひろばの「なかま」（あいさつした NPC）が いっしょに たたかう（タテ・ツルギ・ヤで はたらきが ちがう）。 あいさつすると コインも もらえる。
@@ -16,7 +16,7 @@
     // ---------- ことば ----------
     const S = {
         title: "AREランタンの塔|ARE Lantern Tower|ARE 提灯之塔|ARE 등불의 탑",
-        sub: "登れ！12階。カードを集めてボスを倒そう|Climb 12 floors! Collect cards and beat the boss|攀登12层！收集卡牌打倒首领|12층을 올라라! 카드를 모아 보스를 쓰러뜨려요",
+        sub: "登れ！24階。カードを集めてボスを倒そう|Climb 24 floors! Collect cards and beat the boss|攀登24层！收集卡牌打倒首领|24층을 올라라! 카드를 모아 보스를 쓰러뜨려요",
         start: "▶ 始める|▶ Start|▶ 开始|▶ 시작",
         cont: "🔁 続きから|🔁 Continue|🔁 继续|🔁 이어하기",
         daily: "📅 今日のチャレンジ|📅 Daily Challenge|📅 今日挑战|📅 오늘의 챌린지",
@@ -76,7 +76,7 @@
         weak: "弱い（攻撃25%減る）|Weak (-25% damage dealt)|虚弱（攻击减少25%）|약화 (공격 25% 감소)",
         vuln: "脆い（うけるダメージ50%増える）|Vulnerable (+50% damage taken)|易伤（受到伤害增加50%）|취약 (받는 피해 50% 증가)",
         strn: "力（攻撃が増える）|Strength (more attack damage)|力量（攻击增加）|힘 (공격력 증가)",
-        howText: "1) 12階を登る。階ごとに進む部屋を選ぶ。2) バトルはカードで戦う。 ⚡（エネルギー）は毎ターン3。カードをタップで使い、「ターン終わり」で敵が動く。3) 敵の上のマークが「次の攻撃」。ブロックで防ごう。4) 勝ったらカードを1枚ゲット。デッキを鍛えよう。5) やられてもランタンコインがもらえる。「強くなる」でずっと強く！6) 広場で選んだ仲間がいっしょに戦うよ。|1) Climb 12 floors, choosing a room each time. 2) Battles use cards. You get 3 ⚡ each turn; tap cards to play them and press End turn. 3) The icon above a foe shows its next attack — use Block! 4) Win to add a card to your deck. 5) Even if you lose you earn Lantern coins — spend them on permanent upgrades. 6) Companions picked in the Square fight with you.|1）攀登12层，每层选择前往的房间。2）战斗用卡牌进行，每回合有3点⚡，点击卡牌使用，按“结束回合”后敌人行动。3）敌人头上的图标是下一次攻击，用格挡防御。4）获胜后可选一张卡牌加入牌组。5）失败也能获得灯币，用来永久强化。6）在广场选择的伙伴会一起战斗。|1) 12층을 오르며 매번 갈 방을 고릅니다. 2) 전투는 카드로 합니다. 매 턴 ⚡ 3, 카드를 탭해 사용하고 '턴 종료'를 누르면 적이 움직여요. 3) 적 위의 아이콘이 다음 공격이니 방어로 막으세요. 4) 이기면 카드를 1장 얻어요. 5) 져도 코인을 얻어 영구 강화에 쓸 수 있어요. 6) 광장에서 고른 동료가 함께 싸워요."
+        howText: "1) 24階を登る（6・12・18階に中ボス）。階ごとに進む部屋を選ぶ。2) バトルはカードで戦う。 ⚡（エネルギー）は毎ターン3。カードをタップで使い、「ターン終わり」で敵が動く。3) 敵の上のマークが「次の攻撃」。ブロックで防ごう。4) 勝ったらカードを1枚ゲット。デッキを鍛えよう。5) やられてもランタンコインがもらえる。「強くなる」でずっと強く！6) 広場で選んだ仲間がいっしょに戦うよ。|1) Climb 24 floors, choosing a room each time. 2) Battles use cards. You get 3 ⚡ each turn; tap cards to play them and press End turn. 3) The icon above a foe shows its next attack — use Block! 4) Win to add a card to your deck. 5) Even if you lose you earn Lantern coins — spend them on permanent upgrades. 6) Companions picked in the Square fight with you.|1）攀登24层，每层选择前往的房间。2）战斗用卡牌进行，每回合有3点⚡，点击卡牌使用，按“结束回合”后敌人行动。3）敌人头上的图标是下一次攻击，用格挡防御。4）获胜后可选一张卡牌加入牌组。5）失败也能获得灯币，用来永久强化。6）在广场选择的伙伴会一起战斗。|1) 24층을 오르며 매번 갈 방을 고릅니다. 2) 전투는 카드로 합니다. 매 턴 ⚡ 3, 카드를 탭해 사용하고 '턴 종료'를 누르면 적이 움직여요. 3) 적 위의 아이콘이 다음 공격이니 방어로 막으세요. 4) 이기면 카드를 1장 얻어요. 5) 져도 코인을 얻어 영구 강화에 쓸 수 있어요. 6) 광장에서 고른 동료가 함께 싸워요."
     };
     const t = (k, o) => fill(P(S[k]), o);
 
@@ -185,6 +185,7 @@
         king: ["👑", "ノイズ王|Noise King|噪音王|노이즈 왕", 105, [m({s: 2, a: 8}), m({a: 13, h: 2}), m({b: 20}), m({a: 22, v: 1})], 4],
         vortex: ["🌀", "乱れ渦|Chaos Vortex|紊乱漩涡|혼돈의 소용돌이", 100, [m({w: 2, a: 10}), m({a: 5, h: 4}), m({v: 2, s: 2}), m({a: 20})], 4]
     };
+    const TOP = 24;
     const FK = Object.keys(FOES), byTier = (n) => FK.filter((k) => FOES[k][4] === n);
 
     // ---------- できごと ----------
@@ -263,6 +264,37 @@
             + "@media (prefers-reduced-motion:reduce){.tw-hit,.tw-pop{animation:none}}";
         document.head.appendChild(st);
     }
+    // 3Dの 塔の 部屋（自分と 仲間と 敵）
+    let stopScene = null;
+    function scene(){
+        if(stopScene){ stopScene(); stopScene = null; }
+        const el = document.getElementById("tw3d"); if(!el || !PBG.d3 || !B || !R) return;
+        let v; try{ v = PBG.d3.view(el, {w: 360, h: 180, sky: ["#120c2e", "#4a2f6a"], eye: [0, 3.5, 8.2], at: [0, .9, 0], fov: 34}); }catch(_e){ return; }
+        const b = B, run = R, hit = B.sfx3d || {}; B.sfx3d = null;
+        let raf = 0, last = 0, alive_ = true, t0 = 0;
+        const frame = (now) => {
+            if(!alive_) return; if(!el.isConnected){ alive_ = false; return; }
+            const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const t = v.time; t0 += dt;
+            v.begin(); v.box(0, -.3, 0, 11, .55, 6, "#5b4a72");
+            for(let i = -5; i <= 5; i++) v.box(i, -.01, 0, .92, .03, 5.6, i % 2 ? "#6c5a86" : "#62507c");
+            v.box(0, 1.9, -3, 11, 4, .25, "#3b2d5c"); for(let i = -2; i <= 2; i++){ v.box(i * 2.2, 2.2, -2.83, .8, 1.2, .06, "#8fb8ff", {e: .5}); v.ball(i * 2.2, 2.82, -2.83, .8, .8, .08, "#8fb8ff", {e: .5}); }
+            [-4.6, 4.6].forEach((x, k) => { v.cyl(x, 1, -2, .5, 2.2, .5, "#8a7aa8"); v.ball(x, 2.35 + Math.sin(t * 5 + k) * .05, -2, .5, .66, .5, "#ffb84a", {e: 1}); });
+            PBG.d3.M.hero(v, -3.1, 0, .5, {ry: 1.6, s: .95, floor: 0});
+            run.party.slice(0, 2).forEach((c, k) => { PBG.d3.M.monster(v, -4, 0, -.8 + k * 2, {s: .6, f: k * 7 + 3, face: 1}); v.label(-4, 1.25, -.8 + k * 2, c.e, {size: 15}); });
+            const n = b.foes.length;
+            b.foes.forEach((f, i) => {
+                const x = 1.2 + i * (n > 2 ? 1.5 : 1.9) + (hit.f && hit.f[i] && t0 < .35 ? (Math.random() - .5) * .3 : 0), z = i % 2 ? -.7 : .3, big = b.kind === "boss" ? 1.9 : b.kind === "elite" && i === 0 ? 1.45 : .8 + f.tier * .12;
+                if(f.hp > 0){ if(f.id === "ghost") PBG.d3.M.ghost(v, x, .1, z, big); else PBG.d3.M.monster(v, x, 0, z, {s: big, f: FK.indexOf(f.id), face: -1, boss: b.kind === "boss"}); v.label(x, big * 1.5 + .45, z, f.e, {size: b.kind === "boss" ? 30 : 20}); }
+                else PBG.d3.M.monster(v, x, 0, z, {s: big, f: 0, down: true});
+                if(i === b.tg && f.hp > 0) v.cone(x, big * 1.5 + 1.05 + Math.sin(t * 6) * .1, z, .3, -.35, .3, "#ffe27a", {e: 1});
+            });
+            v.end(dt); raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        if(hit.f) b.foes.forEach((f, i) => { if(hit.f[i]) v.burst(1.2 + i * 1.9, 1, i % 2 ? -.7 : .3, ["#ffe27a", "#ffffff"], 16, .9); });
+        if(hit.p){ v.burst(-3.1, 1.2, .5, "#ff7a7a", 14, .8); v.shake(.3); }
+        stopScene = () => { alive_ = false; cancelAnimationFrame(raf); };
+    }
     function show(html, title){
         css();
         const root = document.getElementById("twRoot");
@@ -309,10 +341,9 @@
 
     function genOpts(){
         const f = R.f; let o;
-        if(f === 12) o = ["boss"]; else if(f === 6) o = ["elite"];
+        if(f === TOP) o = ["boss"]; else if(f % 6 === 0) o = ["elite"];
         else if(f === 1) o = ["battle", "event"];
-        else if(f === 5) o = ["rest", "battle", "event"];
-        else if(f === 11) o = ["rest", "shop", "battle"];
+        else if(f % 6 === 5) o = f === TOP - 1 ? ["rest", "shop", "battle"] : ["rest", "battle", "event"];
         else {
             const W = [["battle", 40], ["event", 16], ["shop", 10], ["rest", 12], ["treasure", 8]]; if(f >= 3) W.push(["elite", 14]);
             o = []; const n = rnd() < .45 ? 3 : 2;
@@ -374,8 +405,8 @@
             if(!R.cur.foes){
                 let ids;
                 if(ty === "boss") ids = [pickOf(byTier(4))];
-                else if(ty === "elite") ids = [pickOf(byTier(3))];
-                else { const tier = R.f <= 5 ? 1 : 2, pool = byTier(tier), n = (R.f >= 3 && R.f !== 7 && rnd() < .5 && tier === 1) || (R.f >= 9 && rnd() < .5) ? 2 : 1; ids = []; for(let k = 0; k < n; k++) ids.push(pickOf(pool)); if(tier === 2 && n === 1 && R.f >= 10) ids.push(pickOf(byTier(1))); }
+                else if(ty === "elite") ids = R.f >= 18 ? [pickOf(byTier(3)), pickOf(byTier(2))] : [pickOf(byTier(3))];
+                else { const tier = R.f <= 5 ? 1 : R.f <= 17 ? 2 : 3, pool = byTier(tier), n = tier === 3 ? 1 : (R.f >= 3 && R.f !== 7 && rnd() < .5 && tier === 1) || (R.f >= 9 && rnd() < .5) ? 2 : 1; ids = []; for(let k = 0; k < n; k++) ids.push(pickOf(pool)); if(tier === 2 && n === 1 && R.f >= 10) ids.push(pickOf(byTier(1))); if(tier === 3 && R.f >= 21) ids.push(pickOf(byTier(1))); }
                 R.cur.foes = ids;
             }
             R.phase = "battle"; saveRun(); startBattle(R.cur.foes, ty);
@@ -388,7 +419,7 @@
             R.phase = "treasure"; saveRun(); viewTreasure();
         } else if(ty === "event"){ if(!R.cur.ev) R.cur.ev = pickOf(EK); R.phase = "event"; saveRun(); viewEvent(); }
     }
-    const nextFloor = () => { R.f++; R.cur = null; B = null; if(R.f > 12){ finish(true); return; } genOpts(); saveRun(); view(); };
+    const nextFloor = () => { if(R.f % 6 === 0) R.hp = Math.min(R.mhp, R.hp + Math.round(R.mhp * .4)); R.f++; R.cur = null; B = null; if(R.f > TOP){ finish(true); return; } genOpts(); saveRun(); view(); };
 
     // ---------- バトル ----------
     function mkFoe(id){
@@ -486,10 +517,12 @@
             (f.hp > 0 ? '<span class="tw-int">' + intentOf(f.intent) + (dmgPreview(f) && B.blk ? "" : "") + '</span>' : "") + '</button>').join("");
         const hand = B.hand.map((c, i) => { const d = CD[c.id], M = META(); return '<button type="button" class="tw-c' + (d.r === 2 ? " rare" : "") + '" style="--c:' + TYCOL[d.type] + '" data-t="pbg:t_play" data-i="' + i + '"' + (d.cost > B.en ? " disabled" : "") + '><span class="co">' + d.cost + '</span><b>' + esc(cname(c.id, c.up)) + '</b><small>' + esc(descOf(c.id, c.up)) + '</small></button>'; }).join("");
         const incoming = alive().reduce((a, f) => a + dmgPreview(f), 0);
-        show(topBar() + '<div class="tw-foes">' + foes + '</div>' +
+        B.sfx3d = {f: fx.f, p: fx.p};
+        show(topBar() + '<div class="pbg-play"><div id="tw3d"></div></div><div class="tw-foes">' + foes + '</div>' +
             '<div class="tw-me' + (fx.p ? " tw-hit" : "") + '"><div class="grow"><b>❤️ ' + R.hp + "/" + R.mhp + '</b>' + bar(R.hp, R.mhp, "me") + '</div><span>🛡 <b>' + B.blk + '</b></span><span>⚡ <b>' + B.en + '</b></span>' + (B.str ? "<span>💪" + B.str + "</span>" : "") + (B.weak ? "<span>💧" + B.weak + "</span>" : "") + (B.vuln ? "<span>🔻" + B.vuln + "</span>" : "") + (incoming ? '<span title="' + esc(P(["つぎに うける ダメージ|Incoming damage|将受到的伤害|받을 피해"].join(""))) + '">⚔→' + Math.max(0, incoming - B.blk) + '</span>' : "") + '</div>' +
             '<div class="tw-top">' + R.party.map((c) => '<span class="tw-chip">' + c.e + esc(c.n) + " " + TYN[c.ty][0] + mateVal(c) + '</span>').join("") + '<span class="meta">' + P(S.draw) + " " + B.dr.length + " ／ " + P(S.disc) + " " + B.di.length + '</span></div>' +
             '<div class="tw-hand tw-pop">' + hand + '</div><div class="row">' + btn(P(S.endTurn) + " ▶", "t_end") + '</div><div class="meta">' + P(S.selectTarget) + '</div>');
+        scene();
     }
     function winBattle(){
         B.over = "win"; sfx("hi");
@@ -501,6 +534,7 @@
         const rel = kind === "elite" ? (() => { const left = RK.filter((r) => R.relics.indexOf(r) < 0); return left.length ? pickOf(left) : null; })() : null;
         R.cur = {type: kind, rew: {g, cards, rel, took: false}}; if(rel) gainRelic(rel);
         R.phase = "reward"; B = null; saveRun(); viewReward();
+        if(R.f % 6 === 0 && PBG.tale && PBG.tale.milestone) PBG.tale.milestone("tower", R.f, document.getElementById("twTail"));
     }
     function rollCards(n, elite){
         const out = [], W = elite ? [40, 40, 20] : [60, 32, 8];
@@ -514,7 +548,7 @@
     function viewReward(){
         const r = R.cur.rew, M = META();
         show(topBar() + '<div class="tw-box"><b>🎉 ' + P(S.reward) + '</b><div>' + fill(P(S.gotGold), {n: r.g}) + (r.rel ? "<br>" + RELICS[r.rel][0] + " " + P(S.relicGot) + " " + esc(P(RELICS[r.rel][1])) + "：" + esc(P(RELICS[r.rel][2])) : "") + '</div></div>' +
-            (r.took ? "" : '<h4 style="margin:8px 0 2px">' + P(S.pickCard) + '</h4><div class="tw-hand">' + r.cards.map((id, i) => '<button type="button" class="tw-c' + (CD[id].r === 2 ? " rare" : "") + (M.seen[id] ? "" : " new") + '" style="--c:' + TYCOL[CD[id].type] + '" data-t="pbg:t_take" data-i="' + i + '"><span class="co">' + CD[id].cost + '</span><b>' + esc(cname(id)) + '</b><small>' + esc(descOf(id)) + '</small></button>').join("") + '</div>') +
+            '<div id="twTail"></div>' + (r.took ? "" : '<h4 style="margin:8px 0 2px">' + P(S.pickCard) + '</h4><div class="tw-hand">' + r.cards.map((id, i) => '<button type="button" class="tw-c' + (CD[id].r === 2 ? " rare" : "") + (M.seen[id] ? "" : " new") + '" style="--c:' + TYCOL[CD[id].type] + '" data-t="pbg:t_take" data-i="' + i + '"><span class="co">' + CD[id].cost + '</span><b>' + esc(cname(id)) + '</b><small>' + esc(descOf(id)) + '</small></button>').join("") + '</div>') +
             '<div class="row">' + (r.took ? btn("▶ " + P(S.map), "t_next") : btn(P(S.skip), "t_skip", null, "button-secondary")) + "</div>");
     }
     // ---------- やすむ ----------
@@ -566,17 +600,18 @@
         let coins = base, firstDaily = false;
         if(R.daily && M.ddone !== dayNo()){ firstDaily = true; coins *= 2; M.ddone = dayNo(); M.streak = (M.last === dayNo() - 1) ? M.streak + 1 : 1; M.last = dayNo(); if(win){ M.dwins++; } coins += 10 * Math.min(M.streak, 7); }
         else if(!R.daily){ M.streak = (M.last === dayNo()) ? M.streak : ((M.last === dayNo() - 1) ? M.streak + 1 : 1); M.last = dayNo(); }
-        const floor = win ? 12 : R.f;
+        const floor = win ? TOP : R.f;
         M.coin += coins; M.runs++; M.kills += R.kills; M.bestFloor = Math.max(M.bestFloor, floor);
         let unlocked = false, pcs = 0;
         if(win){ M.wins++; if(R.asc === M.asc && M.asc < 5){ M.asc++; M.sel = M.asc; unlocked = true; } pcs = R.asc + 1; const s = PBG.sv(); if(!M.pc) M.pc = {}; if(!M.pc[R.asc]){ M.pc[R.asc] = 1; s.pieces = (s.pieces || 0) + 3; pcs = 3; } else pcs = 0; }
         const newAch = []; ACH.forEach((a) => { if(!M.ach[a[0]] && a[2](M)){ M.ach[a[0]] = 1; M.coin += 50; newAch.push(a[1]); } });
         R.phase = "end"; R.res = {win, coins, floor, kills: R.kills, unlocked, pcs, newAch, firstDaily}; M.run = null; PBG.save(); sfx(win ? "mile" : "off");
         viewEnd();
+        if(win && PBG.tale && PBG.tale.milestone) PBG.tale.milestone("tower", TOP, document.getElementById("twTail"));
     }
     function viewEnd(){
         const r = R.res;
-        show('<div class="tw-big">' + (r.win ? "🏆" : "🏮") + '</div><h3 style="text-align:center;margin:4px 0">' + P(r.win ? S.victory : S.defeat) + '</h3><div class="tw-box"><div>' + fill(P(S.floorReached), {n: r.floor}) + '</div><div>' + fill(P(S.kills), {n: r.kills}) + '</div><div><b>' + fill(P(S.coinGain), {n: r.coins}) + '</b></div>' +
+        show('<div class="tw-big">' + (r.win ? "🏆" : "🏮") + '</div><h3 style="text-align:center;margin:4px 0">' + P(r.win ? S.victory : S.defeat) + '</h3><div id="twTail"></div><div class="tw-box"><div>' + fill(P(S.floorReached), {n: r.floor}) + '</div><div>' + fill(P(S.kills), {n: r.kills}) + '</div><div><b>' + fill(P(S.coinGain), {n: r.coins}) + '</b></div>' +
             (r.unlocked ? '<div>🔓 ' + P(["次の難しさが開いた！|Next difficulty unlocked!|解锁了下一难度！|다음 난이도 해금!"].join("")) + '</div>' : "") + (r.pcs ? '<div>🧩 +' + r.pcs + '</div>' : "") +
             r.newAch.map((a) => '<div>🏅 ' + esc(P(a)) + ' (+50)</div>').join("") + '</div><div class="row">' + btn(P(S.again), "t_new") + btn(P(S.home), "t_home", null, "button-secondary") + "</div>");
     }
@@ -601,7 +636,7 @@
     act("t_home", () => { PBG.stop(); R = null; B = null; home(); });
     act("t_new", () => newRun(false));
     act("t_daily", () => newRun(true));
-    act("t_resume", () => { const run = META().run; if(!run) return home(); R = JSON.parse(JSON.stringify(run)); B = null; if(R.phase === "end") return home(); view(); });
+    act("t_resume", () => { const run = META().run; if(!run) return home(); R = JSON.parse(JSON.stringify(run)); B = null; if(R.phase === "map" && R.f < TOP && R.opts && R.opts[0] === "boss") genOpts(); if(R.phase === "end") return home(); view(); });
     act("t_asc", (n, d) => { const M = META(); M.sel = Math.max(0, Math.min(M.asc, M.sel + (+d.d))); PBG.save(); home(); });
     act("t_how", viewHow); act("t_dex", viewDex); act("t_ups", viewUps);
     act("t_upbuy", (n, d) => { const M = META(), u = UPS.find((x) => x[0] === d.id); if(!u) return; const lv = M.up[u[0]] || 0, cost = u[4][lv]; if(lv >= u[3]) return; if(M.coin < cost){ showToast(P(S.needGold)); return; } M.coin -= cost; M.up[u[0]] = lv + 1; PBG.save(); sfx("hi"); viewUps(); });
@@ -626,7 +661,7 @@
     // 外から：ひらく
     PBG.tw = {home, state: () => ({R, B}), META, CD, eff, FOES};
     PBG.put({id: "tower", icon: "🏮", n: ["AREランタンの塔", "ARE Lantern Tower", "ARE 提灯之塔", "ARE 등불의 탑"],
-        d: ["登れ12階！カードで戦うローグライト（毎日チャレンジ・仲間といっしょ）", "Climb 12 floors! A card-battle roguelike with daily challenges and your companions", "攀登12层！卡牌战斗肉鸽（每日挑战・伙伴同行）", "12층을 올라라! 카드 배틀 로그라이크 (데일리 챌린지・동료와 함께)"],
-        how: ["カードで戦い、ご褒美でデッキを鍛えて12階のボスを倒そう。", "Fight with cards, grow your deck, and beat the boss on floor 12.", "用卡牌战斗、强化牌组，打倒第12层首领。", "카드로 싸우고 덱을 키워 12층 보스를 쓰러뜨리세요."],
-        prog: (s) => { const M = s.tw || {}; return "🏆 " + (M.wins || 0) + " ／ 🏮" + (M.bestFloor || 0) + "/12"; }, open: home});
+        d: ["登れ24階！カードで戦うローグライト（毎日チャレンジ・仲間といっしょ）", "Climb 24 floors! A card-battle roguelike with daily challenges and your companions", "攀登24层！卡牌战斗肉鸽（每日挑战・伙伴同行）", "24층을 올라라! 카드 배틀 로그라이크 (데일리 챌린지・동료와 함께)"],
+        how: ["カードで戦い、ご褒美でデッキを鍛えて24階のボスを倒そう。", "Fight with cards, grow your deck, and beat the boss on floor 24.", "用卡牌战斗、强化牌组，打倒第24层首领。", "카드로 싸우고 덱을 키워 24층 보스를 쓰러뜨리세요."],
+        prog: (s) => { const M = s.tw || {}; return "🏆 " + (M.wins || 0) + " ／ 🏮" + (M.bestFloor || 0) + "/24"; }, open: home});
 })();

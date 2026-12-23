@@ -103,17 +103,19 @@
         stop(); const s = sv(), tot = Object.values(s.clear).reduce((a, b) => a + (b || 0), 0);
         sheet(head("🎮 " + T(["すれ違いミニゲーム", "Passing Mini-games", "擦肩小游戏", "스쳐가는 미니게임"]), T(["21本。あいさつでピース・兵士・たまごが集まる！すれ違わなくても遊べます。", "21 games. Greetings bring pieces, troops and eggs! Play anytime, even without passing anyone.", "共21款。打招呼可获得碎片、士兵和蛋！不用擦肩也能玩。", "21개. 인사하면 조각·병사·알을 얻어요! 스쳐가지 않아도 즐길 수 있어요."])) +
             '<div class="meta">👥 NPC ' + metN() + " / " + NPC_N + '　🧩 ' + (s.pieces || 0) + '　⚔ ' + (s.war ? s.war.sol[0] + s.war.sol[1] + s.war.sol[2] : 1000) + '</div>' +
-            '<div class="pbg-grid">' + gridHtml(s) + '</div>' +
+            '<div id="pbgTown"></div>' + (PBG.tale && LI() === 0 ? '<div class="meta">🏮 町のお店（建物）をタップするとゲームへ。まんなかの大ランタンをタップすると物語が聞けます。</div>' : "") + '<div class="pbg-grid">' + gridHtml(s) + '</div>' +
             '<div class="row"><button type="button" data-t="pbg:npc">👥 ' + T(["NPCの人", "Townsfolk (NPC)", "镇上的居民", "마을 사람들"]) + '</button><button type="button" class="button-secondary" data-t="pbg:main">🌳 ' + T(["広場へ", "To the square", "回广场", "광장으로"]) + '</button></div>');
+        if(PBG.tale) PBG.tale.town(document.getElementById("pbgTown"));
     }
     function openGame(i){
         stop(); const g = gref(i), s = sv(), c = s.clear[g.id] || 0;
         if(g.open){ css(); g.open(); return; }
         sheet(head(g.icon + " " + esc(T(g.n)), esc(T(g.d))) + '<div class="pbg-st">' + Array.from({length: g.max || 10}, (_, k) => k + 1).map((n) => '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + n + '"' + (n > c + 1 ? " disabled" : "") + '>' + (n <= c ? "⭐" : "") + n + '</button>').join("") + '</div>' +
-            '<div class="meta">' + esc(T(g.how)) + '</div>' + back("menu"));
+            (PBG.tale ? PBG.tale.buttons(g) : "") + '<div class="meta">' + esc(T(g.how)) + '</div>' + back("menu"));
     }
     function playStage(i, st){
         stop(); const g = gref(i), s = sv(); let ended = false;
+        if(PBG.tale && PBG.tale.before(g, st, () => playStage(i, st))) return;
         sheet(head(g.icon + " " + esc(T(g.n)) + "  " + T(["ステージ", "Stage", "第", "스테이지"]) + " " + st + (LI() === 2 ? "关" : "")) + '<div class="pbg-play"><div class="pbg-hud"><span id="pbgH1"></span><span id="pbgH2"></span></div><div id="pbgHost"></div><div id="pbgPad"></div></div><div class="row"><button type="button" class="button-secondary" data-t="pbg:game" data-i="' + i + '">' + T(["やめる", "Quit", "退出", "그만두기"]) + '</button></div>');
         const host = document.getElementById("pbgHost"), offs = [];
         const ctx = {
@@ -123,7 +125,7 @@
             view(o){ return PBG.d3.view(host, o); },
             sfx(n){ if(PBG.fx && PBG.fx.sfx) PBG.fx.sfx(n); }, tone(f, d){ if(PBG.fx && PBG.fx.tone) PBG.fx.tone(f, d); },
             on(t, ev, fn, o){ t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); },
-            loop(fn){ let last = performance.now(), id = 0, alive = true; const f = (n) => { if(!alive) return; const dt = Math.min(.05, (n - last) / 1000); last = n; fn(dt); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); offs.push(() => { alive = false; cancelAnimationFrame(id); }); },
+            loop(fn){ let last = performance.now(), id = 0, alive = true; const f = (n) => { if(!alive) return; if(!host.isConnected){ stop(); return; } const dt = Math.min(.05, (n - last) / 1000); last = n; fn(dt); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); offs.push(() => { alive = false; cancelAnimationFrame(id); }); },
             timer(fn, ms){ const id = setInterval(fn, ms); offs.push(() => clearInterval(id)); return id; },
             wait(fn, ms){ const id = setTimeout(fn, ms); offs.push(() => clearTimeout(id)); return id; },
             keys: {}, ptr: {x: 0, y: 0, down: false},
@@ -134,8 +136,13 @@
                 const best = s.best[g.id] || (s.best[g.id] = {}), isBest = score !== undefined && score > (best[st] || 0); if(isBest) best[st] = score;
                 if(win && (s.clear[g.id] || 0) < st) s.clear[g.id] = st; save(); if(win && g.onWin){ try{ g.onWin(st); }catch(_e){} }
                 const nx = win && st < (g.max || 10);
-                sheet(head(g.icon + " " + esc(T(g.n))) + '<div class="pbg-res"><div style="font-size:3em">' + (win ? "🎉" : "💦") + '</div><h3>' + (win ? T(["ステージ クリア！", "Stage clear!", "过关！", "스테이지 클리어!"]) : T(["残念…", "Too bad…", "可惜……", "아쉽다…"])) + '</h3>' + (score !== undefined ? '<div>' + T(["スコア", "Score", "得分", "점수"]) + ' <b>' + score + '</b>' + (isBest ? " 🏆 " + T(["ベスト！", "Best!", "最佳！", "최고 기록!"]) : "") + '</div>' : "") + '</div>' +
-                    '<div class="row">' + (nx ? '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + (st + 1) + '">' + T(["次へ ▶", "Next ▶", "下一关 ▶", "다음 ▶"]) + '</button>' : "") + '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + st + '">' + T(["もう一度", "Retry", "再来一次", "다시 하기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:game" data-i="' + i + '">' + T(["ステージ選び", "Stages", "选关", "스테이지 선택"]) + '</button></div>');
+                const show = () => {
+                    sheet(head(g.icon + " " + esc(T(g.n))) + '<div class="pbg-res"><div id="pbgParty">' + (PBG.tale ? "" : '<div style="font-size:3em">' + (win ? "🎉" : "💦") + '</div>') + '</div><h3>' + (win ? T(["ステージ クリア！", "Stage clear!", "过关！", "스테이지 클리어!"]) : T(["残念…", "Too bad…", "可惜……", "아쉽다…"])) + '</h3>' + (score !== undefined ? '<div>' + T(["スコア", "Score", "得分", "점수"]) + ' <b>' + score + '</b>' + (isBest ? " 🏆 " + T(["ベスト！", "Best!", "最佳！", "최고 기록!"]) : "") + '</div>' : "") + '</div>' +
+                        '<div class="row">' + (nx ? '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + (st + 1) + '">' + T(["次へ ▶", "Next ▶", "下一关 ▶", "다음 ▶"]) + '</button>' : "") + '<button type="button" data-t="pbg:play" data-i="' + i + '" data-s="' + st + '">' + T(["もう一度", "Retry", "再来一次", "다시 하기"]) + '</button><button type="button" class="button-secondary" data-t="pbg:game" data-i="' + i + '">' + T(["ステージ選び", "Stages", "选关", "스테이지 선택"]) + '</button></div>');
+                    if(PBG.fx && PBG.fx.sfx) PBG.fx.sfx(win ? "mile" : "off");
+                    if(PBG.tale) PBG.tale.party(document.getElementById("pbgParty"), win, g.id);
+                };
+                if(!(PBG.tale && PBG.tale.after(g, st, win, show))) show();
             }
         };
         cleanup = () => { offs.forEach((f) => { try{ f(); }catch(_e){} }); offs.length = 0; };
