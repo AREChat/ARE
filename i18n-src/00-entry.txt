@@ -10,6 +10,11 @@ ARE | アカウント復旧 || ARE | Account recovery || ARE | 账号恢复 || A
 ARE | 警告 || ARE | Warning || ARE | 警告 || ARE | 경고
 
 # --- ログイン ---
+🔐 生体認証（パスキー）で開く || 🔐 Open with biometrics (passkey) || 🔐 使用生物识别（通行密钥）打开 || 🔐 생체 인증(패스키)으로 열기
+指紋・顔・端末の画面ロックで入れます。パスキーは、ログインしたあと「その他 → 🔐 パスキー」で登録します。使わないときは、下のフォームから ふつうにログインできます。 || You can sign in with your fingerprint, face or screen lock. Register a passkey after logging in, under “Other → 🔐 Passkey”. If you don't use it, just log in with the form below. || 可以用指纹、面容或设备锁屏登录。登录后在“其他 → 🔐 通行密钥”中注册。不使用时，直接用下面的表单登录即可。 || 지문·얼굴·화면 잠금으로 들어갈 수 있습니다. 로그인한 뒤 ‘기타 → 🔐 패스키’에서 등록합니다. 사용하지 않으면 아래 양식으로 로그인하세요.
+🔐 パスキー || 🔐 Passkey || 🔐 通行密钥 || 🔐 패스키
+指紋・顔・画面ロックで入る（パスキーは、ログインしたあと「その他」で登録します） || Sign in with fingerprint, face or screen lock (register a passkey under “Other” after logging in) || 用指纹、面容或锁屏登录（登录后在“其他”中注册通行密钥） || 지문·얼굴·화면 잠금으로 들어가기(로그인한 뒤 ‘기타’에서 패스키를 등록)
+生体認証（パスキー）で開く || Open with biometrics (passkey) || 使用生物识别（通行密钥）打开 || 생체 인증(패스키)으로 열기
 ログイン || Log in || 登录 || 로그인
 ログインして会話を始めましょう。 || Log in to start chatting. || 登录后开始聊天吧。 || 로그인해서 대화를 시작해 보세요.
 おかえりなさい || Welcome back || 欢迎回来 || 어서 오세요
