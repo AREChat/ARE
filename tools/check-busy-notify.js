@@ -57,6 +57,24 @@ for(let d = 0; d < 7; d++) for(let h = 0; h < 24; h++) for(const m of [0, 30]){
 ok(adminChecks === 7 * 24 * 2 * 4, "管理者の確認の数");
 console.log("管理者の表示：" + adminChecks + " 通り すべて 取り込み中");
 
+// 1b. おやすみ期間（2026/12/25 0:00 〜 2027/1/4 23:59、日本時間）：オフライン・最終 12/24 23:59。前後は いつもどおり
+let awayChecks = 0;
+for(const [at, away] of [["2026-12-24T23:59:59+09:00", false], ["2026-12-25T00:00:00+09:00", true], ["2026-12-28T12:00:00+09:00", true],
+                         ["2027-01-01T00:00:00+09:00", true], ["2027-01-04T23:59:59+09:00", true], ["2027-01-05T00:00:00+09:00", false]]){
+    const now = Date.parse(at);
+    const {t, ctx} = load(now);
+    const p = t.presenceOf({id:ADMIN, presence_status:"online", last_seen_at:new Date(now - 1000).toISOString()});
+    if(away) ok(p.cls === "offline" && /（26年12\/24 23:59）$/.test(p.text), "期間中の表示 " + at + " " + JSON.stringify(p));
+    else ok(p.cls === "busy" && p.text === "取り込み中", "期間外の表示 " + at + " " + JSON.stringify(p));
+    ctx.feat.isAdmin = true;
+    ok(t.autoStatus() === (away ? "offline" : "busy"), "期間の自分の状態 " + at + " " + t.autoStatus());
+    ctx.feat.isAdmin = false;
+    ok(t.autoStatus() === "online", "一般の人の自分の状態は 期間中も そのまま " + at);
+    ok(t.presenceOf({id:"11111111-1111-1111-1111-111111111111", presence_status:"online", last_seen_at:new Date(now - 1000).toISOString()}).cls === "online", "一般の人の表示は 期間中も そのまま " + at);
+    awayChecks += 4;
+}
+console.log("おやすみ期間の前後：" + awayChecks + " 項目");
+
 // 2. ふつうのユーザー
 {
     const now = base + 12 * 3600000;

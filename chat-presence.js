@@ -22,7 +22,15 @@ function offlineText(seen){
 //   ※「取り込み中」は表示だけのもの。通知（プッシュ・ポップアップ・着信）は、在席の状態をいっさい見ずに届ける
 //     （tools/check-busy-notify.js が、通知まわりのファイルが在席の状態を読んでいないことを毎回たしかめる）
 const ADMIN_PRES_ID = "9d660098-27f5-4933-bdce-d0ea7a6f08b4";
+// ただし 2026/12/25 0:00 〜 2027/1/4 23:59（日本時間）は、管理者を一日中「オフライン」に見せ、最終ログインは 12/24 23:59 のままにする。
+//   2027/1/5 0:00 からは、何もしなくても いつもどおり（取り込み中）にもどる。サーバー側も同じ期間（sql/admin_away_v1.sql）
+const ADMIN_AWAY = {from:Date.parse("2026-12-25T00:00:00+09:00"), to:Date.parse("2027-01-05T00:00:00+09:00"), lastSeen:Date.parse("2026-12-24T23:59:00+09:00")};
+function adminAway(){
+    const now = Date.now();
+    return now >= ADMIN_AWAY.from && now < ADMIN_AWAY.to;
+}
 function adminPresence(){
+    if(adminAway()) return {cls:"offline",text:offlineText(ADMIN_AWAY.lastSeen)};
     return {cls:"busy",text:STATUS_LABELS.busy || "取り込み中"};
 }
 
@@ -66,9 +74,9 @@ function updateHeaderPresence(){
 
 // ===== 在席の状態は、すべて自動（自分では変えられません） =====
 //   アプリを開いている → オンライン（緑）／5分以上さわっていない → 待機中（黄）／通話中 → 取り込み中（赤）／アプリを閉じた → オフライン
-//   管理者は、いつでも 取り込み中（赤）。サーバーの set_my_presence も同じ（sql/admin_busy_v1.sql）
+//   管理者は、いつでも 取り込み中（赤）。上の ADMIN_AWAY の期間だけは オフライン。サーバーの set_my_presence も同じ（sql/admin_away_v1.sql）
 function autoStatus(){
-    if(feat.isAdmin) return "busy";
+    if(feat.isAdmin) return adminAway() ? "offline" : "busy";
     const t = window.AREtel && window.AREtel.state;
     if(t && t.call) return "busy";                                   // 電話中（かけている最中・つながったあと）
     if(Date.now() - feat.lastActivity > IDLE_MS) return "away";      // 5分以上、さわっていない

@@ -21,8 +21,8 @@ async function checkAdmin(){
     if(typeof emgPaint === "function") emgPaint();
     el.adminTabButton.hidden = !feat.isAdmin;
     try{ if(typeof muteButtonPaint === "function") muteButtonPaint(); }catch(_e){ /* 管理者でないときは「通知を止める」を隠す（表示だけ） */ }
-    // 管理者は、いつでも「取り込み中」（自分のステータス欄も、いつも取り込み中。一般ユーザーも含め、自分では変えられない）
-    try{ if(feat.isAdmin){ paintMyStatus("busy"); sendPresence(); } }catch(_e){ /* 表示だけ。続ける */ }
+    // 管理者は、いつでも「取り込み中」（おやすみ期間は「オフライン」。chat-presence.js）。自分のステータス欄も同じで、自分では変えられない
+    try{ if(feat.isAdmin){ paintMyStatus(autoStatus()); sendPresence(); } }catch(_e){ /* 表示だけ。続ける */ }
     try{ if(state.allRooms){ state.rooms = state.allRooms.filter((room) => !room.orphan || feat.isAdmin); renderRooms(); } }catch(_e){}   // 管理者かどうかが分かったら、一覧を作り直す（削除ずみユーザーのチャットの 表示・非表示）
     // 管理者アカウントなのに TOTP（追加認証）がまだ → 管理者機能は ふさがれている。案内を出して 認証の画面へ つなぐ
     if(!feat.isAdmin){
