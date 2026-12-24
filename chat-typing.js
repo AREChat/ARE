@@ -129,6 +129,7 @@ function typingJoin(roomId){
 function sendTyping(){
     const t = feat.typing;
     if(!t.channel || t.channel.state !== "joined") return;
+    if(feat.isAdmin && typeof adminAway === "function" && adminAway()) return;   // おやすみ期間の管理者は「入力中」を相手に出さない（オフラインに見せるため）
     if(!el.messageInput.value.trim() || Date.now() - t.last < 2500) return;
     t.last = Date.now();
     t.channel.send({type:"broadcast",event:"typing",payload:{uid:state.user.id,name:profileDisplayName(state.profile)}});
