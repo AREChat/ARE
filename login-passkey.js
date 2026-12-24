@@ -12,6 +12,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     try{
         if(!(await window.AREPasskey.available())) return;
     }catch(_e){ return; }
+    // この端末で パスキーを 使ったことがある人には、いちばん上に 大きく 出す。
+    // はじめての端末では、画面が下に のびて「お試し」ボタンが かくれないように、「新規登録」の列に 小さく 出す。
+    const used = !!(window.AREPasskey.hasRegistered && window.AREPasskey.hasRegistered());
+    const row = document.getElementById("showRegister") && document.getElementById("showRegister").parentElement;
+    if(!used && row){
+        const hint = document.getElementById("passkeyHint");
+        if(hint) hint.hidden = true;
+        btn.style.whiteSpace = "nowrap";
+        btn.className = "button-secondary";
+        btn.style.width = "";
+        btn.textContent = "🔐 パスキー";
+        btn.title = "指紋・顔・画面ロックで入る（パスキーは、ログインしたあと「その他」で登録します）";
+        btn.setAttribute("aria-label", "生体認証（パスキー）で開く");
+        row.appendChild(btn);
+        box.style.margin = "0";
+    }
     box.hidden = false;
     btn.addEventListener("click", async () => {
         if(btn.disabled) return;

@@ -26,6 +26,7 @@
   <meta name="twitter:card" content="summary">
 
     <link rel="stylesheet" href="login.css">
+    <style>#areLangWrap{position:absolute!important;top:34px!important;bottom:auto!important;right:10px!important}#passkeyStatus:empty{display:none}@media (max-height:720px){body{padding:8px 12px}.brand{margin:0 0 8px}.panel{padding:14px 18px}.panel>.muted{margin:0 0 4px}#loginForm label{margin:8px 0 4px}#intruderBox{margin:6px 0!important}}@media (max-width:420px){#loginView .button-row{gap:6px}#loginView .button-row button{padding-left:9px!important;padding-right:9px!important;font-size:13px}}</style>
 
 </head>
 
@@ -50,7 +51,7 @@
             <div id="passkeyBox" hidden style="margin:0 0 14px">
                 <button id="passkeyLogin" class="primary-button" type="button" style="width:100%">🔐 生体認証（パスキー）で開く</button>
                 <p id="passkeyStatus" class="status-message" role="status" aria-live="polite" style="font-size:12px;margin:6px 0 0"></p>
-                <p style="font-size:12px;opacity:.8;margin:2px 0 0">指紋・顔・端末の画面ロックで入れます。パスキーは、ログインしたあと「その他 → 🔐 パスキー」で登録します。使わないときは、下のフォームから ふつうにログインできます。</p>
+                <p id="passkeyHint" style="font-size:12px;opacity:.8;margin:2px 0 0">指紋・顔・端末の画面ロックで入れます。パスキーは、ログインしたあと「その他 → 🔐 パスキー」で登録します。使わないときは、下のフォームから ふつうにログインできます。</p>
             </div>
 
             <form id="loginForm">
