@@ -196,18 +196,24 @@ function openSuggest(){
     if(!sgAllowed()){ showToast("この機能は、いまのアカウントでは つかえません。"); return; }
     sgRenderMain();
 }
+// 取り込んだ検索の 一覧の なかみ。さがすときは ここだけ 入れかえる
+//   （画面ごと 作りなおすと、打っている 途中の 入力らんが 消えて、日本語の「ば」が「は」に なってしまうため）
+function sgImpListHtml(d, q){
+    const nImp = Object.keys(d.imp).length;
+    const impList = Object.keys(d.imp).filter((p) => !q || p.toLowerCase().includes(q.toLowerCase())).sort((a, b) => d.imp[b] - d.imp[a]).slice(0, 40);
+    return impList.map((p) => '<div class="qk-row"><span class="qk-name" style="flex:1;word-break:break-all">' + escapeHtml(p) + '</span><button type="button" class="button-secondary qk-mini" data-t="suggest:del" data-p="' + escapeHtml(p) + '" aria-label="消す">✕</button></div>').join("") + (nImp > impList.length ? '<div class="meta">（上位 ' + impList.length + ' 件だけ表示。さがすと ほかも 出ます）</div>' : "");
+}
 function sgRenderMain(filter){
     const d = sgLoad();
     const nOwn = Object.keys(d.own).length, nImp = Object.keys(d.imp).length;
     const q = typeof filter === "string" ? filter : "";
-    const impList = Object.keys(d.imp).filter((p) => !q || p.toLowerCase().includes(q.toLowerCase())).sort((a, b) => d.imp[b] - d.imp[a]).slice(0, 40);
     openSheet(toolHead("⌨️ 予測変換（自分専用）", "メッセージを打つとき、入力欄の上に 続きの候補を出します。ぜんぶ この端末の中だけです。") +
         '<div class="meta">覚えた言葉：自分が送った分 ' + nOwn + ' 件／取り込んだ検索 ' + nImp + ' 件。候補を 長押し（パソコンは 右クリック）しても 消せます。</div>' +
         '<div class="admin-card"><b>🔎 検索履歴を 取り込む</b><div class="meta">ブラウザの履歴そのものは 読めないので、Google の「データ エクスポート（Takeout）」で 自分の検索履歴を ダウンロードして、そのファイルを ここで選びます（JSON・HTML・文字ファイル）。ファイルは この端末の中で読むだけで、どこにも 送られません。<br>手順：takeout.google.com → 「マイ アクティビティ」だけ選ぶ（検索・YouTube）→ 形式は JSON → ダウンロードして 解凍 → 「MyActivity.json」を 選ぶ。</div>' +
         '<input type="file" id="sgFile" accept=".json,.html,.htm,.txt,.csv" multiple></div>' +
         '<div class="row"><button type="button" class="button-secondary" data-t="suggest:clearimp">取り込んだ検索を ぜんぶ消す</button><button type="button" class="button-secondary" data-t="suggest:clearown">自分の送信から覚えた分を 消す</button></div>' +
         (nImp ? '<input class="search" id="sgFilter" type="search" placeholder="🔍 取り込んだ検索を さがして 消す" value="' + escapeHtml(q) + '" autocomplete="off">' +
-            '<div class="sg-list">' + impList.map((p) => '<div class="qk-row"><span class="qk-name" style="flex:1;word-break:break-all">' + escapeHtml(p) + '</span><button type="button" class="button-secondary qk-mini" data-t="suggest:del" data-p="' + escapeHtml(p) + '" aria-label="消す">✕</button></div>').join("") + (nImp > impList.length ? '<div class="meta">（上位 ' + impList.length + ' 件だけ表示。さがすと ほかも 出ます）</div>' : "") + "</div>" : "") +
+            '<div class="sg-list">' + sgImpListHtml(d, q) + "</div>" : "") +
         '<div class="row"><button type="button" class="button" data-pm="close">閉じる</button></div>');
 }
 function onSuggestAction(act, node){
@@ -245,7 +251,7 @@ function initSuggest(){
         else if(e.target.id === "sgOn"){ sgLoad().on = e.target.checked; sgSave(); }
         else if(e.target.id === "sgUseImp"){ sgLoad().useImp = e.target.checked; sgSave(); }
     });
-    el.profileModal.addEventListener("input", (e) => { if(e.target.id === "sgFilter") sgRenderMain(e.target.value); });
+    el.profileModal.addEventListener("input", (e) => { if(e.target.id !== "sgFilter") return; const list = el.profileModal.querySelector(".sg-list"); if(list) list.innerHTML = sgImpListHtml(sgLoad(), e.target.value); });
     sgSyncEntrance();
     feat.timers.push(setInterval(sgSyncEntrance, 2500));
 }
