@@ -15,7 +15,10 @@ function presenceDateText(ms){
     return q.year + "年" + q.month + "/" + q.day + " " + (parseInt(q.hour,10) % 24) + ":" + q.minute;
 }
 function offlineText(seen){
-    return seen ? "最終" + relativeAgo(Date.now() - seen) + "（" + presenceDateText(seen) + "）" : "オフライン";
+    if(!seen) return "オフライン";
+    const age = Date.now() - seen;
+    // 先の日付（管理者が指定した日時など）は「○分前」を出さずに、日時だけを出す。5分までのずれは、時計の差とみなす
+    return age < -5 * 60000 ? "最終ログイン（" + presenceDateText(seen) + "）" : "最終" + relativeAgo(age) + "（" + presenceDateText(seen) + "）";
 }
 
 // 管理者は、いつでも「取り込み中」に見せる（日本時間・曜日・時刻に関係なく／オフラインのときも）。ほかのユーザーはふつうの表示。
