@@ -10,7 +10,7 @@ async function toggleHideUser(id,hide){
         const result = hide
             ? await client.from("hidden_recommendations").insert({user_id:state.user.id,hidden_user_id:id})
             : await client.from("hidden_recommendations").delete().eq("user_id",state.user.id).eq("hidden_user_id",id);
-        if(result.error) throw result.error;
+        if(result.error && !(hide && result.error.code === "23505")) throw result.error;   // すでに非表示（連打など）は成功あつかい
         if(hide) state.hiddenIds.add(id); else state.hiddenIds.delete(id);
         renderRecommendations();
         showToast(hide ? "検索結果に表示しないようにしました。" : "再表示しました。");
